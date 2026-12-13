@@ -21,6 +21,10 @@ export default [
   {
     files: ['**/*.js', '**/*.mjs'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
+    rules: {
+      // `const { symbol, ...rest } = t` drops a field on purpose: the names beside a rest element may go unused
+      'no-unused-vars': ['error', { ignoreRestSiblings: true }],
+    },
   },
   {
     // The client runs in the browser

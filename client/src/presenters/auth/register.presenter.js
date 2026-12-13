@@ -130,7 +130,7 @@ export function createRegisterPresenter({ next } = {}) {
         }
       },
       google() {
-        toast({ title: 'Google sign-up needs the server', body: 'It arrives with the backend. Create a demo account with the form instead.', tone: 'info' });
+        toast({ title: 'Google sign-up isn\'t part of this build', body: 'Create a demo account with the form instead.', tone: 'info' });
       },
     },
     subscribe: p.subscribe,

@@ -27,7 +27,7 @@ try {
   check('refreshes by itself', true);
 
   await page.click('button:has-text("Open Grafana")');
-  await page.waitForSelector('.toast:has-text("Grafana comes with the backend")');
+  await page.waitForSelector('.toast:has-text("Grafana isn\'t part of this build")');
   check('grafana explained', true);
 
   await page.setViewportSize({ width: 390, height: 844 });

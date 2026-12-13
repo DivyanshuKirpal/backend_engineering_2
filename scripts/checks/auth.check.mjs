@@ -105,7 +105,7 @@ try {
   // Google
   await page.click('.google-btn');
   await page.waitForSelector('.toast');
-  check('google toast', /needs the server/.test(await text('.toast')));
+  check('google toast', /Google sign-in isn't part of this build/.test(await text('.toast')));
 
   // Register
   await page.goto(`${base}/register`);

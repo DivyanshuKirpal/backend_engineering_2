@@ -35,7 +35,7 @@ export function createOAuthCallbackPresenter({ error, hash = '', path = '/oauth/
         title: message ? 'Google sign-in didn\'t work' : 'Google sign-in isn\'t ready yet',
         error: message,
         body: [
-          'Signing in with Google needs the server, which comes with the backend. Until then, log in with an email and password, or with a demo account.',
+          'Signing in with Google isn\'t part of this build. Log in with an email and password, or with a demo account.',
           ticket ? 'Google asked for this account\'s two-factor code. That step finishes on the server too.' : null,
         ].filter(Boolean),
         note: user ? `You're signed in as ${user.displayName}.` : null,

@@ -18,7 +18,7 @@ try {
   check('title', (await page.title()) === 'Signing in with Google · Orichal', await page.title());
   check('says it didn\'t work', (await text('h1')) === 'Google sign-in didn\'t work' && /You cancelled the Google sign-in/.test(await text('.auth-error')));
   check('the error leaves the address bar', address() === '/oauth/callback', address());
-  check('explains Google waits for the backend', /needs the server, which comes with the backend/.test(await text('.auth-message')));
+  check('explains Google sign-in is outside this build', /Signing in with Google isn't part of this build/.test(await text('.auth-message')));
   check('the brand panel follows', /Back from Google/.test(await text('.auth-aside')));
   check('marked undesigned', /Not drawn yet/.test(await text('.undesigned-note')));
   await page.reload();

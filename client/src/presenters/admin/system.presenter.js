@@ -119,7 +119,7 @@ export function createAdminSystemPresenter() {
         load();
       },
       openGrafana() {
-        toast({ title: 'Grafana comes with the backend', body: 'It runs beside Prometheus in docker-compose, which this static phase leaves out.' });
+        toast({ title: 'Grafana isn\'t part of this build', body: 'Its dashboards would read metrics from Prometheus, which this build doesn\'t collect.' });
       },
     },
     subscribe: p.subscribe,

@@ -152,7 +152,7 @@ The first run linted 280 files and found 11 problems in 9 of them. None changed 
 
 | Found | What we did |
 | --- | --- |
-| 6 × a name taken out of an object and never used: `const { symbol: _s, ...trade } = t` | Deliberate: it drops a field and keeps the rest. The rule is switched off for those 5 lines, each with a comment saying why |
+| 6 × a name taken out of an object and never used: `const { symbol: _s, ...trade } = t` | Deliberate: it drops a field and keeps the rest. `eslint.config.js` sets `ignoreRestSiblings: true` on `no-unused-vars`, which allows exactly this |
 | 3 × an unused name: the constant `RULES` in the admin markets presenter, the table `COUNTRY` in the data maker, the parameter of `order(a)` in the withdraw presenter | Removed |
 | 1 × `let next = list` in the order store, overwritten on every path | `let next;` |
 | 1 × an error thrown inside `catch` without the error it caught (`preserve-caught-error`) | `new Error(message, { cause: err })` in `store.open()`. The message is the same; the original error now travels with it |

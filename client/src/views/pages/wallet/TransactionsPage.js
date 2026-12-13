@@ -36,7 +36,7 @@ function HistoryView(vm, actions) {
     body = [
       h('div', { class: 'table-wrap' }, TransactionTable(vm.list, { onCancel: actions.cancelWithdrawal })),
       Foot({
-        text: vm.list.kind === 'deposits' ? 'Simulated deposits land at once. Card deposits arrive with the backend.' : 'An admin approves or rejects each withdrawal; a pending one can still be cancelled.',
+        text: vm.list.kind === 'deposits' ? 'Simulated deposits land at once. Card deposits aren\'t part of this build.' : 'An admin approves or rejects each withdrawal; a pending one can still be cancelled.',
         hasMore: vm.list.hasMore, loadingMore: vm.list.loadingMore, onMore: actions.loadMore, label: 'Load older',
       }),
       h('p', { class: 'undesigned-note history-note' }, 'Not drawn yet: this tab\'s table follows the Ledger tab.'),

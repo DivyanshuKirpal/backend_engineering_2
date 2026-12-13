@@ -69,7 +69,7 @@ export function TwoFactorAside() {
 export function OAuthAside() {
   return h('div', { class: 'auth-pitch' },
     h('p', { class: 'auth-pitch-title' }, 'Back from Google.'),
-    h('p', { class: 'auth-pitch-lede' }, 'With the backend, Google sends you here and this page finishes signing you in, or asks for your two-factor code first.'));
+    h('p', { class: 'auth-pitch-lede' }, 'Google sign-in isn\'t part of this build. With it, Google would send you here to finish signing in, or to ask for your two-factor code first.'));
 }
 
 /**

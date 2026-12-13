@@ -13,7 +13,7 @@ export const transactions = ({ type, status, cursor, limit } = {}) => get('/wall
 export const depositAddress = (asset) => get(`/wallet/deposit-address/${encodeURIComponent(asset)}`);
 /** -> { transaction, balance } (201) */
 export const deposit = ({ asset, amount }) => post('/wallet/deposits', { asset, amount }, { 'Idempotency-Key': idempotencyKey() });
-/** -> { checkoutUrl } (stretch; the mock answers that it needs the backend) */
+/** -> { checkoutUrl } (stretch; the server answers 503: card deposits aren't part of this build) */
 export const cardDeposit = ({ amount }) => post('/wallet/deposits/card', { amount });
 /** -> { transaction } with status pending (201) */
 export const withdraw = ({ asset, amount, address, code }) => post('/wallet/withdrawals', { asset, amount, address, code }, { 'Idempotency-Key': idempotencyKey() });

@@ -207,7 +207,7 @@ export function createLoginPresenter({ next } = {}) {
         p.changed();
       },
       google() {
-        toast({ title: 'Google sign-in needs the server', body: 'It arrives with the backend. For now, use a demo account below the form.', tone: 'info' });
+        toast({ title: 'Google sign-in isn\'t part of this build', body: 'Use a demo account below the form instead.', tone: 'info' });
       },
     },
     subscribe: p.subscribe,

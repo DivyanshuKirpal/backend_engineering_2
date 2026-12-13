@@ -14,7 +14,7 @@ export const title = () => 'Deposit';
 function CardDeposit() {
   return h('div', { class: 'funds-section card-deposit' },
     h('h2', { class: 'funds-title' }, 'Card deposit'),
-    h('p', {}, 'Card deposits buy USDT through Stripe in test mode, and the credit arrives when Stripe calls the server back. That needs the backend, so this tab waits for it. Use a simulated deposit meanwhile.'),
+    h('p', {}, 'Card deposits aren\'t part of this build. Use a simulated deposit instead.'),
     h('p', { class: 'undesigned-note' }, 'Not built yet: card deposits (Stretch).'));
 }
 

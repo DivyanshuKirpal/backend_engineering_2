@@ -55,7 +55,7 @@ try {
 
   // Card tab
   await page.click('.deposit-methods .tab:has-text("Card")');
-  check('card tab explains itself', /needs the backend/.test(await text('.card-deposit')));
+  check('card tab explains itself', /Card deposits aren't part of this build/.test(await text('.card-deposit')));
 } catch (err) {
   fail(err);
 } finally {
