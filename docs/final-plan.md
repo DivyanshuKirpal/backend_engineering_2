@@ -717,7 +717,7 @@ F1 · CI with ESLint
 
 - [x] `eslint.config.js`, `npm run lint`, findings fixed
 - [x] `ci.yml` with the `lint` and `test` jobs and their caches
-- [ ] First green run, its time in the log; badge in the README
+- [x] First green run, its time in the log; badge in the README
 
 F2 · Online on Render
 
@@ -836,3 +836,9 @@ F14 · Documents and the final tag
   - `README.md`: the CI badge, a line on what CI runs, and `npm run lint` in the scripts table. `docs/final-guide.md`: the F1 section.
 
   Checks, on the laptop: 1. `npm run lint`: 0 problems. 4. `npm run check:data`: 3,947 checks on 26 files; `npm run checks`: 591 in 22 files, 0 failures; `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 15.4 s; the 63 wallets equal their 127 ledger entries.
+
+  Checks, on GitHub Actions:
+  2. The push of `1485640` ran green the first time, with empty caches: `lint` 13 s, `test` 408 s (6 min 48 s). The README badge shows it.
+  3. A throwaway branch, `ci-red-check`, whose fees check expected the title "Fee schedule · Orichal": `lint` green, `test` red at the step "Behaviour checks" after 364 s. GitHub serves job logs only to signed-in users, so the failing check was confirmed on the laptop on the same branch: "fees from the footer" failed, the other 10 passed. The branch was deleted on GitHub and on the laptop without being merged.
+
+  No departures beyond those listed above.
