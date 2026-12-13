@@ -605,10 +605,10 @@ M9 · Postman and the full test run
 
 M10 · Documents and the tag
 
-- [ ] `backend-guide.md` complete; both READMEs
-- [ ] The md's review log up to date
-- [ ] Report and slides regenerated
-- [ ] Tag `ce2` pushed
+- [x] `backend-guide.md` complete; both READMEs
+- [x] The md's review log up to date
+- [x] Report and slides regenerated (made outside the repo for the CE-2 evaluation)
+- [x] Tag `ce2` pushed
 
 ## 13. Log
 
@@ -778,3 +778,12 @@ M10 · Documents and the tag
   3. Postman's Collection Runner, with the screenshot for the report, is the owner's to run.
 
   Departure from the plan, at the owner's request: `test:api` starts its own server on a throwaway database instead of using http://localhost:5173. It needed no permission rule. `npm audit` reports 19 findings, all inside Newman's dependencies; `npm audit --omit=dev` reports none.
+
+- **14 Dec 2026 · M10, closed in the final phase's F0.** What: CE-2's last milestone, finished after the evaluation as F0 of [`docs/final-plan.md`](final-plan.md) describes; this file's log ends here. Files and how:
+  - `docs/backend-guide.md`: an M10 section. It points to where `study/Orichal_Study_Guide.pdf` (91 pages) covers every server file and its main functions (Part 4, pages 24 to 36), the course-topic map (Part 7, pages 55 to 59) and the glossary (Part 10, pages 82 to 90). The PDF explains the two traces only in pieces, so the section writes them out: signing in with the 2FA code, and a limit buy through to its ledger entries.
+  - `README.md` and `server/README.md`: CE-2 described as finished, with the `ce2` tag and the final plan named. The README's "Not built yet" no longer says card deposits need the backend: the route answers 503, and card deposits and Google sign-in are stretch work.
+  - The architecture md's "Server, CE-2 phase" table, checked against the code and section 8: the health row now names `mongo` and `flush`, and three rows the build had missed are added: idempotency keys kept in the JSON store instead of Redis, `POST /admin/markets` answering 409, and `POST /wallet/deposits/card` answering 503. Section 8 above stays as the plan wrote it.
+  - The report and the slides were made outside the repo for the CE-2 evaluation, from this build.
+  - Tag `ce2`, annotated, on `90e0a42`, pushed; `git ls-remote --tags origin` shows `ce2^{}` at that commit.
+
+  Checks, on the unchanged code: `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 591 in 22 files, 0 failures. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 15.5 s; the 63 wallets equal their 127 ledger entries.

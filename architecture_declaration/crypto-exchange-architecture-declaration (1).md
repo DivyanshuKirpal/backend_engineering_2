@@ -2416,8 +2416,13 @@ Each component in section 5 against its file in this phase, filled in as the fil
 
 ## 9. Server build log (CE-2 phase)
 
-This phase builds Orichal's first real server for the CE-2 evaluation (25 Nov to 3 Dec 2026): Express 5 and Socket.IO, with MongoDB and Mongoose for users, sessions, wallets, ledger entries, orders and trades.
+This phase built Orichal's first real server for the CE-2 evaluation (25 Nov to 3 Dec 2026): Express 5 and Socket.IO, with MongoDB and Mongoose for users, sessions, wallets, ledger entries, orders and trades.
 Its scope, decisions, milestones, checklist and dated log are kept in [`docs/server-plan.md`](../docs/server-plan.md), and the review log's [Server, CE-2 phase](#server-ce-2-phase) table lists where it departs from sections 1 to 7.
+
+## 10. Final build log (final phase)
+
+The final phase takes the CE-2 server to the build for the final evaluation: CI, Render and Vercel, Docker Compose, a React client, Redis, structured logs, cloud storage and transactions.
+Its scope, decisions, milestones, checklist and dated log are kept in [`docs/final-plan.md`](../docs/final-plan.md), and the review log's [Final phase](#final-phase) table lists where it departs from sections 1 to 7.
 
 ## System Design syllabus coverage
 
@@ -2474,7 +2479,7 @@ The second pass exported the doc and checked it with a script: every file in the
 
 Revision 3 adds the UI design in section 7 and changes the earlier sections to match it. The UI design table lists those changes and what is still open. The same kind of script checked the client side again: every view file against the component tree and the client MVP table, every model and presenter file against that table, and the counts.
 
-Section 8 starts the frontend's static phase, and the table "Frontend, static phase" lists what that phase changes in the plan, one row per real change. Section 9 starts the server phase for CE-2, and the last table, "Server, CE-2 phase", does the same for it.
+Section 8 starts the frontend's static phase, and the table "Frontend, static phase" lists what that phase changes in the plan, one row per real change. Section 9 starts the server phase for CE-2, and the table "Server, CE-2 phase" does the same for it. Section 10 starts the final phase, and the last table, "Final phase", does the same for that.
 
 ### First audit (revision 1)
 
@@ -2657,7 +2662,30 @@ Section 8 starts the frontend's static phase, and the table "Frontend, static ph
 | Change | 3 Schemas | `createdAt` and `updatedAt` are fields the code sets instead of Mongoose timestamps; `users` also stores `hasPassword` and `googleLinked`, and `sessions` the device name; only the indexes this phase's queries use exist | The API's times are the engine's own, to the millisecond; the records already carry those fields |
 | Addition | 4 API (WebSocket events) | Server to client: `token.expiring`, 30 s before the access token ends, and `session.ended`. When a session ends its sockets leave the private rooms and stay connected as a guest's, instead of being disconnected | The client renews its token before private events stop, and the public prices on the page go on |
 | Change | 3 Schemas (orders, trades) | The indexes behind my orders and my trades end in `_id`: `{ userId, status, createdAt: -1, _id: -1 }` and `{ userId, time: -1, _id: -1 }` | The keyset cursor sorts by time and id; without `_id` in the index MongoDB sorts in memory and examines every document of the user |
-| Change | 4 API (Health) | One `GET /api/v1/health` (`status`, `uptimeSeconds`, `time`; MongoDB's state from M3) instead of `/health/live`, `/health/ready` and `/metrics` outside `/api/v1` | No Docker, Nginx or Prometheus probes the server in this phase; one public route under the API's base path serves Postman and the demo |
+| Change | 4 API (Health) | One `GET /api/v1/health` (`status`, `mongo`, `flush`, `uptimeSeconds`, `time`) instead of `/health/live`, `/health/ready` and `/metrics` outside `/api/v1` | No Docker, Nginx or Prometheus probes the server in this phase; one public route under the API's base path serves Postman and the demo |
+| Change | 3 Redis keyspace, 4 API | Idempotency keys are kept in the working set and `server/data/store.json`, without the 24 h expiry, instead of `idem:{userId}:{key}` in Redis | No Redis in this phase |
+| Change | 4 API (Admin) | `POST /admin/markets` checks the new market's settings with `market.rules.js`, then answers 409 `CONFLICT` instead of creating it | The simulator builds each market's book, tape and candles from seed files, so a new pair can't start; every asset already has its USDT market |
+| Addition | 4 API (Wallet) | `POST /wallet/deposits/card` is mounted and always answers 503 | Card deposits with Stripe test mode are stretch; the route gives the client a clear error meanwhile |
+
+### Final phase
+
+| Type | Section | What changed | Why |
+| --- | --- | --- | --- |
+| Change | Overview, 1 Folders | The engine stays inside the API process; `ENGINE_MODE=inline` is the only mode, so there is no engine container, no Redis Streams or Pub/Sub, and no leader lock | The engine works on the store's in-memory working set; the separate service is stretch S1 |
+| Change | Overview (Two environments) | One `api` container behind Nginx locally, not two or more replicas | Two replicas would each run an engine on their own working set |
+| Change | Overview (Two environments) | The local stack runs on plain http://localhost:8080 without an mkcert certificate; `HTTPS_ORIGIN=false` turns off `upgrade-insecure-requests` there | One less install on every laptop; Chrome, Edge and Firefox accept Secure cookies from localhost |
+| Change | 1 Folders (client) | Presenters stay plain JavaScript factories (`createXPresenter`), and one hook, `usePresenter`, connects each to a component, instead of a `useXPresenter` file per presenter | The presenters and their checks carry over unchanged and stay free of React |
+| Change | 1 Folders (client), Overview | No Tailwind: the static phase's CSS stays, in `client/public/styles`, and each route loads its page's sheet | The design already matches the boards, and the markup is kept so the CSS keeps working |
+| Change | 1 Folders (client) | No `<StrictMode>` | A presenter starts loading and subscribing when it's created; StrictMode would create each one twice in development |
+| Change | 3 Redis keyspace, 4 API | Tickers, books, recent trades and forming candles stay in the engine's memory, not in Redis. `cache:markets` holds the market list without the ticker, and the live ticker is added on every request | The inline engine already holds them; a price up to 30 seconds old on first load would contradict the live updates that follow |
+| Change | 1 Folders | Winston for the application's logs, with morgan's access log written through it, instead of pino | Winston and Morgan are the course's loggers (CHO unit 8) |
+| Change | 4 API (Health) | `/health/live` and `/health/ready` as section 4 has them, and `/api/v1/health` kept; no `/metrics` | Postman and the checks use the CE-2 route; metrics are stretch S5 |
+| Addition | 1 Folders, 4 API | With `REDIS_URL` empty, caching, rate limits and idempotency keys use process memory | `npm run dev` and the checks run on Windows without Docker |
+| Addition | 4 API | `RATE_LIMITS=false` turns the limits off; the existing checks and Newman run that way, and `rate-limits.check.mjs` tests them | Hundreds of sign-ins from one IP in a check run aren't an attack |
+| Change | Overview (Two environments) | Render's free Key Value instance has no persistence, where the declaration asks for append-only persistence | Free plan; Redis holds only caches, counters and idempotency keys, which may be lost |
+| Change | Overview (Two environments) | The free Render service spins down after 15 idle minutes, pausing the simulator, and takes about a minute to wake | Free plan; the declaration already says to demo from the local stack or wake the service first |
+| Change | 1 Folders | One `package.json` at the root still holds the client, the server and the checks; Vite runs with `client/` as its root, and Vercel builds from the repo root | Continues the CE-2 decision: one install |
+| Addition | 10 Final build log | New section: two lines pointing to `docs/final-plan.md`, which holds the phase's scope, decisions, milestones, checklist and log | As in CE-2, the phase keeps its plan and log in its own file |
 
 ### Sources
 

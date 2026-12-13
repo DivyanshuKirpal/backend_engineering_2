@@ -1,6 +1,6 @@
 # server/
 
-The Orichal server: Express 5 serving the client (`client/`), the REST API (`/api/v1`) and the live events (Socket.IO at `/socket.io`) from one origin, http://localhost:5173. It is built milestone by milestone as [`docs/server-plan.md`](../docs/server-plan.md) sets out, and [`docs/backend-guide.md`](../docs/backend-guide.md) explains the code.
+The Orichal server: Express 5 serving the client (`client/`), the REST API (`/api/v1`) and the live events (Socket.IO at `/socket.io`) from one origin, http://localhost:5173. It was built in the CE-2 phase, milestone by milestone, as [`docs/server-plan.md`](../docs/server-plan.md) set out, and [`docs/backend-guide.md`](../docs/backend-guide.md) explains the code. [`docs/final-plan.md`](../docs/final-plan.md) plans what the final phase changes.
 
 ## Run it
 

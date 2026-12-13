@@ -18,6 +18,20 @@ server/.env
 # Server data written at run time: the JSON store and uploaded KYC images
 server/data/
 
+# The client's production build: npm run build makes it from the source (final phase, F4)
+client/dist/
+
+# The client's own settings for one laptop: Vite reads them at build time (F5);
+# client/.env.example (committed) lists the variables
+client/.env
+client/.env.local
+
+# A .env at the root, should a tool write one there: the server's settings live in server/.env
+/.env
+
+# The Vercel CLI's link between this folder and the Vercel project (F12)
+.vercel/
+
 # The local record of the AI-assisted build conversation, and this laptop's own
 # Claude Code permissions
 claude_conversation.txt

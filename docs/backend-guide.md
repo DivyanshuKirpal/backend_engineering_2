@@ -1,6 +1,6 @@
 # The Orichal server: a guide for the viva
 
-This guide explains the server built in the CE-2 phase, for a teammate getting ready for the viva. It grows by one section per milestone, written when that milestone is finished and pushed, so every section describes code that exists and runs. The plan behind the work is [`docs/server-plan.md`](server-plan.md); the browser side is explained in [`docs/frontend-guide.md`](frontend-guide.md). At M10 this guide gains two traces through the code, a file-by-file list, the course-topic map and a glossary.
+This guide explains the server built in the CE-2 phase, for a teammate getting ready for the viva. It grows by one section per milestone, written when that milestone is finished and pushed, so every section describes code that exists and runs. The plan behind the work is [`docs/server-plan.md`](server-plan.md); the browser side is explained in [`docs/frontend-guide.md`](frontend-guide.md). M10 closes it: the last section points to where the CE-2 study guide covers the file-by-file list, the course-topic map and the glossary, and writes out two traces through the code.
 
 ## Contents
 
@@ -14,6 +14,7 @@ This guide explains the server built in the CE-2 phase, for a teammate getting r
 8. [M7. Orders and trades from MongoDB](#m7-orders-and-trades-from-mongodb)
 9. [M8. Validation, uploads and errors](#m8-validation-uploads-and-errors)
 10. [M9. Testing the API with Postman](#m9-testing-the-api-with-postman)
+11. [M10. Closing CE-2](#m10-closing-ce-2)
 
 ## M0. The plan in the repo
 
@@ -929,3 +930,38 @@ It has one of each status in section 4: 400, 401, 403, 404, 409, 413, 422, 423. 
 - **Why its own database?** A test needs a known start, and must not change anybody's data.
 - **Why are pre-request scripts waiting?** Placing an order answers 202, accepted: the engine applies it a moment later.
 - **What is an Idempotency-Key for?** A client that lost the answer can ask again; the collection checks that the same key gives the same order.
+
+## M10. Closing CE-2
+
+M10 asked this guide for four things: two traces through the code, every server file with its main functions, the course-topic map, and a glossary. The CE-2 viva guide, [`study/Orichal_Study_Guide.pdf`](../study/Orichal_Study_Guide.pdf) (91 pages), already has three of them, so this section points to it; the page numbers are the PDF's own. The PDF explains the steps of both traces, but in several places and never as one request from start to end, so the traces are written out below.
+
+| M10 asked for | Where the study guide has it | Pages |
+| --- | --- | --- |
+| Every server file and its main functions | Part 4, "The server, file by file": a section for each folder of `server/src`, then `server/scripts` | 24–36 |
+| The folders at a glance | 2.3, "What each folder holds" | 14 |
+| The course-topic map | Part 7, "The course handout, topic by topic": each unit's topics, used or not, and where. [`server-plan.md`](server-plan.md) section 7 keeps the server's own table | 55–59 |
+| A glossary | Part 10, "Glossary from A to Z" | 82–90 |
+| The pieces of the two traces | Signing in: 3.7 (p. 22), 4.9 (p. 30), 6.22 to 6.24 (p. 52). The order: 2.1 (p. 13), 4.10 (pp. 31–33), 6.9 (p. 48), 6.15 (p. 50), and slide 7 in 8.6 (p. 62) | |
+
+The CE-2 report and slide deck were made outside the repo, from the build the tag `ce2` marks.
+
+### Trace 1: signing in with the 2FA code
+
+1. **The page.** The login form's presenter, [`login.presenter.js`](../client/src/presenters/auth/login.presenter.js), calls `authApi.login({ email, password })`, and `http.js` sends `POST /api/v1/auth/login` as JSON.
+2. **Express.** Helmet, morgan, `express.json` and `cookie-parser`, then the `/api/v1` router: `exchangeReady`, `failNext`, and `authenticate`, which finds no token and sets `req.user` to `null`. The route's `validate` checks the body with the `login` schema and puts the cleaned values on `req.input`.
+3. **The password.** [`handlers/auth.js`](../server/src/presenter/handlers/auth.js) calls `authService.checkPassword()`: `User.findByEmail(email).select('+passwordHash')`; a locked account answers 423; bcrypt compares. A wrong password adds one with `$inc` and may set the lock; an unknown email does the same work and gets the same 401.
+4. **The ticket.** The demo account has 2FA on, so the answer is `200 { requires2fa: true, loginTicket }`: a ticket in memory, good for five tries and five minutes.
+5. **The code.** The presenter shows the code step and sends `POST /auth/login/2fa` with the ticket and `123456`. The handler counts the try first, then compares the code with `twoFactor.codeHash`; a right code uses the ticket up.
+6. **The session.** [`session.startSession()`](../server/src/model/exchange/session.js) ends this browser's earlier session, creates a `Session` document (version 0, seven days) and tells the working set, writes the `auth.login` audit entry, sets the `rt` cookie (httpOnly, SameSite=Strict, path `/api/v1/auth`) and signs a 15-minute access token.
+7. **The answer.** The adapter flushes, then answers `200 { user, accessToken }`. In the browser, `startUser()` keeps the token in memory only, connects the socket with it (the gateway joins `user:<id>` and `session:<id>`), and loads the balances and notifications.
+
+### Trace 2: a limit buy, through to its ledger entries
+
+1. **The page.** On `/trade/BTC-USDT`, [`orderForm.presenter.js`](../client/src/presenters/trade/orderForm.presenter.js) checks the order with `order.rules.js`, the file the server checks with too, and calls `orderApi.place()`, which makes one `Idempotency-Key`. `http.js` sends `POST /api/v1/orders` with `Authorization: Bearer <access token>`.
+2. **The middleware.** `authenticate` finds the user and session behind the token, `requireAuth` lets a signed-in user through, and `validate` checks the body with the `place` schema of `order.validator.js`.
+3. **The handler.** [`handlers/orders.js`](../server/src/presenter/handlers/orders.js) calls `engine.place(user.id, body, key)`.
+4. **Before the answer.** [`engine.place()`](../server/src/model/exchange/engine.js) refuses a frozen account (403) and a halted market (409), gives back the earlier order for a key it has seen, and checks the market's rules again (400 or 422). `wallet.lock()` moves price × quantity of USDT from available to locked: the first ledger entry, `order_lock`, and a `balance.update` on the bus. The order is added as `pending`, `order.update` goes out, and `apply()` is set to run 280 to 720 ms later.
+5. **Saved, then answered.** The adapter waits for `flush()`: one `bulkWrite` per collection, with `$set` for what changed and an upsert for what is new: the order, the wallet and the ledger entry. Then `202 { order }`.
+6. **Matching.** `apply()` calls `market.take()`, which walks the asks from the best price, leaves the trader's own orders out, and fills at the resting price. For each fill, `settle()` writes `trade_debit` (USDT out of locked), `trade_credit` (BTC in) and `trade_fee` (BTC, rounded up), and `order_unlock` when the fill was cheaper than the limit; a person on the other side gets entries of their own. What is left rests in the book, `open` or `partially_filled`.
+7. **Live, then saved.** `market.print()` records the trade, the ticker and the candle. The bus carries `order.update`, `balance.update` and `notification` to `user:<id>`, and `orderbook` and `trade` to `market:BTC-USDT`; the gateway relays each to the room of the same name. `persist()` saves it all within 200 ms.
+8. **Back on the page.** The stores take in the news, the presenters call `changed()`, and the views draw again. Opening the order sends `GET /orders/:id`, which reads it with `populate('fills')` and its ledger lines: `order_lock`, `trade_debit`, `trade_credit`, `trade_fee`.

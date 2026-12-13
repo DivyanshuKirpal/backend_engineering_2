@@ -2,9 +2,9 @@
 
 A simulated spot crypto exchange for a course project: trade BTC, ETH, SOL and BNB against USDT with demo funds, on a matching engine you can see into. No real money and no blockchain.
 
-The plan is in [`architecture_declaration/crypto-exchange-architecture-declaration (1).md`](architecture_declaration/crypto-exchange-architecture-declaration%20(1).md) and the screens in [`ui_design/`](ui_design). The **static frontend phase** built the client in plain HTML, CSS and JavaScript, running on demo data in the browser; section 8 of the architecture doc logs it. The **server phase** for CE-2 is building the real server, milestone by milestone as [`docs/server-plan.md`](docs/server-plan.md) sets out: since M2 the client talks to Express over HTTP and Socket.IO, and since M3 there is a MongoDB database on Atlas (`server/README.md` says how to set it up).
+The plan is in [`architecture_declaration/crypto-exchange-architecture-declaration (1).md`](architecture_declaration/crypto-exchange-architecture-declaration%20(1).md) and the screens in [`ui_design/`](ui_design). The **static frontend phase** built the client in plain HTML, CSS and JavaScript, running on demo data in the browser; section 8 of the architecture doc logs it. The **server phase** for CE-2 built the real server, milestone by milestone as [`docs/server-plan.md`](docs/server-plan.md) set out: the client talks to Express over HTTP and Socket.IO, and a MongoDB database on Atlas holds the main data (`server/README.md` says how to set it up). The tag `ce2` marks that build. The **final phase**, planned in [`docs/final-plan.md`](docs/final-plan.md), builds on it: CI, deployment, Docker, a React client, Redis, structured logs, cloud storage and transactions.
 
-New to the code? [`docs/frontend-guide.md`](docs/frontend-guide.md) is a beginner's guide to the frontend, and [`docs/backend-guide.md`](docs/backend-guide.md) explains the server.
+New to the code? [`docs/frontend-guide.md`](docs/frontend-guide.md) is a beginner's guide to the frontend, [`docs/backend-guide.md`](docs/backend-guide.md) explains the server, and [`study/Orichal_Study_Guide.pdf`](study/Orichal_Study_Guide.pdf) is the CE-2 viva guide. [`docs/final-guide.md`](docs/final-guide.md) explains the final phase, one section per milestone.
 
 ## Run it
 
@@ -72,5 +72,5 @@ scripts/                 tooling: data check, board extraction, screenshots, ven
 ## Not built yet
 
 - Stretch pages (coin detail, convert, alerts, notifications, password reset, email verification page, admin assets and audit logs) show a "not built yet" page.
-- Google sign-in and card deposits need the backend. The OAuth callback page shows Google's error, if any, and says so.
+- Google sign-in and card deposits are stretch work in the final plan. The OAuth callback page shows Google's error, if any, and says so; `POST /wallet/deposits/card` answers 503.
 - The dark theme isn't designed; the theme toggle stays, and the tokens are ready for a dark set.

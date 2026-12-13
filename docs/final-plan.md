@@ -1,0 +1,827 @@
+# Orichal final phase: plan, checklist and log
+
+This phase takes Orichal from the CE-2 server to the build for the final evaluation of Back End Engineering-II (24CSE0315). The date isn't announced yet, so the milestones run in priority order: each one ends with a working app that is tested, pushed and deployed, and the work can stop after any of them and still be shown.
+
+`CLAUDE.md` holds the standing rules. `docs/server-plan.md` is the CE-2 plan; F0 closes it and its log stays as history. The architecture declaration (revision 3) stays the plan for the full build; section 9 of this file lists where this phase departs from it.
+
+## Contents
+
+1. Starting point
+2. Scope
+3. Decisions
+4. Folder layout
+5. Environments, accounts and variables
+6. Milestones
+7. Stretch
+8. CHO coverage
+9. Departures from the architecture declaration
+10. Viva ownership
+11. The final evaluation
+12. If the slot comes early
+13. Checklist
+14. Log
+
+## 1. Starting point (13 Dec 2026)
+
+- GitHub: `main` at `90e0a42` "Shorten the CE-2 study guide to 91 pages". No tags; `ce2` was never pushed. CE-2's M10 is unticked in `docs/server-plan.md`.
+- Server: Express 5 and Socket.IO 4 serve the client and the API from one origin on port 5173: 61 routes under `/api/v1` plus `GET /api/v1/health`. MongoDB Atlas (M0, Mumbai) with Mongoose 9 holds users, sessions, wallets, ledger entries, orders and trades. Assets, markets, transactions, KYC applications, notifications, audit logs, deposit addresses, stats, health and idempotency keys are in `server/data/store.json`. bcryptjs, JWT with the rotating `rt` cookie, Zod, Multer to disk, morgan, Helmet.
+- Client: the static phase's plain modules in MVP layers. 107 view files (4,916 lines) build the DOM with `h()` from `views/dom.js`; 45 presenters (6,369 lines); 28 model files; a History API router over 34 routes; `http.js` on `fetch`; the Socket.IO client and the QR encoder vendored in `client/assets/vendor`.
+- Tests: 591 behaviour checks in 22 files (Playwright against the real server, each file on its own `mongodb-memory-server`); 3,947 data checks on 26 seed files; the Postman collection run by Newman (98 requests, 265 assertions). Home and Markets have no check file of their own.
+- Not there yet: CI, linting, Docker, any deployment, React, Redis, structured logs, health probes, CORS, cloud storage, transactions.
+- Docs: `docs/backend-guide.md` (M0 to M9), `docs/frontend-guide.md` (the static client), `study/Orichal_Study_Guide.pdf` (91 pages, the CE-2 viva guide).
+
+## 2. Scope
+
+Core, in the order of section 6:
+
+- CI on GitHub Actions with ESLint
+- The app online on Render with Atlas, deployed only after CI passes
+- A Docker Compose stack on the laptop (MongoDB replica set, later Redis and Nginx) that runs without internet
+- A React 19 client built by Vite: React Router 7, Zustand stores, an Auth Context, Axios; every page converted and the old view layer removed
+- Redis: cache-aside for assets and markets, rate limits, idempotency keys
+- Winston structured logs with request ids, liveness and readiness probes, Nginx as the local gateway
+- Vercel for the client with the API rewrite, CORS for the cross-origin parts, Cloudinary for KYC images
+- The remaining collections in MongoDB, with multi-document transactions
+- Documents, the demo and the `final` tag
+
+Stretch, only when the owner asks (section 7): the engine as a separate service, TOTP, Google sign-in, email and the pages that need it, Prometheus and Grafana with a k6 run, Stripe test-mode deposits, the dark theme.
+
+Out: Tailwind, TypeScript, Kubernetes, anything on a paid plan.
+
+## 3. Decisions
+
+| Topic | Decision | Why |
+| --- | --- | --- |
+| Order | Safety nets first (CI, cloud, Docker), then Vite and the React shell, then one new course topic per milestone | The date isn't known: every milestone leaves a working, deployed app with one more thing to show |
+| React migration | Strangler pattern: Vite builds the old client first (F4); React takes over the shell in F5 (router, layouts, navigation, guards, toasts, session); pages that aren't converted yet run unchanged inside `LegacyPage`; pages convert in groups (F6, F9, F10, F11) | The app works at every step, and the 591 checks test every step |
+| Parity | The behaviour checks run unchanged against the React build. `npm run markup` records a normalised outline of every page's DOM from the static client before anything changes, and compares later builds with it. Home and Markets get check files before they're converted | The CSS and the checks depend on the markup, so the markup stays as it is |
+| Presenters | Unchanged plain JavaScript (`createXPresenter` returning `{ vm, actions, subscribe, dispose }`); one custom hook, `usePresenter(create, deps)`, connects a presenter to a component | 6,369 lines of tested logic carry over, and they stay independent of React |
+| Stores | `createStore.js` rebuilt on `zustand/vanilla` with the same `get`, `set` and `subscribe` | The declared state library for the price of one file |
+| Session | `SessionContext` (the Auth Context) gives guards and layouts `status`, `user`, `isAdmin` and `logout`. The access token stays in memory and the refresh token in the httpOnly `rt` cookie, as in CE-2 | CHO unit 7: auth flow, JWT storage, auth context |
+| Styles | The static phase's CSS moves to `client/public/styles` under the same URLs. The global sheets stay in `index.html`; each route loads its page's sheet before the page shows | No Tailwind (section 9); the design already matches the boards |
+| StrictMode | Not used | A presenter starts loading and subscribing when it's created; StrictMode's double render and double effects in development would create each one twice |
+| HTTP client | Axios from F9: interceptors add the token and run the shared refresh; `onUploadProgress` drives the KYC progress bar | CHO unit 6 (API integration with Axios) and unit 7 (progress bars) |
+| Development | `npm run dev` starts Vite on 5173, which proxies `/api`, `/health` and `/socket.io` to the API on 4000 | CHO unit 7 proxy setup; one origin in the browser keeps `rt` first-party with no CORS |
+| Serving the build | Express serves `client/dist` when it exists; Nginx serves it in Docker from F8; Vercel serves it in the cloud from F12 | Render alone stays a complete deployment; the others are the declared topology |
+| Checks | `npm run checks` builds the client first and runs against `client/dist` | They test what gets deployed |
+| CI | GitHub Actions: lint, data checks, behaviour checks, Newman, a Docker build. Render deploys a commit on `main` only after all of them pass (`autoDeployTrigger: checksPass`) | CHO unit 8 CI/CD; a broken commit never reaches the demo URL |
+| Cloud | Render free web service in Singapore with its own Atlas database, `orichal-render`; Vercel's free plan from F12 | Free; Singapore is Render's nearest region to the Mumbai cluster |
+| One database per server | The laptop's `npm run dev` uses Atlas `orichal`, Render uses Atlas `orichal-render`, Docker its own MongoDB, the checks an in-memory one | Each server keeps a working set and flushes it; two servers on one database would overwrite each other |
+| Local stack | Docker Compose: `mongo` (single-node replica set `rs0`) and `api` (F3), then `redis` (F7) and `nginx` (F8), on http://localhost:8080 | CHO unit 8 Docker; runs offline once the images are pulled |
+| Redis | `ioredis`, and optional: with `REDIS_URL` empty, the cache, the rate limits and the idempotency keys use process memory | `npm run dev` and the checks run on Windows without Docker |
+| Rate limits | `rate-limiter-flexible` with the declaration's section 4 rules; 429 `RATE_LIMITED` with `Retry-After`. `RATE_LIMITS=false` in the existing checks and in Newman | Section 4 of the declaration |
+| Logging | Winston: JSON lines in production, readable lines in development. morgan's access log goes through it, and every request carries an `X-Request-Id` | CHO unit 8 names Winston and Morgan |
+| Health | `/health/live` and `/health/ready` (MongoDB, Redis) outside `/api/v1`, as the declaration's section 4 has them; `/api/v1/health` stays | Docker and Render probe readiness; Postman and the checks keep their route |
+| Uploads | Cloudinary `authenticated` assets when `CLOUDINARY_URL` is set, streamed to admins through the API; the disk otherwise | CHO unit 4 cloud storage; Render's disk is wiped on every restart |
+| Transactions | Each flush's bulk writes run inside one `session.withTransaction()`, and so does registration. The checks use `MongoMemoryReplSet` | A balance never reaches MongoDB without its ledger entry |
+| Engine | Stays inside the API process, as in CE-2 | The separate engine service is stretch S1 |
+
+## 4. Folder layout
+
+New and changed paths only; everything else stays where CE-2 left it.
+
+```text
+.github/workflows/ci.yml              # lint, data checks, behaviour checks, Newman, Docker build (F1, F3)
+eslint.config.js                      # ESLint flat config (F1; React rules from F5)
+render.yaml                           # the Render web service as a Blueprint, autoDeployTrigger: checksPass (F2)
+Dockerfile                            # F3 single stage; F4 multi-stage (build the client, run the server); F8 an Nginx stage
+.dockerignore                         # (F3)
+docker-compose.yml                    # mongo (rs0), api (F3); redis (F7); nginx (F8)
+vercel.json                           # build, /api and /health rewritten to Render, SPA fallback, headers (F12)
+infra/
+├── mongo/init-replica.js             # rs.initiate for the healthcheck (F3)
+├── redis/redis.conf                  # appendonly yes, maxmemory, volatile-lru (F7)
+└── nginx/nginx.conf                  # the build; /api, /socket.io and /health to api:4000 (F8)
+client/
+├── index.html                        # Vite's entry: the same head, the script points at /src/main.jsx (F4)
+├── vite.config.js                    # root client/, React plugin, dev proxy, build to dist/ (F4, F5)
+├── .env.example                      # VITE_API_URL, VITE_WS_URL (F5)
+├── public/                           # served as they are, at the same URLs (F4, git mv)
+│   ├── assets/                       # favicon, fonts, icons
+│   └── styles/                       # tokens.css, base.css, layouts.css, components/, pages/
+└── src/
+    ├── main.jsx                      # restores the session, then renders <App/> into #app (F4, F5)
+    ├── app/
+    │   ├── App.jsx                   # SessionProvider, RouterProvider, Toaster (F5)
+    │   ├── router.jsx                # createBrowserRouter from routes.js: layouts, guards, lazy pages (F5)
+    │   ├── Root.jsx                  # title, scroll, focus, link interception, app:navigate (F5)
+    │   ├── SessionContext.jsx        # the Auth Context and useSession() (F5)
+    │   ├── guards/                   # GuestRoute, ProtectedRoute, AdminRoute (F5)
+    │   └── routes.js                 # the 34 routes as data (kept)
+    ├── models/                       # unchanged, except stores/createStore.js (Zustand, F5),
+    │                                 # realtime/socket.js (npm client, F4) and api/http.js (Axios, F9)
+    ├── presenters/                   # unchanged, plus shared/usePresenter.js (F5)
+    └── views/                        # .jsx components; LegacyPage.jsx until F11; dom.js and every .js view go in F11
+server/src/
+├── lib/logger.js                     # Winston (F8)
+├── lib/redis.js                      # one ioredis client, or null (F7)
+├── middleware/requestId.js           # X-Request-Id (F8)
+├── middleware/rateLimit.js           # the declaration's rate limits (F7)
+├── model/cache.js                    # cache-aside with TTL and invalidation (F7)
+├── model/uploads.js                  # same interface; disk or Cloudinary (F12)
+├── model/schemas/                    # + Asset, Market, Transaction, KycApplication, Notification, AuditLog, Meta (F13)
+└── view/routes/health.js             # /health/live and /health/ready (F8)
+scripts/
+├── markup.mjs                        # a DOM outline per route: record the baseline, compare (F4)
+├── data/markup-baseline/             # the static client's outlines (F4)
+└── checks/                           # + home, markets (F6), rate-limits (F7), flush-atomicity (F13)
+docs/
+├── final-plan.md                     # this file
+├── final-guide.md                    # this phase explained for the viva, one section per milestone
+└── postman/                          # + a small rate-limit collection for the demo (F7)
+```
+
+## 5. Environments, accounts and variables
+
+Four places the app runs:
+
+|  | Laptop (`npm run dev`) | Checks and CI | Docker (http://localhost:8080) | Cloud |
+| --- | --- | --- | --- | --- |
+| Client | Vite dev server, port 5173 (from F4) | `client/dist` served by Express | Express (F3 to F7), Nginx (from F8) | Render (F2), Vercel (from F12) |
+| API | Node, port 4000 (from F4) | One Node process per check file | `api` container | Render web service |
+| MongoDB | Atlas `orichal` | In memory (a replica set from F13) | `mongo` container, replica set `rs0` | Atlas `orichal-render` |
+| Redis | None: memory fallback | None, except one CI step | `redis` container (from F7) | Render Key Value, free (from F7) |
+| KYC images | Disk | Disk | Docker volume | Cloudinary (from F12) |
+
+Accounts and installs. Only the owner can do these; Claude Code stops at the step and lists the clicks.
+
+| When | What |
+| --- | --- |
+| F2 | Render: sign in with GitHub and give Render's GitHub app access to `backend_engineering_2` |
+| F3 | Docker Desktop for Windows with the WSL 2 engine; `docker version` and `docker compose version` answer in PowerShell |
+| F4 | In `server/.env`, `PORT=5173` becomes `PORT=4000` |
+| F7 | A free Render Key Value instance in Singapore |
+| F12 | Vercel (sign in with GitHub) and Cloudinary, both free |
+
+New variables (the CE-2 ones in section 5 of `docs/server-plan.md` stay):
+
+| Variable | Example | Meaning |
+| --- | --- | --- |
+| `PORT` | `4000` | From F4 the API's own port; Vite has 5173 |
+| `TRUST_PROXY` | `1` | Proxies in front of the API, for `req.ip` and `req.secure` (F2) |
+| `HTTPS_ORIGIN` | `true` | The public origin is https: Helmet's `upgrade-insecure-requests` is on. Default `true` in production; Docker sets `false` (F2) |
+| `SERVE_CLIENT` | `true` | Serve `client/dist`; Docker sets `false` once Nginx serves it (F4, F8) |
+| `REDIS_URL` | `redis://redis:6379` | Empty: caches, limits and idempotency keys in memory (F7) |
+| `REDIS_PREFIX` | empty | Put before every key; empty keeps the declaration's key names, and the checks give each file its own (F7) |
+| `RATE_LIMITS` | `true` | `false` turns the limits off; the existing checks and Newman use it (F7) |
+| `LOG_LEVEL` | `info` | Winston's level (F8) |
+| `CLIENT_ORIGIN` | `https://orichal.vercel.app` | Origins allowed by CORS and the socket's origin check, comma-separated; empty means same origin only (F12) |
+| `CLOUDINARY_URL` | `cloudinary://<key>:<secret>@<cloud>` | Empty: images on disk (F12) |
+| `VITE_API_URL` | `/api/v1` | The client's API base path, the same origin everywhere (F5) |
+| `VITE_WS_URL` | `https://<service>.onrender.com` | The socket's origin; empty means the page's own origin. Set on Vercel only (F12) |
+| `STORE_FILE` | removed in F13 | Read once more in F13 to import the old store |
+
+Secrets live only in `server/.env` on the laptop and in Render's and Vercel's dashboards. `render.yaml`, `vercel.json`, `docker-compose.yml` and the commits carry none: `render.yaml` marks them `sync: false`, and Compose reads the JWT secrets from `server/.env`. Claude Code never opens `server/.env` and never asks for a secret in the chat.
+
+## 6. Milestones
+
+Every milestone ends the same way (CLAUDE.md, Working): `npm run lint` (from F1), `npm run check:data`, `npm run checks` and `npm run test:api` pass, and from F4 to F11 `npm run markup -- --compare` shows no difference; the checklist below is ticked and the log has a dated entry; `docs/final-guide.md` gains a section on the new work; the files are staged by name, committed and pushed with `git push origin main`; the GitHub Actions run for that commit is green (from F1) and Render has deployed it (from F2); then stop for the owner's go-ahead.
+
+Estimated work: about 58 hours.
+
+### F0 · Close CE-2 and put this plan in the repo (1 h)
+
+Goal: CE-2 is closed and tagged, and the repo carries this plan and the phase's rules.
+
+Build:
+
+- Check the starting point: `git status` is clean apart from the owner's copies of this file and `CLAUDE.md`; `git log origin/main..main` is empty; `main` is at `90e0a42`. Anything else: stop and ask.
+- Close CE-2's M10. `docs/backend-guide.md` gets a short M10 section that points to where `study/Orichal_Study_Guide.pdf` covers M10's two traces, the file map, the CHO map and the glossary, with page numbers; whatever the PDF lacks is written briefly in the section itself. Check both READMEs and the architecture md's "Server, CE-2 phase" review log against the code and section 8 of `server-plan.md`, and fix what is out of date. Tick M10 in `server-plan.md` (the report and slides were made outside the repo for CE-2) and add a log entry there.
+- `git tag -a ce2 90e0a42 -m "CE-2 evaluation build"` and `git push origin ce2`.
+- This file as `docs/final-plan.md` and the new `CLAUDE.md`, as the owner wrote them; only this checklist and the log change.
+- `.gitignore`, each with a comment: `client/dist/`, `client/.env`, `client/.env.local`, `.env` at the root, `.vercel/`.
+- Architecture md: "## 10. Final build log (final phase)" after its section 9, two lines pointing to this file; "### Final phase" at the end of the review log with the rows of section 9 below.
+- `docs/final-guide.md` started: how this phase works, where the rules live, why each new ignore rule exists, the departures in groups, how to check F0.
+
+Check:
+
+1. `git tag` lists `ce2`, and GitHub shows it on `90e0a42`.
+2. `git check-ignore -v client/dist/index.html client/.env .vercel/project.json` names `.gitignore` for each.
+3. `git status` is clean after the push.
+
+Commit: "Close CE-2 and plan the final phase"
+
+### F1 · CI on GitHub Actions, with ESLint (3 h)
+
+Goal: every push runs lint and every test on GitHub and marks the commit green or red.
+
+Build:
+
+- ESLint with a flat config: `eslint`, `@eslint/js`, `globals`. `eslint.config.js`: the recommended rules; browser globals for `client/src`, Node globals for `server/` and `scripts/`; ignore `node_modules`, `client/assets/vendor` (vendored), `.screenshots`, `.boards`, `test-results`. `npm run lint` = `eslint .`.
+- Fix what it reports without changing behaviour: unused imports and variables, unreachable code. Where a rule fires on something deliberate, turn it off for that line or file with a comment saying why; don't rewrite working code to please it. The log records the counts before and after.
+- `.github/workflows/ci.yml`, on a push to any branch and on pull requests to `main`, Node 22 with the npm cache, `concurrency` cancelling an older run of the same branch:
+  - `lint`: `npm ci`, `npm run lint`.
+  - `test`: `npm ci`; cache `~/.cache/ms-playwright` and `~/.cache/mongodb-binaries`; `npx playwright install --with-deps chromium`; `npm run check:data`; `npm run checks`; `npm run test:api`.
+- README: the CI badge and one line on what CI runs.
+
+CHO: CI/CD basics, GitHub Actions (unit 8); ESLint, debugging Node apps (unit 3).
+
+Check:
+
+1. `npm run lint`: 0 errors.
+2. The push shows both jobs green in the Actions tab; the log records how long `test` takes.
+3. A throwaway branch with one check's expected text changed turns its run red. Delete the branch afterwards without merging it.
+
+Viva: what CI is and why it runs on every push; workflow, job, step and runner; why the caches; why lint is its own job; what a red mark on a commit means for the team.
+
+Commit: "Run lint and every check on GitHub Actions"
+
+### F2 · Online on Render (2 h)
+
+Goal: the CE-2 app runs at a public https URL, and Render deploys each commit on `main` once CI has passed.
+
+Build:
+
+- `config/env.js`: `TRUST_PROXY` (default 0) sets `app.set('trust proxy', n)`; `HTTPS_ORIGIN` (default `true` in production) decides Helmet's `upgrade-insecure-requests`, so a production run on plain http (Docker, F3) still loads its files.
+- `GET /api/v1/health` adds `commit` from Render's `RENDER_GIT_COMMIT` when it is set, so anyone can see which commit is live.
+- `render.yaml`: one free web service `orichal` in `singapore`; `runtime: node`; `buildCommand: npm ci`; `startCommand: npm start`; `healthCheckPath: /api/v1/health`; `autoDeployTrigger: checksPass`. Env: `NODE_ENV=production`, `NODE_VERSION=22`, `TRUST_PROXY=1`, `SEED_ON_START=true`, `DEMO_CONTROLS=true`, `MONGOMS_DISABLE_POSTINSTALL=1`; `MONGO_URI`, `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` with `sync: false`.
+- README: the URL, the cold start, and what resets until F13.
+
+Owner steps (Claude Code stops here and lists them):
+
+1. Render: New, Blueprint, the repo, apply. Enter the three secrets: `MONGO_URI` is the Atlas SRV string with `/orichal-render` as the database (not `/orichal`); the two JWT secrets are new ones, made with the command in `server/.env.example`.
+2. Atlas, Network Access: add the service's outbound IP ranges (on Render: the service, Connect, Outbound).
+3. The first deploy's log shows the empty `orichal-render` database being seeded, then the server listening.
+
+Check:
+
+1. On `https://<service>.onrender.com`: Home, Markets, the demo sign-in with its code, a limit order; the admin, in a private window, sees it in the book.
+2. A reload keeps the session; DevTools shows the `rt` cookie Secure and SameSite=Strict, and the socket on `wss://`.
+3. `GET /api/v1/health` shows the pushed commit.
+4. After 15 idle minutes the next visit shows Render's loading page for about a minute, then the app. Note it in the log.
+5. The laptop's `npm run dev` still uses `orichal`; Compass shows the two databases side by side.
+
+Known until F13: Render's disk is wiped on every restart, spin-down and deploy, so the collections still in `store.json` (deposits and withdrawals, KYC applications, notifications, audit entries) go back to the seed there; balances and orders stay, being in MongoDB. Until F12 the KYC images go too. Demo those flows on the laptop or in Docker until then.
+
+CHO: deployment workflow, cloud platforms, environment configurations (unit 8).
+
+Viva: what Render does with a commit (build, start, health check, switch over); why the cloud has its own database; `trust proxy` and `req.ip`; why the free service sleeps and what that does to the simulator; why no secret goes in `render.yaml`.
+
+Commit: "Deploy to Render after CI passes"
+
+### F3 · The local stack in Docker Compose (3 h)
+
+Goal: `docker compose up --build` runs the whole app on the laptop with its own MongoDB replica set, with no internet once the images are pulled.
+
+Build:
+
+- `Dockerfile`: `node:22-alpine`; copy `package*.json` first, `npm ci --omit=dev`, then the rest; `server/data` created and owned by `node`; `USER node`; `ENV NODE_ENV=production PORT=4000`; `EXPOSE 4000`; `CMD ["node", "server/src/server.js"]`.
+- `.dockerignore`: `node_modules`, `.git`, `server/.env`, `server/data`, `client/dist`, `test-results`, `.screenshots`, `.boards`, `study`, `ui_design`, `claude_conversation.txt`, logs.
+- `infra/mongo/init-replica.js`: runs `rs.initiate` with the member `mongo:27017` when `rs.status()` fails, and prints whether the set is ready.
+- `docker-compose.yml`:
+  - `mongo`: `mongo:8.0`, command `--replSet rs0 --bind_ip_all`; healthcheck runs the init script with `mongosh`; volume `mongo-data`; port `127.0.0.1:27017:27017` (Compass: `mongodb://localhost:27017/?directConnection=true`).
+  - `api`: built from `.`; `env_file: server/.env` for the JWT secrets, then `environment` overriding `MONGO_URI=mongodb://mongo:27017/orichal?replicaSet=rs0`, `NODE_ENV=production`, `HTTPS_ORIGIN=false`, `SEED_ON_START=true`, `DEMO_CONTROLS=true`, `PORT=4000`; `depends_on` mongo healthy; healthcheck `wget -qO- http://localhost:4000/api/v1/health`; volume `api-data` on `/app/server/data`; port `8080:4000`; `restart: unless-stopped`.
+- CI: a `docker` job runs `docker build .` (nothing is pushed anywhere).
+- README: "Run it in Docker": the commands, the Compass string, a fresh start with `docker compose down -v`, and that Safari refuses the Secure cookie on plain http, so use Chrome or Edge.
+
+Owner step: Docker Desktop installed (section 5); the first `docker compose up --build` while online.
+
+Check:
+
+1. `docker compose up --build`: `mongo` healthy, then `api` healthy. On http://localhost:8080 in Chrome or Edge: sign in with the code, trade, the admin sees it; a reload keeps the session.
+2. `docker compose down`, then `up`: the order and the balances are still there. `down -v` starts again from the seed.
+3. Wi-Fi off: the same flow works.
+4. Compass on `localhost:27017`: the `orichal` database; `rs.status()` in mongosh shows `rs0` with one primary.
+5. CI's `docker` job is green.
+
+CHO: Docker basics, Dockerfile, Docker Compose, environment configurations; service discovery, since the API reaches the database by the service name `mongo` (unit 8).
+
+Viva: image and container; layers, and why `package*.json` is copied before the code; volumes; healthchecks and `depends_on`; why a one-node replica set (transactions in F13, and Atlas is one); how `api` finds `mongo`.
+
+Commit: "Run the app and a MongoDB replica set in Docker Compose"
+
+### F4 · Vite builds the client (2.5 h)
+
+Goal: Vite serves the client in development and builds it for production, with the old code unchanged; the checks pass against the build, and a markup baseline exists for the React work.
+
+Build:
+
+- Before anything else, `scripts/markup.mjs` (`npm run markup`): through the harness, opens every route of `routes.js` at 1440 px on fresh demo data (a sample value for each parameter, such as `BTC-USDT`, the demo user's id and `terms`), signed in as the route needs, and writes a normalised outline per route to `scripts/data/markup-baseline/<route>.json`: the element tree with tag, classes, role, `aria-*`, `for`, input types and `href` paths; text with digits masked; runs of siblings with the same signature collapsed into one with a count marker, so list lengths don't matter. `--compare` prints the differences per route and exits 1 when there are any. Record the baseline from the CE-2 client and commit it on its own ("Record the markup baseline").
+- Dependencies: `vite`, `@vitejs/plugin-react`, `concurrently` (dev); `socket.io-client` and `qrcode-generator` move to `dependencies`.
+- `git mv client/assets client/public/assets` and `git mv client/styles client/public/styles`; the URLs stay the same. Delete `client/public/assets/vendor`: `models/realtime/socket.js` imports `socket.io-client`, `views/components/ui/QrCode.js` imports `qrcode-generator`, and `npm run vendor` copies only the fonts.
+- `client/vite.config.js`: `root` the client folder, `publicDir` `public`, `build.outDir` `dist`, `build.assetsDir` `bundle`, `build.target` `es2022` (the start-up uses top-level await); `server.port` 5173 with `strictPort`, and a proxy for `/api`, `/health` and `/socket.io` (`ws: true`) to http://localhost:4000.
+- `app/routes.js`: page loaders through `import.meta.glob('/src/views/pages/**/*.js')`, because Vite can't follow an `import()` built from a template string.
+- `client/index.html`: the same head; the script points at `/src/main.jsx`, which for now only imports `./app/main.js`.
+- Server: `PORT` defaults to 4000. Express serves `client/dist`, with the `index.html` fallback, when the folder exists and `SERVE_CLIENT` isn't `false`; files under `/bundle/` get `Cache-Control: public, max-age=31536000, immutable`, the rest `no-cache`. Without a build it serves the API only, and `/` answers with a line saying to run `npm run build`.
+- Scripts: `dev` runs `dev:api` (`node --watch server/src/server.js`) and `dev:web` (`vite --config client/vite.config.js`) together with `concurrently`; `build`; `checks` builds first unless given `--no-build`; `shots`, `compare` and `markup` build when `client/dist` is missing.
+- `Dockerfile` becomes multi-stage: a `build` stage (`npm ci`, `npm run build`) and the runtime stage from F3 plus `client/dist`. `render.yaml`: `buildCommand: npm ci --include=dev && npm run build`. Wherever the dev dependencies are installed only to build (the Docker build stage, Render, later Vercel), `MONGOMS_DISABLE_POSTINSTALL=1` and `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` keep the install from fetching a database and browsers it won't use.
+- `server/.env.example` and both READMEs: the two ports, the new scripts.
+
+Owner step: in `server/.env`, change `PORT=5173` to `PORT=4000`.
+
+Check:
+
+1. `npm run build` with no errors (any warning explained in the log); `npm run checks`: 591 pass against `client/dist`; `npm run markup -- --compare`: no differences.
+2. `npm run dev`: http://localhost:5173 works with live updates through the proxy; a CSS edit shows without a reload.
+3. Docker and Render serve the built client.
+
+CHO: React setup tooling (unit 6); proxy setup, environment variables (unit 7).
+
+Viva: what Vite does in development (native ES modules, hot reload) and in a build (bundling, hashed names, code splitting); why the proxy keeps one origin; `public/` versus imported files; why the checks test the build and not the dev server.
+
+Commits: "Record the markup baseline"; "Build the client with Vite"
+
+### F5 · The React shell (6 h)
+
+Goal: React renders the shell (router, layouts, navigation, guards, toasts and session) and every page that isn't converted yet runs unchanged inside it. The checks and the markup comparison show nothing changed.
+
+Build:
+
+- Dependencies: `react`, `react-dom`, `react-router`, `zustand`; `eslint-plugin-react-hooks` and `eslint-plugin-react-refresh` (dev), with JSX linting for `client/**/*.jsx`.
+- `main.jsx`: `await restoreSession()`, then `createRoot(document.getElementById('app')).render(<App />)`, without StrictMode (section 3).
+- `presenters/shared/usePresenter.js`: creates the presenter once per `deps`, subscribes in `useEffect`, renders again on each `changed()`, and disposes on unmount or when `deps` change. Returns `{ vm, actions }`.
+- `models/stores/createStore.js` on `zustand/vanilla` with the same `get`, `set` (an object merges, an updater function replaces) and `subscribe`.
+- `app/SessionContext.jsx`: `SessionProvider` subscribes to the session store and provides `{ status, user, isAdmin, logout }`; `useSession()`.
+- `app/router.jsx`: `createBrowserRouter` from `routes.js`: a root route (`Root.jsx`); one layout route per layout with an `<Outlet />`; guard routes (`GuestRoute`, `ProtectedRoute`, `AdminRoute`) that answer with `<Navigate replace />`, keep `next=`, and show the admin-only toast; pages through `lazy`, which loads the module and its `styles` before the page shows; an `errorElement` with `PageError` and Retry; the `/account` redirect; `*` for Not found.
+- `app/Root.jsx` keeps what the old router did: same-origin `<a>` clicks navigate without a reload, `app:navigate` events navigate, `document.title` is `<title> · Orichal`, and after a navigation (not the first load) the page scrolls to the top and its `h1` takes focus.
+- In JSX: the 5 layouts, the 8 navigation components, `Toaster` (rendered into `#toasts` through a portal), `PageStates` and the `ui/` components they use. A converted component is a `.jsx` file beside its `.js`, which the unconverted pages go on importing until F11. Tags, classes, roles and text as before. State a presenter holds stays in the presenter (the navbar's open menus, for one).
+- `views/LegacyPage.jsx`: mounts an unconverted page module in an empty `div` (`mount(outlet, ctx, layoutApi)`), calls its `update(ctx)` when only the query changes, and unmounts it when the route changes. `layoutApi` gives what pages used from the old layouts: the admin pages' `topbar()`, the sign-in pages' `aside` and the trade page's `headerCenter()`.
+- `client/.env.example`: `VITE_API_URL=/api/v1`, `VITE_WS_URL=` (empty: same origin). Only `http.js` and `socket.js` read `import.meta.env`.
+- Delete `app/main.js` and the old `app/router.js` and `app/guards.js`; `routes.js` stays as data.
+
+Check:
+
+1. `npm run build`, then `npm run checks`: 591 pass; `npm run markup -- --compare`: no differences.
+2. `npm run dev`, with React DevTools (owner): the tree shows App, the router, PublicLayout and LegacyPage; an edit to a layout's JSX hot-reloads without losing the session.
+3. Deep links, back and forward; `/wallet` signed out goes to `/login?next=%2Fwallet`; `/admin` as the trader goes to `/markets` with the toast.
+4. Docker and Render serve the React shell.
+
+CHO: React setup, JSX, components, props, functional components, `useState`, `useEffect`, `useContext`, custom hooks, React Router, route params, nested routes, Context API, prop drilling, state management (unit 6); auth context, protected routes, role-based UI (unit 7).
+
+Viva: JSX compiles to `jsx()` calls, as our views called `h()`; React's reconciliation next to our `render()` patcher; nested routes and `<Outlet />`; `useParams`; guards; Context against prop drilling; how `usePresenter` keeps MVP; why no StrictMode; the strangler migration and why it kept the app working.
+
+Commit: "Render the shell with React"
+
+### F6 · React pages: sign-in, home, markets and information (4 h)
+
+Goal: the public and sign-in pages are React components, with controlled forms.
+
+Build:
+
+- First, against the old pages: `scripts/checks/home.check.mjs` and `markets.check.mjs` (what each page shows, the market search and sorting, the links to Trade). Commit them passing ("Check the home and markets pages").
+- Convert Login, Register and OAuthCallback (with `components/auth/`), Home (`components/home/`), Markets (`components/market/`), Fees, Legal, NotBuilt and NotFound. Each page module has a default export, `styles` and `title`, and gets its presenter with `usePresenter(createXPresenter, [params])`.
+- Forms: inputs controlled (`value` from `vm`, `onChange` calling the action); `onSubmit` with `preventDefault`; errors from `vm` beside their fields; the 2FA code step by conditional rendering. The sign-in pages fill AuthLayout's aside through the outlet context, which replaces `layoutApi.aside`.
+
+Check:
+
+1. `auth`, `oauth-callback`, `security`, `fees`, `legal`, `not-found`, `home` and `markets` pass, then the full run; markup comparison clean.
+2. By hand: a wrong password shows its error under the field; the code step; the register form's checks.
+
+CHO: event handling, forms, controlled components, conditional rendering, lists, keys (unit 6); authentication flow, login and logout, search, filters, form validation, error messages (unit 7).
+
+Viva: controlled and uncontrolled inputs; why React's `onChange` fires on every key; keys, and what index keys break; signing in from the form to the token in memory and the cookie.
+
+Commit: "Move sign-in and the public pages to React"
+
+### F7 · Redis: cache, rate limits and idempotency keys (5 h)
+
+Goal: Redis holds the market data cache, the rate-limit counters and the idempotency keys, as the declaration's keyspace has them; without Redis the same features run in memory.
+
+Build:
+
+- Dependencies: `ioredis`, `rate-limiter-flexible`.
+- `lib/redis.js`: one client when `REDIS_URL` is set (connects at start, retries in the background, logs each change of state), `null` otherwise. `/api/v1/health` adds `redis: up | down | off`.
+- `model/cache.js`: `cached(key, ttlSeconds, load)` is cache-aside: read the key; on a miss, load and store with an expiry; a Redis error counts as a miss. `invalidate(...keys)`. Without Redis, a `Map` with expiry times. The adapter sets `X-Cache: HIT` or `MISS` from what the cache reports, since handlers don't touch Express.
+- `GET /assets` uses `cache:assets` (300 s). `GET /markets` uses `cache:markets` (30 s) for the markets' rules and status; the engine's live ticker is added on every request, so no price is ever old (section 9). An admin change to a market or an asset invalidates both keys.
+- `middleware/rateLimit.js`: the rules in the declaration's section 4, on `RateLimiterRedis` (with a `RateLimiterMemory` insurance limiter for when Redis fails), or `RateLimiterMemory` without Redis. Login 5 a minute per IP and email; 2FA codes 5 a minute per ticket; register 10 an hour per IP; orders, placing and cancelling together, 10 a second per user; deposits 5 a minute per user; everything else 120 a minute per user, or 600 a minute per IP for anonymous calls. Over a limit: 429 `RATE_LIMITED` through `ApiError`, with `Retry-After`. `RATE_LIMITS=false` turns them off; the harness and `test:api` set it, except the new `rate-limits.check.mjs`.
+- Idempotency keys move from the JSON store to `idem:{userId}:{key}` (24 h): the first request claims the key with `SET NX` and stores its response when done; a retry gets that response back; a retry while the first is still running gets 409 `CONFLICT`. Memory fallback. `idempotency` leaves `FILE_KEYS`.
+- Docker: a `redis` service (`redis:7-alpine` with `infra/redis/redis.conf`: `appendonly yes`, `maxmemory 64mb`, `maxmemory-policy volatile-lru`), a volume, healthcheck `redis-cli ping`; `api` gets `REDIS_URL=redis://redis:6379` and waits for it.
+- CI: one more step runs `rate-limits` and `api` with a Redis service container and `REDIS_URL` set, so the Redis path is tested too. The harness passes `REDIS_URL` through and gives each check file's server its own key prefix, so one file's cache and counters never reach the next.
+- `docs/postman/rate-limits.postman_collection.json`: a small collection for the demo (the cache headers, a 429, an idempotent retry), outside `test:api`.
+
+Owner step: Render, New, Key Value, free plan, Singapore; its internal URL goes into the web service's `REDIS_URL`.
+
+Check:
+
+1. Without `REDIS_URL` (the laptop) everything works, and `X-Cache` still appears.
+2. Docker: `GET /api/v1/markets` twice gives `MISS`, then `HIT`. `docker compose exec redis redis-cli --scan` lists `cache:markets`; `TTL cache:markets` is at most 30. The admin halts a market: the next read is a `MISS` with the new status.
+3. Against `npm run dev`: six logins with one email inside a minute, and the sixth is 429 `RATE_LIMITED` with `Retry-After`.
+4. A `POST /orders` sent twice with one `Idempotency-Key` places one order and returns the same response; in Docker, `idem:<userId>:<key>` has a TTL close to 86,400.
+5. `docker compose stop redis`: the app keeps working (misses, limits in memory) and the log says Redis is down; start it again.
+6. `rate-limits` passes; the full run passes with limits off; CI's Redis step is green; on Render the second `GET /api/v1/markets` is a `HIT`.
+
+CHO: caching, Redis, cache strategies (unit 8).
+
+Viva: cache-aside next to write-through and write-behind; TTLs and invalidation, and why the ticker isn't cached; why counters belong in Redis once there are several API instances; fixed-window counters and the insurance limiter; idempotency keys and `SET NX`; what Valkey is, and what a free Key Value instance loses on a restart (nothing that matters here).
+
+Commit: "Keep caches, rate limits and idempotency keys in Redis"
+
+### F8 · Logging, health probes and the Nginx gateway (3 h)
+
+Goal: structured logs that follow one request through the system, probes that say whether the API can serve, and Nginx in front of the local stack as the declared gateway.
+
+Build:
+
+- `winston`. `lib/logger.js`: JSON lines in production (`timestamp`, `level`, `message`, `requestId` and fields), short coloured lines in development, `LOG_LEVEL`. Every `console.*` in `server/src` goes through it.
+- `middleware/requestId.js`: `X-Request-Id` from the proxy, or `crypto.randomUUID()`; on `req.id` and on the response. morgan writes through Winston at the `http` level with the method, path, status, time and request id. The error handler logs a 500 with its stack and request id; 4xx answers log at `info`. Never bodies, tokens, cookies, codes or connection strings.
+- `view/routes/health.js`: `GET /health/live` (200 while the process runs) and `GET /health/ready` (MongoDB `ping` and, with `REDIS_URL`, Redis `PING`: 200, or 503 naming what failed), outside `/api/v1` as the declaration's section 4 has them. `/api/v1/health` stays.
+- An `nginx` stage in the `Dockerfile` (Nginx with `client/dist`) and `infra/nginx/nginx.conf`: listens on 80, published as 8080. `/` serves the build with `try_files $uri /index.html`; `/api/`, `/socket.io/` (with the WebSocket upgrade headers) and `/health/` go to `api:4000`; `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Request-Id $request_id`; `client_max_body_size 6m`; gzip; long caching for `/bundle/`. The `api` service no longer publishes a port and runs with `SERVE_CLIENT=false` and `TRUST_PROXY=1`.
+- Healthchecks: `api` on `/health/ready`; `nginx` waits for a healthy `api`. `render.yaml`: `healthCheckPath: /health/ready`.
+
+Check:
+
+1. `docker compose up --build`: four services healthy; http://localhost:8080 works with live updates, the WebSocket going through Nginx.
+2. `docker compose logs api`: one JSON line per request; the `X-Request-Id` of a response in DevTools appears in that request's line.
+3. `docker compose stop redis`: `/health/ready` answers 503 naming Redis while the app still serves; after `start`, 200.
+4. `npm run dev` prints readable lines; a search finds no `console.` left in `server/src`.
+5. Render's next deploy passes its new health check.
+
+CHO: logging, Winston and Morgan, structured logging; API gateway, service discovery (unit 8).
+
+Viva: why JSON logs; log levels; request ids; liveness and readiness, and who asks for each; what Nginx does as a reverse proxy and gateway; how it finds `api` (Docker's DNS); the upgrade headers a WebSocket needs; why there is one API replica (section 9).
+
+Commit: "Log with Winston, add health probes and put Nginx in front"
+
+### F9 · React pages: wallet, orders and account, with Axios (6 h)
+
+Goal: the signed-in pages are React, requests go through Axios, and the KYC upload shows its progress.
+
+Build:
+
+- Convert Wallet, Deposit, Withdraw and Transactions (`components/wallet/`, `charts/AllocationBar`), Orders (`components/orders/`), Profile, Security and Verification (`components/account/`), and the `ui/` components they use.
+- `models/api/http.js` on Axios: one instance (`baseURL` from `VITE_API_URL`, `withCredentials`); a request interceptor adds the access token; a response interceptor turns error envelopes into the same error objects as before and, on a 401 for an expired token, runs one shared refresh and repeats the request once. The exports stay the same, so the `*.api.js` files and the presenters don't change, and the checks' fail-next and latency behave as before.
+- KYC: Axios `onUploadProgress` drives a progress bar (`<progress>` with a text label) on the Verification page; the upload's state (idle, chosen, uploading with a percentage, done, failed) is a `useReducer`. The file input stays uncontrolled.
+- `CopyButton` (the deposit address, the 2FA setup key) did its "Copied" moment by editing its own DOM; in React it is `useState` with a timer that `useEffect` clears.
+
+Check:
+
+1. `wallet`, `deposit`, `withdraw`, `history`, `orders`, `profile`, `security` and `verification` pass, then the full run; markup comparison clean.
+2. With a short `ACCESS_TOKEN_TTL` in a check: three requests that fail together cause one refresh, and all three succeed after it.
+3. With `DEMO_LATENCY` on, the progress bar climbs to 100% and the application shows as pending; a 6 MB file is refused with 413.
+
+CHO: API integration with Axios, `useReducer`, custom hooks (unit 6); JWT storage, CRUD full stack, file upload full stack, progress bars, filters, pagination, loading and error states (unit 7).
+
+Viva: Axios next to `fetch`; interceptors; one refresh for many 401s; where the tokens live and why not `localStorage`; `useReducer` next to `useState`; why a file input is uncontrolled; "Load more" with cursors.
+
+Commit: "Move the wallet, order and account pages to React, on Axios"
+
+### F10 · React page: trade (5 h)
+
+Goal: the trade page is React, with live updates as smooth as before.
+
+Build:
+
+- Convert TradePage with `components/trade/` (MarketHeader, MarketStatusBanner, OrderBook, RecentTrades, OrderForm, MyOrdersPanel) and `charts/PriceChart`.
+- The chart draws through `useRef` and `useEffect` into an element React leaves empty; it redraws when its data or size changes and removes its listeners on unmount.
+- The market selector goes into TradeLayout's header through the outlet context, which replaces `layoutApi.headerCenter()`.
+- Fast lists: book levels keyed by price and trades by id; rows that didn't change don't render again (`React.memo`); the presenter's actions are stable across renders.
+
+Check:
+
+1. `trade` passes, then the full run; markup comparison clean.
+2. Owner, with DevTools: book updates don't drop frames; React DevTools' highlighting shows only the changed rows rendering.
+3. The chart draws, follows an interval change and survives a window resize; no console warnings under `npm run dev`.
+
+CHO: `useEffect`, `useRef`, lists and keys, event handling, forms, controlled components (unit 6).
+
+Viva: effects for drawing; dependency arrays and cleanup; `React.memo`, `useMemo` and `useCallback`; why keys matter in a list that changes several times a second; how a socket event reaches the screen (socket, store, presenter, `changed()`, `usePresenter`, render).
+
+Commit: "Move the trade page to React"
+
+### F11 · React pages: admin, and the old view layer removed (5 h)
+
+Goal: every page is React, and `dom.js`, `mountView.js`, `LegacyPage` and the `.js` views are gone.
+
+Build:
+
+- Convert the seven admin pages with `components/admin/` and `charts/VolumeBarChart` (the dashboard's, drawn the way F10 draws the price chart). Their top bar content goes into AdminLayout through the outlet context, which replaces `layoutApi.topbar()`. The admin routes are lazy, so their code is a chunk that only admins download.
+- Delete `views/dom.js`, `views/mountView.js`, `views/LegacyPage.jsx` and every `.js` view that has its `.jsx`; keep `views/loadStyle.js` if the routes still use it. `routes.js` loads `.jsx` pages only.
+- `docs/frontend-guide.md` gets a note at the top: its views are now React, and `docs/final-guide.md` walks through them.
+
+Check:
+
+1. The seven admin check files, then the full run; markup comparison clean for every route.
+2. `npm run build` shows the admin chunk on its own; signed in as the trader, the Network panel never loads it. The bundle sizes go in the log.
+3. A search of `client/src` finds no import of `dom.js` and no `h(` view code; lint clean.
+
+CHO: role-based UI, search, filters, pagination (unit 7); code splitting with lazy routes (unit 6).
+
+Viva: lazy routes and chunks; why hiding admin links is not security (the server's `authorize` is); page numbers next to cursors; what the strangler migration bought.
+
+Commit: "Move the admin pages to React and remove the old view layer"
+
+### F12 · Vercel, CORS and Cloudinary (4 h)
+
+Goal: the declared cloud: the client on Vercel, the API and the socket on Render, KYC images in Cloudinary.
+
+Build:
+
+- `cors` on `/api` and `/health` with the `CLIENT_ORIGIN` list, `credentials: true` and `exposedHeaders` `X-Request-Id`, `Retry-After`, `X-Cache`. Socket.IO's `cors.origin` uses the same list, and `allowRequest` checks the `Origin` of every connection, because CORS doesn't cover WebSockets. Same-origin setups behave as before.
+- Authenticated responses send `Cache-Control: no-store` (section 4 of the declaration), so Vercel's CDN never keeps them.
+- `vercel.json` at the root: install `npm ci`, build `npm run build`, output `client/dist`; rewrites of `/api/:path*` and `/health/:path*` to the Render service, then everything else to `/index.html`; headers: a CSP like Helmet's with `connect-src 'self' https://<render-host> wss://<render-host>`, and immutable caching for `/bundle/*`.
+- `models/realtime/socket.js` connects to `VITE_WS_URL` when it is set, otherwise to the page's origin.
+- Cloudinary (`cloudinary`): `model/uploads.js` keeps its interface and uses Cloudinary when `CLOUDINARY_URL` is set: `upload_stream` with `type: 'authenticated'` into `orichal/kyc/<userId>/`, the public id made from the application id and the image kind, stored on the application. `GET /admin/kyc/:id/document` streams the image through the API from a short-lived signed URL, so no public link exists. The laptop and the checks keep the disk.
+
+Owner steps:
+
+1. Cloudinary: a free account; its `CLOUDINARY_URL` into Render's environment (and into `server/.env` to try it on the laptop).
+2. Vercel: sign in with GitHub, import the repo as a project with the repo root as its root (`vercel.json` sets the rest); environment `VITE_WS_URL=https://<render-host>`, `MONGOMS_DISABLE_POSTINSTALL=1` and `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`; deploy.
+3. Render: `CLIENT_ORIGIN=https://<project>.vercel.app`.
+
+Check:
+
+1. On the Vercel URL: sign in with the code, trade, live updates. DevTools: REST calls go to the Vercel origin and the WebSocket to Render; a reload keeps the session, because the rewrite keeps `rt` first-party.
+2. From another site's console (for example https://example.com), a `fetch` to Render's `/api/v1/markets` fails on CORS, and a WebSocket to Render is refused; from the Vercel origin both work.
+3. A KYC upload shows in Cloudinary's Media Library as authenticated; its plain URL is refused; the admin sees the image through the API, and it is still there after a Render restart.
+4. The Render URL on its own still works.
+5. All suites pass, on disk storage.
+
+CHO: connecting React with Express, CORS, environment variables (unit 7); cloud storage introduction (unit 4); cloud platforms (unit 8).
+
+Viva: what CORS protects and that the browser enforces it; preflight; credentials; why REST goes through the rewrite and the socket doesn't; why WebSockets need their own origin check; `VITE_*` values fixed at build time next to the server's run-time environment; why the images are authenticated and streamed.
+
+Commit: "Serve the client from Vercel, allow its origin, and keep KYC images in Cloudinary"
+
+### F13 · The remaining collections in MongoDB, with transactions (6 h)
+
+Goal: everything lives in MongoDB, `store.json` is gone, and every flush is atomic.
+
+Build:
+
+- Schemas, with the fields of the declaration's section 3 that the API uses and the indexes the queries use: `Asset`, `Market`, `Transaction`, `KycApplication` (the partial unique index on `userId` where `isOpen`), `Notification`, `AuditLog`. Deposit addresses: embedded in users as `depositAddresses` if each user has at most one per asset, otherwise their own collection; decide from the seed data and log it. `meta`, `stats` and `health` become documents of one `Meta` collection keyed by `_id`.
+- `documents.js` maps them; `store.open()` loads every collection; `flush()` covers them; `FILE_KEYS`, `STORE_FILE` and the file writing go. `server/data/` keeps only the laptop's uploads.
+- First start after this milestone: when the new collections are empty and the database already has users, they are imported from the old JSON store if it exists (the laptop's live data), otherwise from the seed files, and the log says which. The old file is renamed `store.json.migrated`.
+- Transactions: one flush's bulk writes run one after another inside one `session.withTransaction()` (a session takes no parallel operations). A failed transaction writes nothing, so the copies of the last written state stay as they are and the retry sends the same changes. Registration (the user, the USDT wallet, its ledger entry) is one transaction. Without a replica set (detected with `hello`) the flush runs without one and logs a warning once.
+- The harness and `test:api` use `MongoMemoryReplSet` with one member.
+- A test route (with `TEST_ROUTES`) makes the next flush fail after its first collection; `flush-atomicity.check.mjs` shows that MongoDB then holds none of that flush's changes, and all of them after the retry.
+- `npm run seed` fills every collection; `db:check-ledger` and `db:explain` work as before.
+
+Check:
+
+1. The full run, the data checks and Newman; `db:check-ledger` on Atlas `orichal` after the owner has started `npm run dev` once.
+2. `flush-atomicity` passes.
+3. Render: a deposit is still there after a manual restart.
+4. Compass: the new collections and their indexes in `orichal`; `server/data/store.json.migrated` on the laptop.
+
+CHO: relationships, referencing and embedding, error handling (unit 5); multi-document transactions and replica sets go beyond the CHO and belong with the declaration's schema design.
+
+Viva: ACID; why transactions need a replica set; what `withTransaction` retries and why the callback must be safe to repeat; write concern `majority`; why one flush is the right unit to make atomic here; why deposit addresses were embedded or not.
+
+Commit: "Move the remaining collections to MongoDB and flush in transactions"
+
+### F14 · Documents, the demo and the final tag (3 h)
+
+Goal: everything written matches what runs, and the team has what the report, the slides and the viva need.
+
+Build:
+
+- `docs/final-guide.md` complete: a section per milestone; two traces through the React app (signing in; a limit buy from the form to its ledger entries and back over the socket); section 8's CHO map with links to the files; a glossary.
+- `README.md`: running it three ways (dev, Docker, the cloud URLs), every script, the accounts, the CI badge, the departures in short. `server/README.md` to match.
+- Architecture md: its section 10 pointer and the review log up to date.
+- Inputs for the report and slides, recorded in the log: check totals, Newman's numbers, CI's time, the Docker image sizes, the client's bundle sizes; `npm run shots` of Home, Markets, Trade, Wallet, Verification and the admin pages at 1440 px. The owner adds screenshots of the Actions run, the Render and Vercel dashboards, `docker compose ps`, the Redis keys and a 429 in Postman.
+- `git tag -a final -m "Final evaluation build"` and push the tag.
+
+Check:
+
+1. A teammate on another laptop clones the repo, runs `docker compose up --build`, signs in and trades within 10 minutes, with only the README.
+2. Another opens the Vercel URL on a phone and signs in.
+3. Every link in the docs resolves.
+
+Commit: "Document the final build"
+
+## 7. Stretch
+
+Only when the owner asks, after F14, one at a time, each with the same ending as a milestone.
+
+- **S1 · The engine as a separate service.** `engine.js` as the declaration's second entry point: commands over Redis Streams, events over Pub/Sub, the `engine:leader` lock, the Socket.IO Redis adapter, and two API replicas behind Nginx. Covers microservices, service discovery and horizontal scaling for real.
+- **S2 · TOTP two-factor sign-in** with otplib: setup QR, encrypted secret, a code never accepted twice.
+- **S3 · Google sign-in** with PKCE.
+- **S4 · Email**: verification and password reset over SMTP, with the stretch pages that need them.
+- **S5 · Metrics**: `/metrics`, Prometheus and Grafana in Compose, and the k6 run.
+- **S6 · Card deposits** with Stripe test mode and its webhook.
+- **S7 · The dark theme.**
+
+## 8. CHO coverage
+
+Where each topic of the units this phase builds shows up. Units 4 and 5 were CE-2's; their new parts are listed too.
+
+| Unit | Topic | Where |
+| --- | --- | --- |
+| 3 | ESLint | `eslint.config.js`, the `lint` job (F1); React rules (F5) |
+| 3 | Logging, debugging Node apps | Winston with request ids (F8); source maps in the build (F4) |
+| 3 | Frontend testing | The behaviour checks against the built client and the markup comparison (F4 onward) |
+| 4 | Cloud storage introduction | Cloudinary for KYC images, streamed to admins (F12) |
+| 5 | Relationships, referencing and embedding | The remaining collections (F13) |
+| 6 | React setup | Vite, `client/vite.config.js`, `main.jsx` (F4, F5) |
+| 6 | JSX, components, props, functional components | Every `.jsx` view (F5 to F11) |
+| 6 | State, `useState` | `usePresenter`'s render trigger (F5); `CopyButton`'s "Copied" moment (F9) |
+| 6 | `useEffect` | `usePresenter`'s subscription and focus and title in `Root.jsx` (F5); `CopyButton`'s timer (F9); the charts (F10, F11) |
+| 6 | `useContext`, Context API | `SessionContext` (F5); AuthLayout's outlet context (F6) |
+| 6 | `useReducer` | The KYC upload's state (F9) |
+| 6 | Custom hooks | `usePresenter`, `useSession` (F5) |
+| 6 | Event handling, forms, controlled components | Sign-in and register (F6); deposit and withdraw (F9); the order form (F10) |
+| 6 | Conditional rendering, lists, keys | Loading, error and ready states; the market, order, book and admin tables (F6 to F11) |
+| 6 | React Router, route params, nested routes | `router.jsx`: layout routes with `<Outlet />`; `/trade/:symbol`, `/admin/users/:id`, `/legal/:slug` (F5) |
+| 6 | API integration with Axios or fetch | `http.js` on Axios with interceptors (F9) |
+| 6 | State management, prop drilling | Zustand stores and the presenters, instead of props passed down many levels (F5) |
+| 6 | Styling in React, Tailwind and Bootstrap basics | `className` with the CSS design system; Tailwind not used (section 9) |
+| 7 | Connecting React with Express | The Vite proxy, `http.js`, the socket (F4, F5) |
+| 7 | CORS | `cors` and the socket's origin check (F12) |
+| 7 | Environment variables | `VITE_*` in the build and the server's environment in each place it runs (F4, F5, F12) |
+| 7 | Proxy setup | The Vite dev proxy (F4); Nginx (F8); Vercel's rewrite (F12) |
+| 7 | Authentication flow, JWT storage, auth context | The access token in memory and `rt` in an httpOnly cookie; `SessionContext` (F5, F6) |
+| 7 | Protected routes, login and logout, role-based UI | The guards (F5); the admin links and pages only for admins (F5, F11) |
+| 7 | CRUD full stack | Orders, deposits and withdrawals, KYC, the admin's decisions (F9 to F11) |
+| 7 | Loading states, error states | `PageLoading`, skeletons and `ErrorState` on every page (F5 to F11) |
+| 7 | File upload full stack, progress bars | KYC with `onUploadProgress` (F9); Cloudinary (F12) |
+| 7 | Search, filters, pagination | The markets search (F6); order filters and "Load more" (F9); the admin tables (F11) |
+| 7 | Form validation, error messages | The client's rules and Zod on the server (F6, F9) |
+| 7 | Integration testing | The behaviour checks against the real server and the built client; Newman (every milestone) |
+| 7 | Bug fixing, polishing | Each milestone's log entry |
+| 8 | Microservices basics, API gateway, service discovery | Nginx in front of the API (F8); Compose's DNS (F3); the engine service (S1) |
+| 8 | Logging, Winston and Morgan, structured logging | F8 |
+| 8 | Caching, Redis, cache strategies | F7 |
+| 8 | Docker basics, Dockerfile, Docker Compose | F3, F4, F8 |
+| 8 | CI/CD basics, GitHub Actions, deploy workflow | F1, F2 |
+| 8 | Deployment, cloud platforms, environment configurations | Render (F2), Vercel (F12), Atlas; section 5 |
+
+## 9. Departures from the architecture declaration
+
+Copy these rows into the review log under "### Final phase" (F0), and add a row for anything else that changes during the build.
+
+| Type | Section | What changed | Why |
+| --- | --- | --- | --- |
+| Change | Overview, 1 Folders | The engine stays inside the API process; `ENGINE_MODE=inline` is the only mode, so there is no engine container, no Redis Streams or Pub/Sub, and no leader lock | The engine works on the store's in-memory working set; the separate service is stretch S1 |
+| Change | Overview (Two environments) | One `api` container behind Nginx locally, not two or more replicas | Two replicas would each run an engine on their own working set |
+| Change | Overview (Two environments) | The local stack runs on plain http://localhost:8080 without an mkcert certificate; `HTTPS_ORIGIN=false` turns off `upgrade-insecure-requests` there | One less install on every laptop; Chrome, Edge and Firefox accept Secure cookies from localhost |
+| Change | 1 Folders (client) | Presenters stay plain JavaScript factories (`createXPresenter`), and one hook, `usePresenter`, connects each to a component, instead of a `useXPresenter` file per presenter | The presenters and their checks carry over unchanged and stay free of React |
+| Change | 1 Folders (client), Overview | No Tailwind: the static phase's CSS stays, in `client/public/styles`, and each route loads its page's sheet | The design already matches the boards, and the markup is kept so the CSS keeps working |
+| Change | 1 Folders (client) | No `<StrictMode>` | A presenter starts loading and subscribing when it's created; StrictMode would create each one twice in development |
+| Change | 3 Redis keyspace, 4 API | Tickers, books, recent trades and forming candles stay in the engine's memory, not in Redis. `cache:markets` holds the market list without the ticker, and the live ticker is added on every request | The inline engine already holds them; a price up to 30 seconds old on first load would contradict the live updates that follow |
+| Change | 1 Folders | Winston for the application's logs, with morgan's access log written through it, instead of pino | Winston and Morgan are the course's loggers (CHO unit 8) |
+| Change | 4 API (Health) | `/health/live` and `/health/ready` as section 4 has them, and `/api/v1/health` kept; no `/metrics` | Postman and the checks use the CE-2 route; metrics are stretch S5 |
+| Addition | 1 Folders, 4 API | With `REDIS_URL` empty, caching, rate limits and idempotency keys use process memory | `npm run dev` and the checks run on Windows without Docker |
+| Addition | 4 API | `RATE_LIMITS=false` turns the limits off; the existing checks and Newman run that way, and `rate-limits.check.mjs` tests them | Hundreds of sign-ins from one IP in a check run aren't an attack |
+| Change | Overview (Two environments) | Render's free Key Value instance has no persistence, where the declaration asks for append-only persistence | Free plan; Redis holds only caches, counters and idempotency keys, which may be lost |
+| Change | Overview (Two environments) | The free Render service spins down after 15 idle minutes, pausing the simulator, and takes about a minute to wake | Free plan; the declaration already says to demo from the local stack or wake the service first |
+| Change | 1 Folders | One `package.json` at the root still holds the client, the server and the checks; Vite runs with `client/` as its root, and Vercel builds from the repo root | Continues the CE-2 decision: one install |
+
+## 10. Viva ownership
+
+Each of you owns one area: reviews its milestones, writes its part of `docs/final-guide.md`, and answers for it in the viva. Read the others' parts too; the panel will ask anyone anything.
+
+| Area | Milestones | Owner |
+| --- | --- | --- |
+| React client: Vite, components, hooks, router, context, Zustand, the migration | F4, F5, F6, F10, F11 | |
+| Full-stack integration: the auth flow and tokens, Axios, uploads with progress, CORS, Vercel, Cloudinary | F6, F9, F12 | |
+| DevOps: CI and ESLint, Docker and Compose, Nginx, Render, health probes | F1, F2, F3, F8 | |
+| Data and performance: Redis, rate limits, idempotency, logging, transactions | F7, F8, F13 | |
+
+## 11. The final evaluation
+
+From the notice (date to be announced): report at 8:50 AM and stay for the whole session. One spiral-bound project file per group is mandatory, in the university format shared by email on 13 November 2026 for BEE-II (the one CE-2's report used). The presentation is 10 minutes plus the project showcase, then 5 minutes of questions; plan for the showcase to fit inside the 10 minutes in case the panel counts it there. Every member presents and answers in the viva. A working project is compulsory. Marks: report file 10, presentation 10, execution of the project 10, viva 20.
+
+The report and the slides are built outside the repo from the state at the `final` tag, as at CE-2; F14 collects what they need.
+
+The showcase, about 4 minutes, with two Chrome windows (the trader, and the admin in a private window), Postman and a terminal open:
+
+1. The Vercel URL: Home, Markets (search "sol"), Trade BTC-USDT with the book moving.
+2. The trader signs in with the code and places a limit buy; the admin's book shows it; cancel it.
+3. Verification: a KYC upload with the progress bar; the admin approves it and sees the image, streamed from Cloudinary.
+4. The pipeline: the Actions run of the last commit, and Render's deploy that followed it.
+5. The laptop: `docker compose ps` with nginx, api, mongo and redis; `redis-cli --scan` and a `TTL`; Postman's sixth sign-in answering 429 with `Retry-After`.
+6. Code: one request from a React page through its presenter, Axios, the route, the middleware and the handler, to the model.
+
+If the network fails, the same flow runs on http://localhost:8080 from Docker; then `npm run dev` on Atlas over the hotspot; then the screenshots in the slides.
+
+Before the slot:
+
+- The day before: `docker compose up --build` once while online, then the whole showcase with Wi-Fi off.
+- Ten minutes before: open the Render URL to wake it (about a minute) and leave a tab on the app open, since the free service sleeps again after 15 minutes without traffic; then the Vercel URL. Reset the demo data from the Simulator menu, sign in both windows, select the Postman environment, set the browser zoom for the projector.
+- The printed, spiral-bound report in hand.
+
+## 12. If the slot comes early
+
+| Done up to | Show live | Present as the plan, with this file as the evidence |
+| --- | --- | --- |
+| F3 | The CE-2 app online and in Docker, and CI on every push | React, Redis, logging, Vercel, Cloudinary, transactions |
+| F6 | The React shell with its guards and Auth Context, and the sign-in and public pages in React | The other pages, Redis, logging, Vercel, Cloudinary, transactions |
+| F8 | The same, plus Redis (cache and 429s), JSON logs, probes and Nginx | The remaining pages, Vercel, Cloudinary, transactions |
+| F11 | Every page in React, Axios and the upload progress | Vercel, Cloudinary, transactions |
+| F13 | Everything in the core | The stretch list |
+
+Don't start a milestone that can't be finished and pushed before the slot: a working F8 is worth more than a half-built F9.
+
+## 13. Checklist
+
+F0 · Close CE-2 and put this plan in the repo
+
+- [x] Starting point checked
+- [x] CE-2's M10 closed: backend guide section, READMEs and review log checked, `server-plan.md` ticked
+- [x] Tag `ce2` on `90e0a42` pushed
+- [x] This plan and `CLAUDE.md` committed; `.gitignore` additions
+- [x] Architecture md: section 10 pointer; review-log table "Final phase"
+- [x] `docs/final-guide.md` started
+
+F1 · CI with ESLint
+
+- [ ] `eslint.config.js`, `npm run lint`, findings fixed
+- [ ] `ci.yml` with the `lint` and `test` jobs and their caches
+- [ ] First green run, its time in the log; badge in the README
+
+F2 · Online on Render
+
+- [ ] `TRUST_PROXY`, `HTTPS_ORIGIN`, `commit` on the health route
+- [ ] `render.yaml` with `checksPass`
+- [ ] Owner: Blueprint, secrets, `orichal-render`, Atlas outbound ranges
+- [ ] Cloud checks done; the URL in the README
+
+F3 · Docker Compose
+
+- [ ] `Dockerfile`, `.dockerignore`
+- [ ] Compose: `mongo` with `rs0` and its healthcheck; `api` with its volume
+- [ ] CI's `docker` job
+- [ ] The offline run done; README section
+
+F4 · Vite builds the client
+
+- [ ] `npm run markup` and the baseline from the CE-2 client
+- [ ] `client/public/`; Socket.IO and QR from npm; `vite.config.js`; `import.meta.glob` routes
+- [ ] Ports 5173 and 4000; Express serves `client/dist`; the scripts
+- [ ] Multi-stage `Dockerfile`; Render's build command
+- [ ] 591 checks and the markup comparison on the build
+
+F5 · The React shell
+
+- [ ] `main.jsx`, `usePresenter`, the Zustand store, `SessionContext`
+- [ ] `router.jsx`, `Root.jsx`, the guards
+- [ ] Layouts, navigation, `Toaster`, `PageStates` in JSX; `LegacyPage`
+- [ ] ESLint React rules; `client/.env.example`
+- [ ] Checks and markup clean; Docker and Render on React
+
+F6 · Sign-in, home, markets and information
+
+- [ ] `home` and `markets` checks, written against the old pages
+- [ ] Login, Register, OAuthCallback
+- [ ] Home, Markets, Fees, Legal, NotBuilt, NotFound
+
+F7 · Redis
+
+- [ ] `redis.js`, `cache.js`; assets and markets cached and invalidated; `X-Cache`
+- [ ] Rate limits with fallback; `RATE_LIMITS`; `rate-limits` check
+- [ ] Idempotency keys in Redis
+- [ ] Compose `redis`; CI's Redis step; Render Key Value; demo collection
+
+F8 · Logging, probes and Nginx
+
+- [ ] Winston, request ids, morgan through Winston; no `console.` left
+- [ ] `/health/live` and `/health/ready`
+- [ ] Nginx stage and config; `api` behind it; healthchecks; Render's health path
+
+F9 · Wallet, orders and account
+
+- [ ] Wallet, Deposit, Withdraw, Transactions, Orders, Profile, Security, Verification in JSX
+- [ ] `http.js` on Axios with the shared refresh
+- [ ] KYC progress bar with `useReducer`
+
+F10 · Trade
+
+- [ ] Trade page and components; charts with refs and effects
+- [ ] Book and trade rows memoised; checks and markup clean
+
+F11 · Admin, and the old view layer removed
+
+- [ ] Seven admin pages in JSX; the admin chunk lazy
+- [ ] `dom.js`, `mountView.js`, `LegacyPage` and the `.js` views deleted
+- [ ] Note at the top of the frontend guide
+
+F12 · Vercel, CORS and Cloudinary
+
+- [ ] `cors` and the socket's origin check; `no-store` on authenticated answers
+- [ ] `vercel.json`; `VITE_WS_URL`
+- [ ] Cloudinary storage and the streamed document
+- [ ] Owner: Cloudinary, Vercel, `CLIENT_ORIGIN`
+
+F13 · The remaining collections, with transactions
+
+- [ ] Schemas and mappings for the remaining collections
+- [ ] `store.json` gone; the first-start import
+- [ ] Transactional flush and registration; `MongoMemoryReplSet`
+- [ ] `flush-atomicity` check
+
+F14 · Documents and the final tag
+
+- [ ] `final-guide.md` complete; READMEs; architecture md
+- [ ] Report and slide inputs recorded
+- [ ] Tag `final` pushed
+
+## 14. Log
+
+- **13 Dec 2026 · Plan.** Checked the starting point in the GitHub repo: `main` at `90e0a42`, no tags, CE-2's M10 unticked, no CI, Docker or deployment, and no Home or Markets check file. Read the CHO's units 6, 7 and 8 and the final evaluation notice. Scope agreed with the owner: the course-driven core (React and Vite, Redis cache and rate limits, the remaining collections in MongoDB with transactions, Docker, CI and deployment), in the cloud and on the laptop, with the stretch list only if time remains. The date isn't announced, so the milestones are in priority order and each one ends deployed. Wrote this plan and the phase's `CLAUDE.md`.
+
+- **14 Dec 2026 · F0, CE-2 closed and this plan in the repo.** What: CE-2 finished and tagged, and this phase's rules and plan in the repository. Files and how:
+  - Starting point as section 1 expects: `git status` showed only the owner's `CLAUDE.md` and this file; `git log origin/main..main` was empty; `main` and `origin/main` at `90e0a42`; no tags, locally or on GitHub.
+  - CE-2's M10 closed: an M10 section in `docs/backend-guide.md` with the study guide's pages and the two traces; both READMEs brought up to date; the architecture md's "Server, CE-2 phase" table checked against the code (one row fixed, three added); M10 ticked in `docs/server-plan.md`, with a log entry there.
+  - Tag `ce2`: `git tag -a ce2 90e0a42 -m "CE-2 evaluation build"`, then `git push origin ce2`.
+  - `CLAUDE.md` and this file committed as the owner wrote them; only F0's checklist and this entry changed.
+  - `.gitignore`: `client/dist/`, `client/.env`, `client/.env.local`, `/.env` (the root only) and `.vercel/`, each with a comment saying why.
+  - The architecture md: "## 10. Final build log (final phase)" after section 9, two lines pointing to this file; the review log's introduction names the new last table; "### Final phase" with the 14 rows of section 9 and one for section 10.
+  - `docs/final-guide.md` (new): how this phase works, where the rules live, the `ce2` tag, why each new ignore rule exists, the departures in four groups, how to check F0, and the likely questions.
+
+  Checks:
+  1. `git tag` lists `ce2`; `git ls-remote --tags origin` shows `refs/tags/ce2` and `ce2^{}` at `90e0a42`.
+  2. `git check-ignore -v client/dist/index.html client/.env .vercel/project.json` names `.gitignore` (lines 22, 26 and 33) for each; `client/.env.example` and `server/.env.example` aren't ignored.
+  3. `git status` clean after the push.
+  4. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 591 in 22 files, 0 failures. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 15.5 s; the 63 wallets equal their 127 ledger entries. No lint and no Actions run yet: they start in F1.
+
+  No departures.
