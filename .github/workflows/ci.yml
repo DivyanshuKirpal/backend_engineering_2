@@ -1,0 +1,72 @@
+# CI: lint and every test, on each push and on pull requests to main.
+# From F2, Render deploys a commit on main only after this workflow passes.
+
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+
+# A newer push to the same branch cancels the run still going for an older one
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+        env:
+          # Lint needs neither a database nor a browser
+          MONGOMS_DISABLE_POSTINSTALL: 1
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      - name: Lint
+        run: npm run lint
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # The MongoDB binary the tests start: downloaded once, then kept by the cache below
+      MONGOMS_DOWNLOAD_DIR: /home/runner/.cache/mongodb-binaries
+      # The page shows times in local time, and the checks were written on laptops in India
+      TZ: Asia/Kolkata
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Cache the Playwright browser
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Cache the MongoDB binary
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install
+        run: npm ci
+      - name: Install Chromium and its system libraries
+        run: npx playwright install --with-deps chromium
+      - name: Data checks
+        run: npm run check:data
+      - name: Behaviour checks
+        run: npm run checks
+      - name: Postman collection (Newman)
+        run: npm run test:api

@@ -89,6 +89,7 @@ function orderTiedIds(ledger) {
 }
 
 /** A session from the seed file: live, and good for one refresh lifetime after its last use (section 3). */
+// eslint-disable-next-line no-unused-vars -- the seed's `current` flag is dropped
 const seedSession = ({ current, ...session }) => ({
   ...session,
   userAgent: null,
@@ -115,6 +116,7 @@ export async function buildSeed() {
   return {
     meta: { version: VERSION, seededAt: new Date().toISOString(), offsetMs, boardNow: new Date(boardNow).toISOString() },
     assets: raw.assets.assets,
+    // eslint-disable-next-line no-unused-vars -- the engine makes its own ticker
     markets: raw.markets.markets.map(({ ticker, ...config }) => config),
     users: s.users.items.map((user) => ({ ...user, watchlist: watchlists.get(user.id) ?? [] })),
     balances: s.balances.items,

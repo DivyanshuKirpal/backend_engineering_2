@@ -87,13 +87,13 @@ export function createWithdrawPresenter({ asset: wanted } = {}) {
   loadKyc();
   loadPending();
 
-  function order(a) {
+  function order() {
     return { address: address.trim(), amount: clean(amountText), code: otp };
   }
 
   function check(a) {
     const user = session.get().user ?? {};
-    return rules.validate(a, order(a), freeByAsset()[a.code] ?? '0', user);
+    return rules.validate(a, order(), freeByAsset()[a.code] ?? '0', user);
   }
 
   function amountError(a, e) {
@@ -266,7 +266,7 @@ export function createWithdrawPresenter({ asset: wanted } = {}) {
         busy = true;
         p.changed();
         try {
-          const o = order(a);
+          const o = order();
           await walletApi.withdraw({ asset: code, amount: o.amount, address: o.address, code: session.get().user?.twoFactorEnabled ? otp : undefined });
           toast({ title: 'Withdrawal requested', body: `${walletAmount(code, o.amount)} ${code} is locked until an admin reviews it.`, tone: 'success' });
           amountText = '';

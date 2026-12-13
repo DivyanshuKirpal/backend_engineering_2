@@ -76,6 +76,7 @@ export function createChartPresenter(p, { symbol, market }) {
 
   p.own(socket.on('candle', (c) => {
     if (c.symbol !== symbol || c.interval !== interval || status !== 'ready') return;
+    // eslint-disable-next-line no-unused-vars -- symbol and interval are dropped; the rest is the candle
     const { symbol: _s, interval: _i, ...candle } = c;
     series = candlesModel.merge(series, candle);
     p.changed();

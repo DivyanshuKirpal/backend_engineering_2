@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "node --watch server/src/server.js",
     "start": "node server/src/server.js",
+    "lint": "eslint .",
     "seed": "node server/scripts/seed.js",
     "db:check-ledger": "node server/scripts/check-ledger.js",
     "db:explain": "node server/scripts/explain.js",
@@ -19,8 +20,11 @@
     "test:api": "node --disable-warning=DEP0176 --disable-warning=DEP0044 scripts/test-api.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@fontsource/azeret-mono": "^5.3.0",
     "@fontsource/barlow-semi-condensed": "^5.3.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
     "mongodb-memory-server": "^11.4.0",
     "newman": "^6.2.3",
     "playwright": "^1.64.1",

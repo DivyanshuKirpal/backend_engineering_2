@@ -32,6 +32,7 @@ export function createRecentTradesPresenter(p, { symbol, market }) {
   p.own(socket.subscribe(`market:${symbol}`));
   p.own(socket.on('trade', (t) => {
     if (t.symbol !== symbol || status !== 'ready' || trades.some((x) => x.id === t.id)) return;
+    // eslint-disable-next-line no-unused-vars -- symbol is dropped; the rest is the trade
     const { symbol: _s, ...trade } = t;
     trades = [trade, ...trades].slice(0, KEEP);
     p.changed();

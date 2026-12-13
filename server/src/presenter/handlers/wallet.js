@@ -96,7 +96,7 @@ export default [
   }],
 
   ['POST', '/wallet/deposits/card', () => {
-    throw new ApiError(503, 'INTERNAL', 'Card deposits use Stripe test mode, which needs the backend.');
+    throw new ApiError(503, 'INTERNAL', 'Card deposits aren\'t part of this build.');
   }],
 
   ['POST', '/wallet/withdrawals', async (ctx) => {

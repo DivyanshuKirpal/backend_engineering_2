@@ -44,6 +44,7 @@ export function notify(userId, type, title, body, link) {
   const n = { id: newId(), type, title, body, link, read: false, createdAt: new Date().toISOString(), userId };
   db().notifications.push(n);
   persist();
+  // eslint-disable-next-line no-unused-vars -- userId is dropped; the rest is the DTO
   const { userId: _, ...dto } = n;
   publish(`user:${userId}`, 'notification', { notification: dto });
 }

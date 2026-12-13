@@ -211,7 +211,7 @@ export default [
     if (errors.baseAsset) throw conflict(`${errors.baseAsset.symbol.replace('-', '/')} already exists.`, codes);
     // Every rule passes. The simulator builds its books, tapes and candles from
     // seed files, so a market can't start here; in this phase every asset has one.
-    throw conflict('A new market needs the matching engine on the server, which comes with the backend.');
+    throw conflict('Adding a market isn\'t part of this build.');
   }],
 
   ['PATCH', '/admin/markets/:symbol', (ctx) => {

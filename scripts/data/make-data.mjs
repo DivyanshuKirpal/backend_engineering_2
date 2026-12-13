@@ -200,7 +200,6 @@ person({ id: ADMIN, name: 'Rohan Sethi', email: 'admin@orichal.app', role: 'admi
   kycApp: { fullName: 'Rohan Sethi', dateOfBirth: '1991-07-22', documentType: 'passport', last4: '9036', sent: '2026-10-12T08:20:00Z', reviewed: '2026-10-12T08:35:00Z' } });
 
 // Four more applicants in the KYC queue, then everyone else, newest first
-const COUNTRY = { IN: 'India', BR: 'Brazil', DE: 'Germany', GH: 'Ghana', JP: 'Japan', GB: 'United Kingdom', MA: 'Morocco', MX: 'Mexico', CZ: 'Czechia', FR: 'France', NG: 'Nigeria', IT: 'Italy', US: 'United States', ES: 'Spain', BG: 'Bulgaria', AE: 'United Arab Emirates', PT: 'Portugal', SE: 'Sweden', JO: 'Jordan', NO: 'Norway', PK: 'Pakistan', KR: 'South Korea', EG: 'Egypt', AT: 'Austria', DK: 'Denmark', AR: 'Argentina', TW: 'Taiwan' };
 const rest = [
   ['Tomás Silva', 'tomas.silva', 'BR', 'pending', 'passport', '2026-10-25T13:55:41Z'],
   ['Priya Raman', 'priya.raman', 'IN', 'pending', 'national_id', '2026-10-25T14:06:19Z'],

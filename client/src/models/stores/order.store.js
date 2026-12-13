@@ -55,7 +55,7 @@ export function mergeOrder(order) {
   seen.set(order.id, Date.parse(order.updatedAt));
   const list = openOrders.get().list;
   const at = list.findIndex((o) => o.id === order.id);
-  let next = list;
+  let next;
   if (!OPEN.has(order.status)) next = list.filter((o) => o.id !== order.id);
   else if (at >= 0) next = list.map((o) => (o.id === order.id ? order : o));
   else next = [...list, order];

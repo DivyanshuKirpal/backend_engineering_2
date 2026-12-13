@@ -1,5 +1,9 @@
 # Orichal
 
+[![CI](https://github.com/DivyanshuKirpal/backend_engineering_2/actions/workflows/ci.yml/badge.svg)](https://github.com/DivyanshuKirpal/backend_engineering_2/actions/workflows/ci.yml)
+
+Every push runs [CI](.github/workflows/ci.yml) on GitHub Actions: ESLint, the data checks, the behaviour checks and the Postman collection.
+
 A simulated spot crypto exchange for a course project: trade BTC, ETH, SOL and BNB against USDT with demo funds, on a matching engine you can see into. No real money and no blockchain.
 
 The plan is in [`architecture_declaration/crypto-exchange-architecture-declaration (1).md`](architecture_declaration/crypto-exchange-architecture-declaration%20(1).md) and the screens in [`ui_design/`](ui_design). The **static frontend phase** built the client in plain HTML, CSS and JavaScript, running on demo data in the browser; section 8 of the architecture doc logs it. The **server phase** for CE-2 built the real server, milestone by milestone as [`docs/server-plan.md`](docs/server-plan.md) set out: the client talks to Express over HTTP and Socket.IO, and a MongoDB database on Atlas holds the main data (`server/README.md` says how to set it up). The tag `ce2` marks that build. The **final phase**, planned in [`docs/final-plan.md`](docs/final-plan.md), builds on it: CI, deployment, Docker, a React client, Redis, structured logs, cloud storage and transactions.
@@ -36,6 +40,7 @@ The **Simulator · demo funds** badge in the header opens the demo controls: res
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Starts the Express server (`server/`) on port 5173 and restarts it when a file changes. It serves `client/`, where any path without a file falls back to `index.html` so links straight to a page work, and the API under `/api/v1`. `npm start` runs it without restarting |
+| `npm run lint` | Runs ESLint over the repository with the rules in `eslint.config.js`; CI runs it on every push |
 | `npm run seed` | Fills the MongoDB database in `MONGO_URI` and the JSON store with a fresh copy of the demo data; `npm run seed -- --yes` when that wipes an Atlas database |
 | `npm run db:check-ledger` | Adds up every ledger entry in MongoDB and compares the sums with the wallets |
 | `npm run db:explain` | Shows how MongoDB runs the order, trade and ledger queries: which index, and how many documents it examined |

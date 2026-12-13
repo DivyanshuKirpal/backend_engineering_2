@@ -715,8 +715,8 @@ F0 · Close CE-2 and put this plan in the repo
 
 F1 · CI with ESLint
 
-- [ ] `eslint.config.js`, `npm run lint`, findings fixed
-- [ ] `ci.yml` with the `lint` and `test` jobs and their caches
+- [x] `eslint.config.js`, `npm run lint`, findings fixed
+- [x] `ci.yml` with the `lint` and `test` jobs and their caches
 - [ ] First green run, its time in the log; badge in the README
 
 F2 · Online on Render
@@ -825,3 +825,14 @@ F14 · Documents and the final tag
   4. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 591 in 22 files, 0 failures. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 15.5 s; the 63 wallets equal their 127 ledger entries. No lint and no Actions run yet: they start in F1.
 
   No departures.
+
+- **14 Dec 2026 · F1, CI on GitHub Actions with ESLint.** What: ESLint over the repository, and a workflow that runs it and every test on each push. Files and how:
+  - `package.json`: `eslint` 10.17, `@eslint/js` 10.0 and `globals` 17.15 as dev dependencies; `npm run lint` is `eslint .`.
+  - `eslint.config.js` (new): a flat config with the recommended rules over every `.js` and `.mjs` file; browser globals for `client/`, Node globals for `server/`, `scripts/` and the config itself; ignored: `node_modules`, `client/assets/vendor`, `client/dist`, `.screenshots`, `.boards`, `test-results`. Two additions to section 6's list: the files that drive Playwright (`scripts/checks/`, `screenshots.mjs`, `compare.mjs`) get browser globals as well, because the functions they pass to `page.evaluate()` run in the page; and `study/` is ignored, since it holds the viva guide and, on one laptop, its local working scripts.
+  - The first lint: 11 errors in 9 of the 280 files (9 `no-unused-vars`, 1 `no-useless-assignment`, 1 `preserve-caught-error`); after the fixes, 0. Fixed without changing behaviour: `let next = list` became `let next` in `order.store.js` (every path assigns it); the unused `RULES` in `admin/markets.presenter.js` and `COUNTRY` in `scripts/data/make-data.mjs` removed; the unused parameter of `order(a)` in `wallet/withdraw.presenter.js` removed with its two calls; `store.open()` rethrows the connection error with `{ cause: err }`, its message unchanged. Switched off with a comment on 5 lines, where a `...rest` destructuring drops a field on purpose (6 findings): `chart.presenter.js`, `recentTrades.presenter.js`, `engine.js` (`notify`) and twice in `seed.js`. Three presenters and a store change outside the migration's planned exceptions in `CLAUDE.md`; F1 calls for these fixes, and none changes what the code does.
+  - The two messages, at the owner's request: `POST /wallet/deposits/card` answers 503 "Card deposits aren't part of this build." (was "Card deposits use Stripe test mode, which needs the backend."), and `POST /admin/markets` for a valid new pair answers 409 "Adding a market isn't part of this build." (was "A new market needs the matching engine on the server, which comes with the backend."). No check or Postman test matched the old sentences. The client's own sentences about the backend (the deposit page's card tab, the OAuth callback page, the System page's Grafana toast) are left as they are.
+  - `.github/workflows/ci.yml` (new): on a push to any branch and on pull requests to `main`; `concurrency` per branch with `cancel-in-progress`; `permissions: contents: read`. Job `lint`: Node 22 with the npm cache, `npm ci` without the MongoDB and browser downloads, `npm run lint`. Job `test`: the same setup; caches for `~/.cache/ms-playwright` and `~/.cache/mongodb-binaries`, keyed on the lockfile; `npx playwright install --with-deps chromium`; `check:data`, `checks`, `test:api`. Its environment sets `MONGOMS_DOWNLOAD_DIR` to the cached folder (by default the binary lands in `node_modules/.cache`, which `npm ci` wipes) and `TZ: Asia/Kolkata` (the pages show local time, and the checks were written in Indian time). The actions are the current majors: `checkout@v7`, `setup-node@v7`, `cache@v6`.
+  - Before the first push, two things that pass on Windows and could fail on Linux were looked for: all 1,089 import and URL paths in the code, and the 24 page paths in `routes.js`, match the file names' case exactly.
+  - `README.md`: the CI badge, a line on what CI runs, and `npm run lint` in the scripts table. `docs/final-guide.md`: the F1 section.
+
+  Checks, on the laptop: 1. `npm run lint`: 0 problems. 4. `npm run check:data`: 3,947 checks on 26 files; `npm run checks`: 591 in 22 files, 0 failures; `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 15.4 s; the 63 wallets equal their 127 ledger entries.

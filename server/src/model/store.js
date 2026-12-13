@@ -55,7 +55,7 @@ export async function open() {
   try {
     await connectDb();
   } catch (err) {
-    throw new Error(explainConnection(err));
+    throw new Error(explainConnection(err), { cause: err });
   }
   // Unique indexes must exist before the first write
   await Promise.all(Object.values(MODELS).map((Model) => Model.init()));

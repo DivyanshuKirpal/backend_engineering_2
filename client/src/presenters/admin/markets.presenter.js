@@ -24,7 +24,6 @@ const LABELS = {
   stepSize: 'Amount step',
 };
 const FEES = new Set(['makerFeeRate', 'takerFeeRate']);
-const RULES = new Set(['tickSize', 'stepSize']);
 
 /** Typed text to a decimal string: grouping commas go, a fee's percent becomes a rate. */
 function toValue(field, text) {

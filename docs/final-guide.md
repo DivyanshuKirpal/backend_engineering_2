@@ -5,6 +5,7 @@ This guide explains the final phase, for a teammate getting ready for the final 
 ## Contents
 
 1. [F0. Close CE-2 and put the plan in the repo](#f0-close-ce-2-and-put-the-plan-in-the-repo)
+2. [F1. CI on GitHub Actions, with ESLint](#f1-ci-on-github-actions-with-eslint)
 
 ## F0. Close CE-2 and put the plan in the repo
 
@@ -91,3 +92,102 @@ git status                           # "nothing to commit, working tree clean"
 - **Can a `VITE_*` variable hold an API key?** No. Vite writes its value into the public JavaScript, where anyone can read it. Secrets stay on the server.
 - **Why plan in priority order?** The date isn't known. Each milestone ends with something that works and can be shown, so stopping early still leaves a complete app.
 - **Why keep the declaration and add departure rows instead of rewriting it?** The declaration is the target design. The rows say where, and why, the build differs from it.
+
+## F1. CI on GitHub Actions, with ESLint
+
+F1 makes GitHub test every push. Each commit gets a green tick or a red cross before anyone builds on it, and from F2 Render deploys only commits that are green.
+
+### The words
+
+| Word | Meaning here |
+| --- | --- |
+| **CI** (continuous integration) | Every change is checked automatically as soon as it is pushed, so a broken one is found within minutes, by the machine, not by a teammate days later |
+| **Workflow** | One YAML file in `.github/workflows/`: when it runs and what it does. Ours is [`ci.yml`](../.github/workflows/ci.yml) |
+| **Job** | A group of steps that runs on one fresh machine. Jobs run in parallel unless one needs another |
+| **Step** | One command (`run:`) or one ready-made action (`uses:`), in order; if a step fails, the job stops there and turns red |
+| **Runner** | The machine a job runs on. `ubuntu-latest` is a fresh Linux virtual machine from GitHub, thrown away after the job |
+| **Action** | A reusable step: `actions/checkout` fetches the commit, `actions/setup-node` installs Node 22, `actions/cache` keeps folders between runs |
+
+### What the workflow does
+
+```text
+push to any branch, or pull request to main
+        │
+        ├── lint   npm ci → npm run lint                                    (about 1 minute)
+        │
+        └── test   npm ci → Chromium → check:data → checks → test:api       (the long one)
+```
+
+- **When.** `on: push` for every branch, and `pull_request` into `main`. A push of a tag doesn't run it.
+- **`concurrency`.** Runs are grouped by branch, and a new push cancels the run still going for the same branch: only the newest commit matters.
+- **`permissions: contents: read`.** The workflow can read the code and nothing else.
+- **`npm ci`**, not `npm install`. It installs exactly what `package-lock.json` says and fails if `package.json` disagrees with it, so CI tests the same versions every laptop has.
+- **`npx playwright install --with-deps chromium`.** The browser the checks drive, and the Linux libraries it needs.
+- **Two settings for the `test` job.** `MONGOMS_DOWNLOAD_DIR` puts the MongoDB binary the tests start into a folder the cache keeps (on the laptop it sits in `node_modules/.cache`, which `npm ci` wipes). `TZ: Asia/Kolkata` gives the runner Indian time, because the pages show times in local time and the checks were written here.
+- The tests need no secret: each check file and the Postman run start their own server with fresh secrets and a MongoDB in memory, as on the laptop (`scripts/checks/harness.mjs`). Nothing in CI reaches Atlas.
+
+### Why the caches
+
+Every run starts on an empty machine. Without help, each run would download Chromium and a MongoDB binary, several hundred megabytes together. `actions/cache` saves those folders at the end of a green run and restores them at the start of the next, under a **key** made from the hash of `package-lock.json`. When a dependency changes, the key changes and they're downloaded once more. `setup-node`'s `cache: npm` does the same for npm's download cache.
+
+### Why lint is its own job
+
+It finishes in about a minute, so a style mistake shows red long before the ten-minute test job ends. It needs no browser and no database, so it skips both downloads (`PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD`, `MONGOMS_DISABLE_POSTINSTALL`). And the two jobs run side by side, on two runners.
+
+### ESLint
+
+**ESLint** reads JavaScript without running it and reports likely mistakes: a variable nobody uses, code that can never run, a name that isn't defined anywhere. [`eslint.config.js`](../eslint.config.js) is a **flat config**: a list of objects, applied in order, each to the files it names.
+
+| Part | What it says |
+| --- | --- |
+| `ignores` | Not our source: `node_modules`, the vendored client libraries, the build (from F4), screenshots, board images, test output, and `study/` |
+| `js.configs.recommended` | ESLint's recommended rules |
+| `client/**/*.js` | Browser globals: `window`, `document`, `fetch` |
+| `server/`, `scripts/` | Node globals: `process`, `Buffer` |
+| The checks, `screenshots.mjs`, `compare.mjs` | Both: they run in Node, but the functions they pass to `page.evaluate()` run in the browser |
+
+**Globals** are names that exist without an import. Telling ESLint which ones exist where is how it can say "`documnet` is not defined".
+
+The first run linted 280 files and found 11 problems in 9 of them. None changed what the app does:
+
+| Found | What we did |
+| --- | --- |
+| 6 × a name taken out of an object and never used: `const { symbol: _s, ...trade } = t` | Deliberate: it drops a field and keeps the rest. The rule is switched off for those 5 lines, each with a comment saying why |
+| 3 × an unused name: the constant `RULES` in the admin markets presenter, the table `COUNTRY` in the data maker, the parameter of `order(a)` in the withdraw presenter | Removed |
+| 1 × `let next = list` in the order store, overwritten on every path | `let next;` |
+| 1 × an error thrown inside `catch` without the error it caught (`preserve-caught-error`) | `new Error(message, { cause: err })` in `store.open()`. The message is the same; the original error now travels with it |
+
+`npm run lint` now reports 0 problems, and the CI job keeps it that way.
+
+### Two messages that told the CE-2 story
+
+Two routes answered with sentences written while the server didn't exist yet: card deposits "need the backend", and adding a market "comes with the backend". They now say what is true:
+
+| Route | Status | Message now |
+| --- | --- | --- |
+| `POST /wallet/deposits/card` | 503 | Card deposits aren't part of this build. |
+| `POST /admin/markets` (a valid new pair) | 409 | Adding a market isn't part of this build. |
+
+No check or Postman test matched the old sentences, so none changed.
+
+### How to check F1
+
+```powershell
+npm run lint                         # 0 problems
+git push                             # then open the Actions tab on GitHub
+```
+
+- The **Actions** tab shows a run for the commit with two jobs, `lint` and `test`, both green. The commit on the repository page gets a green tick, and the README's badge turns green.
+- A throwaway branch with one check's expected text changed gets a red run: the failing step is "Behaviour checks", and its log names the check. The branch is then deleted, never merged.
+
+### Be ready to answer
+
+- **What is CI, and why on every push?** Every change is built and tested automatically. Mistakes show within minutes, on the commit that made them, before anyone builds on top.
+- **Workflow, job, step, runner?** The file; a group of steps on one machine; one command; the machine.
+- **Why `npm ci` and not `npm install`?** It installs exactly the lockfile's versions, from scratch, and fails if the lockfile and `package.json` disagree.
+- **Why cache?** Each runner starts empty; the cache saves downloading Chromium and MongoDB on every run. The key changes with the lockfile.
+- **Why is lint a separate job?** It is fast and needs nothing else, so it reports in a minute and runs beside the tests.
+- **What does a red mark mean for the team?** That commit broke something. Nobody builds on it until it's fixed, and from F2 Render won't deploy it.
+- **What does ESLint catch that tests miss?** Code that never runs, so no test reaches it: an unused variable, a typo in a name that only matters on a rare path.
+- **Why switch a rule off instead of changing the code?** When the code is deliberate and correct, rewriting it to please a tool only risks a bug. The comment records why.
+- **Where do the tests get a database in CI?** From `mongodb-memory-server`: a real MongoDB in memory, started for each check file, thrown away afterwards. CI never touches Atlas.
