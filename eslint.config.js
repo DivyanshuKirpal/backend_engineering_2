@@ -2,6 +2,8 @@
 // with the globals of the place each file runs. `npm run lint` runs it.
 
 import js from '@eslint/js';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
 import globals from 'globals';
 
 export default [
@@ -29,6 +31,18 @@ export default [
     // The client runs in the browser
     files: ['client/**/*.js', 'client/**/*.jsx'],
     languageOptions: { globals: globals.browser },
+  },
+  {
+    // React (F5): JSX in the client's .jsx files; the rules of hooks, with the
+    // React Compiler's checks, wherever hooks are written; and files that Fast
+    // Refresh can swap in place: components only, beside the names listed here
+    files: ['client/**/*.jsx', 'client/src/app/**/*.js', 'client/src/presenters/shared/usePresenter.js', 'client/src/views/layouts/LayoutContext.js', 'client/src/views/ShellContext.js'],
+    languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+    plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },
+    rules: {
+      ...reactHooks.configs.flat.recommended.rules,
+      'react-refresh/only-export-components': ['error', { allowConstantExport: true, allowExportNames: ['focusFirst', 'useSession', 'router'] }],
+    },
   },
   {
     // The server, the tooling, Vite's config and this file run in Node

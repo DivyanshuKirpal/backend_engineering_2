@@ -743,11 +743,11 @@ F4 · Vite builds the client
 
 F5 · The React shell
 
-- [ ] `main.jsx`, `usePresenter`, the Zustand store, `SessionContext`
-- [ ] `router.jsx`, `Root.jsx`, the guards
-- [ ] Layouts, navigation, `Toaster`, `PageStates` in JSX; `LegacyPage`
-- [ ] ESLint React rules; `client/.env.example`
-- [ ] Checks and markup clean; Docker and Render on React
+- [x] `main.jsx`, `usePresenter`, the Zustand store, `SessionContext`
+- [x] `router.jsx`, `Root.jsx`, the guards
+- [x] Layouts, navigation, `Toaster`, `PageStates` in JSX; `LegacyPage`
+- [x] ESLint React rules; `client/.env.example`
+- [x] Checks and markup clean; Docker and Render on React (Render: once the service exists, F2)
 
 F6 · Sign-in, home, markets and information
 
@@ -925,3 +925,58 @@ F14 · Documents and the final tag
   The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 591 in 22 files, 0 failures. `npm run markup -- --compare`: 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.8 s; the 63 wallets equal their 127 ledger entries.
 
   The owner step, `PORT=4000` in `server/.env`, was done before F3. Left for the owner: the same look in a browser on http://localhost:5173, in DevTools' Network tab. No departures.
+
+- **14 Dec 2026 · F5, the React shell.** What: React 19 renders the shell (router, layouts, navigation, guards, toasts and session), and the 33 pages run unchanged inside it through `LegacyPage`; the checks and the markup comparison show nothing changed. F4's CI run (`ef5e7ba`) was green: `lint` 12 s, `docker` 18 s, `test` 6 min 35 s. Files and how:
+  - Dependencies: `react` and `react-dom` 19.3.1, `react-router` 7.18.7 and `zustand` 5.1.0; `eslint-plugin-react-hooks` 7.1.1 and `eslint-plugin-react-refresh` 0.5.8 (dev). npm's latest React Router is 8.5.4; the plan and `CLAUDE.md` say 7, so the range is `^7.18.7`.
+  - `models/stores/createStore.js` on `zustand/vanilla`: the same `get`, `set` (an object merges; an updater's result replaces, through `setState(fn, true)`) and `subscribe`. A script checked the four behaviours.
+  - `presenters/shared/usePresenter.js` (new): `useMemo` makes the presenter once per `deps`. `useEffect` subscribes, a `useState` counter re-renders on each `changed()`, and the cleanup disposes. `track()` subscribes from creation and redraws once if a change came before the effect, which runs after paint. One line disables `react-hooks/exhaustive-deps` and `react-hooks/use-memo`, with its reason: the hook passes its caller's `deps` on, and those rules want a list written out where `useMemo` is called.
+  - `app/`:
+    - `SessionContext.jsx` (`useSyncExternalStore` on the session store; `{ status, user, isAdmin, logout }`, with `logout` the session presenter's `endUser`);
+    - `guards/` (`GuestRoute`, `ProtectedRoute`, `AdminRoute`, and `useArrival.js`);
+    - `router.jsx`: `Root`, the `/account` redirect, a layout route per layout, a guard route per kind of access, and the pages through `lazy()`, which loads the module and its `styles` first. Paths are `caseSensitive` as before, and each page route and the root has `errorElement`;
+    - `Root.jsx`, `RouteError.jsx`, and `App.jsx` (`SessionProvider`, `RouterProvider` with `useTransitions={false}`, the toasts in `#toasts` through a portal).
+
+    `main.jsx` waits for `restoreSession()` and the router's first load, then calls `createRoot(#app).render(<App />)`, without StrictMode; F4's stylesheet listener stays. `app/main.js`, `app/router.js` and `app/guards.js` are deleted; `routes.js` is unchanged.
+  - `views/`:
+    - `LegacyPage.jsx`, `ShellContext.js` and `layouts/LayoutContext.js` (the layout's `<main>` and slots, and `useRootClass()` for `app-trade`, `app-auth` and `app-admin`);
+    - the 5 layouts, the 8 navigation components, and `ui/` `Icon`, `Popover`, `PageStates` and `Toaster` as `.jsx`, beside the `.js` files the pages still import until F11.
+  - `eslint.config.js`: a React block for `client/**/*.jsx`, the `.js` files in `app/` and the three hook modules. It parses JSX, applies `react-hooks`' recommended rules (the rules of hooks and the React Compiler's checks), and sets `react-refresh/only-export-components` with `focusFirst`, `useSession` and `router` allowed. ESLint 10 counts a component used in JSX as a use of its import, so no `varsIgnorePattern` is needed.
+  - `client/.env.example` (new): `VITE_API_URL=/api/v1` and an empty `VITE_WS_URL`. `README.md`: the client's layout and the MVP notes. `docs/final-guide.md`: the F5 section.
+
+  Decisions:
+  - `LegacyPage` mounts the page into the layout's `<main>` itself, not into an empty `div` as the plan's wording has it. A `div` between `<main>` and the page shows in the markup comparison, and it breaks CSS that needs the page as `<main>`'s child: `.layout-trade` is a flex column, and `.trade-page` has `flex: 1`. React renders nothing else in that `<main>`, so React and the old page never share children.
+  - The layouts keep `<main>` and their slots in state through callback refs (`ref={setMain}`), and render the page once these exist. React sets a parent's ref after its children's layout effects have run. The first comparison failed on all 34 routes ("Cannot read properties of null"), because `LegacyPage` found `main.current` still `null`.
+  - The guards decide on arrival, with the session as it was when the address was entered (`useArrival`). Guards that reacted to every session change broke the order of events in two places:
+    - after a login, `GuestRoute` would have sent the user to `/markets` ahead of the login presenter's `?next=`;
+    - after a logout from the header on `/wallet`, `ProtectedRoute`'s `<Navigate>` would have run after the navbar's `navigate('/')` and won.
+
+    `router.jsx` instead closes a page that needs a user inside the session store's change, as the old router did, so the navbar's move home still comes last. The same listener handles a logout in another tab.
+  - `useTransitions={false}`: the router renders its updates at once, as the old router did. React can otherwise abandon a half-done render, and a presenter made in an abandoned render would never reach the effect that disposes it.
+  - `RouteError` handles two kinds of error. For a module that didn't load, "Try again" reloads the document: React Router keeps a failed `lazy()` for the session, and a reload also brings the current `index.html` after a deploy. For a page that threw, it opens the address again.
+  - `main.jsx` also waits for the first page's module. `index.html`'s loading screen then stays until React can draw the whole page: no empty `#app`, and no `HydrateFallback`.
+  - Title, scroll and focus: a page calls `pageShown()` (`ShellContext`) once it has drawn, and a `useEffect` in `Root` acts on it. So a `?tab=` change that a page handles with `update()` keeps the focus on the tab, as before.
+  - The toasts are in `App`, as the plan's tree places them, and read the toast list with `useSyncExternalStore`.
+
+  Checks:
+  1. `npm run build`: 247 modules into 77 files, no warnings. `npm run checks -- --no-build`: 591 in 22 files against that build, 0 failures. `npm run markup -- --compare`: 34 routes, 0 differences.
+  2. Vite on 5173 with the API on 4000, which had its own in-memory MongoDB so that Atlas wasn't touched. With Chromium:
+     - React's tree from `#app`: App, SessionProvider, RouterProvider, Root, PublicLayout, ProtectedRoute, Page(/wallet), LegacyPage;
+     - an edit to `PublicLayout.jsx` showed without a document load, the demo trader still signed in, and putting it back hot-reloaded too;
+     - a CSS edit still shows without a reload;
+     - no page errors. Vite printed no warning: F4's four React lines are gone now that React is installed.
+  3. Against the build, by script with Chromium:
+     - Deep links: `/trade/ETH-USDT` and `/legal/privacy`. The first load leaves focus alone.
+     - Guards: `/wallet` signed out goes to `/login?next=%2Fwallet`, and the login page's `h1` then has focus, as before. `/account` goes to `/login?next=%2Faccount%2Fprofile`. `/Markets` and an unknown path are the not-found page.
+     - Navigation: a footer link navigates without a document load, then focus is on the `h1` and the title is "Fees · Orichal". Back and Forward work.
+     - Logins and logouts:
+       - a login from `/login?next=%2Fwallet` lands on `/wallet`;
+       - the header's Log out on `/wallet` ends on `/` with "Logged out";
+       - the demo trader at `/admin` goes to `/markets` with "That page is for admins only.";
+       - a logout in a second tab sends `/orders?tab=history` here to `/login?next=%2Forders%3Ftab%3Dhistory`, and the second tab goes home.
+     - `?tab=history` on Orders keeps the same `h1` element, with focus on the tab.
+     - No page errors.
+  4. Docker: `docker compose up --build --detach --wait` was healthy in 23 s, and the image is 312 MB (297 in F4; React and its router are production dependencies). React renders `#app` on :8080, `/wallet` redirects to the login, and F3's flow passed again: sign-in with the code, an order from the ticket, a reload, the cookie's flags, the admin's book and order page. Render waits for the service (F2).
+
+  The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 591 in 22 files, 0 failures. `npm run markup -- --compare`: 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.8 s; the 63 wallets equal their 127 ledger entries.
+
+  Left for the owner: the same tree in React DevTools (check 2, read here from React's own fiber), and Render. No departures from the architecture declaration; the one change to the plan's wording, `LegacyPage`'s mount point, is explained above.

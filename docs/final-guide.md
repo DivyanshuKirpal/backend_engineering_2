@@ -9,6 +9,7 @@ This guide explains the final phase, for a teammate getting ready for the final 
 3. [F2. Online on Render](#f2-online-on-render)
 4. [F3. The local stack in Docker Compose](#f3-the-local-stack-in-docker-compose)
 5. [F4. Vite builds the client](#f4-vite-builds-the-client)
+6. [F5. The React shell](#f5-the-react-shell)
 
 ## F0. Close CE-2 and put the plan in the repo
 
@@ -496,3 +497,172 @@ On http://localhost:5173, the Network tab in the browser's DevTools shows the `/
 - **Why did `socket.io-client` move to `dependencies`?** The client runs it in the browser; it isn't a tool.
 - **What is the markup baseline for?** It proves that a React page builds the same DOM as the page it replaces.
 - **Why ports 5173 and 4000?** 5173 is Vite's usual port and stays the address you open. The API moved to 4000, behind the proxy, and Docker and Render serve everything from one port.
+
+## F5. The React shell
+
+F5 hands the **shell** to React 19: the router, the five layouts, the navigation, the guards, the toasts and the session. The 33 pages don't change yet. Each one runs as it is inside a React component, `LegacyPage`, until a later milestone converts it (F6, F9, F10, F11). This is the **strangler** pattern: the new code grows around the old and replaces it piece by piece, and the app works at every step. The proof that nothing changed for the user is the markup comparison from F4: every route builds the same DOM as before, 0 differences, and the 591 checks pass.
+
+### The words
+
+| Word | Meaning here |
+| --- | --- |
+| **Component** | A function that takes props and returns JSX: what to show. `AppHeader({ vm, actions })` |
+| **JSX** | HTML-like syntax in JavaScript. The build turns `<p className="t-muted">{body}</p>` into `jsx('p', { className: 't-muted', children: body })`, much as our views called `h('p', { class: 't-muted' }, body)` |
+| **Props** | A component's inputs, passed like attributes: `<Brand href="/" onInk />` |
+| **Hook** | A function starting with `use` that gives a component state or effects: `useState`, `useEffect`, `useContext`, and our own `usePresenter`, `useSession` |
+| **Reconciliation** | After a render, React compares the new JSX tree with the last one and changes only the DOM nodes that differ. Our old `render()` in `dom.js` did the same job by comparing real DOM trees |
+| **Context** | A value that a provider gives every component below it, without passing it through each level's props |
+| **Nested routes** | Routes inside routes: a parent renders `<Outlet />`, where its matching child appears |
+| **Strangler migration** | Replacing a system piece by piece while it keeps running |
+
+### What React renders now
+
+```text
+main.jsx      restoreSession(), then createRoot(#app).render(<App />)
+└── App                      SessionProvider, RouterProvider, the toasts (portal into #toasts)
+    └── Root                 links, app:navigate, title, scroll, focus
+        └── PublicLayout     (or Trade, Account, Admin, Auth): header, <main>, footer
+            └── ProtectedRoute   (or GuestRoute, AdminRoute; none for public pages)
+                └── Page(/wallet)
+                    └── LegacyPage   mounts WalletPage.js, the old page module, into <main>
+```
+
+React DevTools shows this tree on any page of `npm run dev`.
+
+### Presenters stay; `usePresenter` connects them
+
+The presenters (over 6,000 lines of tested logic) don't change and don't import React. Each is a plain factory: `createNavbarPresenter()` returns `{ vm, actions, subscribe, dispose }`. One hook, [`presenters/shared/usePresenter.js`](../client/src/presenters/shared/usePresenter.js), connects a presenter to a component:
+
+```jsx
+const { vm, actions } = usePresenter(createNavbarPresenter);       // a layout
+const { vm, actions } = usePresenter(createTradePresenter, [symbol]); // a page, from F6
+```
+
+1. `useMemo` makes the presenter once for each value of the dependencies, and React keeps it across renders.
+2. `useEffect` subscribes to it. Each `changed()` calls a `useState` setter, a counter, so React renders the component again and reads the new `vm`.
+3. The effect's cleanup disposes the presenter when the component unmounts or the dependencies change.
+
+So **MVP holds**: the view (the component) gets `vm` and `actions`, calls the actions, and never touches a model. A detail worth knowing: the effect runs only after the browser has painted, so a change made in between would be lost. `track()` listens from the moment the presenter exists, and redraws once if it missed something.
+
+### The stores on Zustand
+
+[`models/stores/createStore.js`](../client/src/models/stores/createStore.js) now wraps **Zustand**'s vanilla store, which works without React. The interface is the same as before, so no store and no presenter changed:
+- `get()` returns the current state;
+- `set({ ... })` merges a patch;
+- `set((s) => ...)` replaces the state with what the updater returns;
+- `subscribe(fn)` calls `fn` after each change.
+
+### The Auth Context: `SessionContext`
+
+[`app/SessionContext.jsx`](../client/src/app/SessionContext.jsx): `SessionProvider` reads the session store with `useSyncExternalStore`, React's hook for subscribing to a store outside React. It provides `{ status, user, isAdmin, logout }`, and any component reads it with `useSession()`.
+
+**Context against prop drilling.** The guards and the layouts sit at different depths of the tree. Without context, `App` would have to pass the session down through every level as props, including through components that don't use it. Context hands it to whoever asks.
+
+The tokens never pass through the context: the access token stays in `http.js` memory, and the refresh token in the `httpOnly` cookie, as in CE-2.
+
+### The router: nested routes from `routes.js`
+
+[`app/router.jsx`](../client/src/app/router.jsx) builds React Router 7's `createBrowserRouter` from the rows of [`routes.js`](../client/src/app/routes.js), which stays plain data. The nesting:
+- **`Root`**;
+- under it, the `/account` redirect (`<Navigate to="/account/profile" replace />`) and one **layout route** per layout. Each layout renders `<Outlet />` inside its `<main>`;
+- under a layout, the public pages, and one **guard route** for each kind of access: `GuestRoute`, `ProtectedRoute`, `AdminRoute`. Each guard also renders `<Outlet />`;
+- under a guard, its pages.
+
+Because the layout is the parent, it **stays mounted** while the pages under it change. The header isn't rebuilt between `/markets` and `/wallet`.
+
+Each page route is **lazy**: `lazy()` loads the page's module and its style sheets the first time the route opens, before the page shows. In the build each page is its own chunk.
+
+**`useParams`**: inside a route, `useParams()` returns the address's parameters, such as `{ symbol: 'BTC-USDT' }` on `/trade/BTC-USDT`. `LegacyPage` passes them to the old page as `ctx.params`.
+
+**Errors**: every page route has `errorElement: <RouteError />`, which shows `PageError` in the layout with "Try again".
+- If the module didn't load, "Try again" reloads the document. React Router remembers a failed load, and after a deploy the reload also brings the new `index.html`.
+- If the page threw an error, "Try again" opens the address again.
+
+### The guards
+
+| Guard | Signed out | Signed in |
+| --- | --- | --- |
+| `GuestRoute` (log in, create an account) | the page | `<Navigate to="/markets" replace />` |
+| `ProtectedRoute` (wallet, orders, account) | `<Navigate to="/login?next=…" replace />` | the page |
+| `AdminRoute` (admin pages) | to the login, with `next=` | an admin gets the page; a trader goes to `/markets`, with the toast "That page is for admins only." |
+
+`replace` swaps the history entry, so Back doesn't return to a page that only redirects. `next=` brings the user back after the login.
+
+A guard decides **when the page is entered** ([`useArrival`](../client/src/app/guards/useArrival.js)), as the old router did, not again whenever the session changes. The order of events matters:
+- **After a login**, the login presenter sends the user to the `next=` address. A `GuestRoute` that reacted at once would send them to `/markets` first.
+- **After a logout** from the header on `/wallet`, the old router first closed the page (towards the login), then the navbar's own `navigate('/')` won. `router.jsx` keeps that order: it closes a page that needs a user inside the session store's change, before the navbar goes on.
+
+The same listener closes `/orders` when you log out **in another tab**: the session store tells other tabs through a `BroadcastChannel`.
+
+### Root
+
+[`app/Root.jsx`](../client/src/app/Root.jsx) keeps what the old router did around every page:
+- **Link clicks.** The views write plain `<a href>`, so one listener on the document catches same-origin link clicks and navigates without loading the document again.
+- **`app:navigate`.** Presenters fire an `app:navigate` event ([`navigation.js`](../client/src/presenters/shared/navigation.js)), so they never import the router.
+- **Title, scroll and focus.** Once a page has drawn, it calls `pageShown()` from [`ShellContext`](../client/src/views/ShellContext.js). A `useEffect` in Root then sets the title to "Page · Orichal". After a navigation, though not on the first load, it scrolls to the top and puts focus on the page's `h1`, so a screen reader announces the new page.
+
+A `?tab=` change that the page handles itself keeps the focus on the tab.
+
+### `LegacyPage`: old pages inside React
+
+[`views/LegacyPage.jsx`](../client/src/views/LegacyPage.jsx) calls the old page module's `mount(outlet, ctx, layoutApi)` in a `useLayoutEffect`, which runs before the browser paints. The page draws into the layout's `<main>` itself; a wrapper `div` would have shown in the markup comparison and broken the trade page's flex layout. React renders nothing else inside that `<main>`, so React and the old page never touch the same nodes.
+
+On each navigation:
+- **another route** is another component, so React unmounts this one, and the page with it;
+- **the same route with new parameters** mounts the page again;
+- **only a new query**, such as `?tab=history`, goes to the page's `update(ctx)` when it has one.
+
+`layoutApi` gives the old pages what they drew into in the old layouts: the admin `topbar()`, the sign-in `aside`, and the trade page's `headerCenter()`.
+
+One detail cost a debugging round. React attaches a parent's ref after its children's effects have run, so at first `LegacyPage` found the layout's `<main>` still `null`. The layouts now keep `<main>` in state through a callback ref (`ref={setMain}`), and render the page only once it exists. React does that second render at once, before painting.
+
+### The components in JSX
+
+The 5 layouts, the 8 navigation components, `Toaster`, `PageStates`, `Icon` and `Popover` are now `.jsx` files beside their old `.js` versions. The old versions stay until F11, for the pages that still import them.
+
+The markup is the same tag for tag:
+- `class` becomes `className` and `tabindex` becomes `tabIndex`;
+- lists get keys from ids, never from indexes;
+- text that was one string stays one expression, such as ``{`We sent a link to ${banner.email}.`}``, because the markup outline joins a node's text pieces with spaces.
+
+The toasts render into `#toasts`, outside `#app`, through a **portal** (`createPortal`), so a page change never touches them.
+
+### Why no StrictMode, and why `useTransitions={false}`
+
+- **No `<StrictMode>`.** In development, StrictMode renders every component twice and runs every effect twice to expose impure code. A presenter starts loading and subscribing when it is made, so StrictMode would make two of each.
+- **`useTransitions={false}`** on `RouterProvider`: the router renders its updates at once, as the old router drew a page at once. React can otherwise abandon a half-done render, and a presenter made in an abandoned render would never be disposed.
+
+### ESLint for React
+
+Three plugins check the React files:
+- **`eslint-plugin-react-hooks`** checks the rules of hooks (hooks only at the top level of a component, and complete dependency lists), plus the React Compiler's checks: no ref read during render, no state set directly in an effect, and pure renders;
+- **`eslint-plugin-react-refresh`** checks that a file exports only components, so Fast Refresh can swap it in place;
+- ESLint 10 itself counts a component used in JSX as a use of its import.
+
+### How to check F5
+
+```powershell
+npm run build
+npm run checks -- --no-build        # 591
+npm run markup -- --compare         # 34 routes, 0 differences
+npm run dev                         # then http://localhost:5173
+```
+
+With `npm run dev`, React DevTools' Components tab shows App, RouterProvider, Root, PublicLayout and LegacyPage. Change some text in `client/src/views/layouts/PublicLayout.jsx` and save: the page updates without reloading, and you stay signed in. In the browser:
+- `/wallet` signed out goes to `/login?next=%2Fwallet`;
+- `/admin` as the demo trader goes to `/markets` with the toast;
+- Back and Forward move between pages without reloading.
+
+### Be ready to answer
+
+- **What does JSX compile to?** Calls to `jsx(type, props)` that build a description of the elements, much as our views called `h(tag, props, ...children)` to build real elements.
+- **What does reconciliation do, and how is it like our `render()`?** Both compare the new tree with the current one and change only what differs, so focus, the caret and scroll positions survive an update. React compares its element trees; `dom.js` compared DOM trees.
+- **What are nested routes, and what is `<Outlet />`?** Routes inside routes: the parent's component stays mounted and renders the matching child where it puts `<Outlet />`. Our layouts and guards are parent routes.
+- **How does a page get its URL parameters?** With `useParams()`, for example `{ symbol }` on `/trade/:symbol`.
+- **How do the guards work?** A guard route checks the session from `useSession()` when a page is entered and either renders `<Outlet />` or redirects with `<Navigate replace />`. `ProtectedRoute` keeps `next=`; `AdminRoute` also shows a toast.
+- **Why Context?** The session is needed at several depths. Context gives it to the components that ask, without passing it through every level (prop drilling).
+- **How does `usePresenter` keep MVP?** The presenter stays plain JavaScript holding the state and the logic. The hook only creates it, subscribes, re-renders on `changed()` and disposes it. The component receives `vm` and `actions` and nothing else.
+- **Why no StrictMode?** It would create each presenter twice in development, and each one loads and subscribes on creation.
+- **What is the strangler migration, and why use it?** React took over the shell first, while the old pages ran inside `LegacyPage`. At every step the app worked and the 591 checks passed, instead of one big switch at the end.
+- **Why does `LegacyPage` draw into `<main>` and not into its own `div`?** An extra element would change the DOM the CSS and the checks expect (`.trade-page` must be the flex child of `<main>`).
+- **What does Zustand do here?** It is the store under `createStore.js`, with the same `get`, `set` and `subscribe` as before, so nothing else had to change.
