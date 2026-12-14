@@ -777,8 +777,8 @@ F9 · Wallet, orders and account
 
 F10 · Trade
 
-- [ ] Trade page and components; charts with refs and effects
-- [ ] Book and trade rows memoised; checks and markup clean
+- [x] Trade page and components; charts with refs and effects
+- [x] Book and trade rows memoised; checks and markup clean
 
 F11 · Admin, and the old view layer removed
 
@@ -1221,3 +1221,51 @@ F14 · Documents and the final tag
   The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 686 in 27 files, 0 failures. `npm run markup -- --compare`: 34 routes, 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.9 s; the 63 wallets of 56 people equal their 127 ledger entries.
 
   Under Vite's dev server, as `npm run dev` runs it, the eight pages at 13 addresses (with the order drawer, the 2FA dialog and the copy button used) print no React warning or error.
+
+- **14 Dec 2026 · F10, the trade page in React.** What: the trade page, desk and phone, is React on its unchanged presenters. The chart draws itself through effects, the book's and the tape's rows are memoised, and the phone's market switcher reaches the header through the outlet context. Only the admin pages (F11) still run in `LegacyPage`.
+
+  F9's CI run (`546483b`) was green: `lint` 20 s, `docker` 24 s, `test` 9 min 34 s. Render ran `546483b`.
+
+  Files and how:
+  - `pages/trade/TradePage.jsx`, beside the old `.js` until F11:
+    - the desk layout and the phone layout, chosen by `useMediaQuery('(max-width: 767px)')`;
+    - the ticket in a sheet on the phone;
+    - on the phone, the market switcher rendered with `createPortal` into the header slot it gets from `useOutletContext()`.
+
+    `app/routes.js` loads it.
+  - `components/trade/`, as `.jsx`:
+    - `MarketHeader` (MarketHeader, HeaderMarketSwitch), `MarketStatusBanner`, `MyOrdersPanel`;
+    - `OrderForm` (OrderForm, PercentButtons, OrderSummary, LoginToTradeCTA);
+    - `RecentTrades`, with its rows memoised and keyed by the trade's id;
+    - `OrderBook` (F6): its rows are now memoised, keyed by side and price.
+  - `components/charts/PriceChart.jsx` (PriceChart, ChartToolbar). React renders the box and its loading or error line:
+    - a `useEffect` with a ResizeObserver reports the box's room to the presenter and disconnects in its cleanup;
+    - a `useLayoutEffect` builds the SVG with `document.createElementNS` when the plot's JSON text changes, and its cleanup removes it.
+  - `views/useMediaQuery.js` (new): `useSyncExternalStore` over `matchMedia`. `views/sameFields.js` (new): the rows' comparison.
+  - `layouts/TradeLayout.jsx`: the header's middle goes to the page as `{ headerCenter }` through `<Outlet context>`, which replaces `layoutApi.headerCenter()`. `layouts/LayoutContext.js`: its comment says which slots come through the outlet context.
+  - Checks:
+    - `scripts/checks/chart.check.mjs` (new, 9 checks);
+    - `trade.check.mjs` gains 4 steps for the phone's header switcher, which it didn't test before: in the header, opens with the search focused, closes on Escape, leaves the header on a wide screen.
+
+  Decisions:
+  - **The chart is drawn imperatively, as the plan says,** into the box React renders. The drawing depends on the plot's JSON text, not on the object: the presenter builds a new plot on every change of the page, a book tick included, and comparing objects would redraw on every tick.
+  - **`useLayoutEffect` for the drawing,** so the old chart never shows for a frame beside the next interval's loading line. Plain `useEffect` for the ResizeObserver.
+  - **Rows compare their values (`sameFields`),** because the presenters build new row objects on every change. `onPick` stays the same function: the presenter's actions are made once, and the phone's extra step is a `useCallback`.
+  - **`TradeLayout` gives no `api` slots any more;** only `AdminLayout`'s `topbar()` is left for F11.
+
+  Checks:
+  1. `trade` 52 (48 and the 4 new) and `chart` 9 pass, three times in a row for `chart`, which runs beside live trading. The markup comparison shows no difference on the 34 routes.
+  2. Measured over 15 s at `/trade/BTC-USDT` under the dev server, with a minimal React DevTools hook that sees each commit:
+     - desk (13 commits): the book's 364 row-commits were 16 renders (a level whose size changed), 123 mounts (new price levels as the market maker requotes) and 225 skipped by the memo; the tape's 141 were 1 mount (the new print) and 140 skipped;
+     - phone, Book tab (19 commits): 13 renders, 145 mounts, 374 skipped.
+
+     In 15 s the production build drew 902 frames, none over 33 ms (the longest 17 ms), while the book changed 7 times. The owner's look in React DevTools and the Performance panel is still on the list.
+  3. The `chart` check covers:
+     - the chart is drawn, with its parts and its label;
+     - hovering moves the readout and never draws the same chart twice;
+     - an interval change and a resize redraw it, at the size of its box;
+     - another market draws its own.
+
+     Under the dev server, `/trade/BTC-USDT` and `/trade/ETH-USDT` print no React warning or error through an interval change, a resize, a ladder pick, the phone's sheet and its header switcher.
+
+  The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 699 in 28 files, 0 failures. `npm run markup -- --compare`: 34 routes, 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures; the 63 wallets of 56 people equal their 127 ledger entries.

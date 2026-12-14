@@ -20,7 +20,7 @@ export const routes = [
   { path: '/', title: 'Simulated spot exchange', layout: 'public', access: 'public', load: page('market/HomePage.jsx') },
   { path: '/markets', title: 'Markets', layout: 'public', access: 'public', load: page('market/MarketsPage.jsx') },
   { path: '/coins/:code', title: 'Coin', layout: 'public', access: 'public', load: notBuilt('Coin detail'), stretch: true },
-  { path: '/trade/:symbol', title: 'Trade', layout: 'trade', access: 'public', load: page('trade/TradePage.js') },
+  { path: '/trade/:symbol', title: 'Trade', layout: 'trade', access: 'public', load: page('trade/TradePage.jsx') },
   { path: '/fees', title: 'Fees', layout: 'public', access: 'public', load: page('info/FeesPage.jsx') },
   { path: '/legal/:slug', title: 'Legal', layout: 'public', access: 'public', load: page('info/LegalPage.jsx') },
 

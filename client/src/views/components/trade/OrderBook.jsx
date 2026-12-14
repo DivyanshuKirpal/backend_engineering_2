@@ -5,15 +5,19 @@
 // each price is a button that copies it into the order ticket. The roles are
 // spelled out, so the trade page can lay the table out as a flexible ladder
 // (asks held to the middle, bids from it) without losing table semantics.
-// Rows are keyed by their price, so a level keeps its row as the book moves.
+// Rows are keyed by their price, so a level keeps its row as the book moves,
+// and memoised (F10): a level whose size, bar and tag didn't change doesn't
+// render again when the book next updates.
 
+import { memo } from 'react';
 import { cx } from '../../cx.js';
+import { sameFields } from '../../sameFields.js';
 
 function Tag({ text }) {
   return text ? <span className="ladder-tag">{text}</span> : null;
 }
 
-function Row({ r, onPick }) {
+const Row = memo(function Row({ r, onPick }) {
   const size = (
     <span className="ladder-size">
       <span className="ladder-bar" style={{ width: `${r.bar}%` }} aria-hidden="true" />
@@ -34,7 +38,7 @@ function Row({ r, onPick }) {
       <td role="cell" className="ladder-ask">{r.side === 'ask' ? size : <Tag text={r.mine} />}</td>
     </tr>
   );
-}
+}, (before, after) => before.onPick === after.onPick && sameFields(before.r, after.r));
 
 /**
  * vm: { asks, bids, middle: { last, arrow, direction, spread: { value, ticks } } }.

@@ -14,6 +14,7 @@ This guide explains the final phase, for a teammate getting ready for the final 
 8. [F7. Redis: cache, rate limits and idempotency keys](#f7-redis-cache-rate-limits-and-idempotency-keys)
 9. [F8. Logging, health probes and the Nginx gateway](#f8-logging-health-probes-and-the-nginx-gateway)
 10. [F9. The signed-in pages in React, on Axios](#f9-the-signed-in-pages-in-react-on-axios)
+11. [F10. The trade page in React](#f10-the-trade-page-in-react)
 
 ## F0. Close CE-2 and put the plan in the repo
 
@@ -1111,3 +1112,114 @@ By hand, on `npm run dev`:
 - **`useReducer` next to `useState`?** `useState` suits one value that is simply set. `useReducer` suits state that moves through named events, each depending on the current state, like the upload's five phases.
 - **Why is a file input uncontrolled?** Its value can't be set by code, so React can't control it. The page reads the chosen file in `onChange`.
 - **How does a page learn that `?tab=` changed?** `useSearchParams` gives the new value, and `useQueryChange` passes it to the presenter's `syncTab`.
+
+## F10. The trade page in React
+
+F10 converts the busiest page: the chart, the price ladder, the tape, the order ticket and your orders. The page changes several times a second, so this milestone is about doing as little work as possible on each change:
+- the chart draws itself through effects, and only when it has changed;
+- the book's and the tape's rows render only when what they show has changed.
+
+### The words
+
+| Word | Meaning here |
+| --- | --- |
+| **Effect** | Code React runs after it has updated the page (`useEffect`), or just before the browser paints (`useLayoutEffect`). Its cleanup runs before the next run and when the component goes away |
+| **Ref** | `useRef`: a box that keeps a value across renders without causing one. Here it holds the chart's element |
+| **Dependency array** | The values an effect uses. React runs the effect again only when one of them has changed |
+| **`React.memo`** | Wraps a component so that React skips its render when its props haven't changed |
+| **Portal** | `createPortal(children, element)`: renders children into an element elsewhere in the page, while they stay in the component's React tree |
+| **External store** | Something outside React that changes and can be subscribed to, like a media query. `useSyncExternalStore` reads it |
+
+### The files
+
+| File | What it is |
+| --- | --- |
+| [`pages/trade/TradePage.jsx`](../client/src/views/pages/trade/TradePage.jsx) | The desk layout (market bar; chart and your orders; ladder; ticket and tape) and the phone layout (price, Chart, Book and Trades tabs, the Buy and Sell bar, the ticket in a sheet) |
+| [`components/trade/`](../client/src/views/components/trade/) | `MarketHeader` (with the market switcher), `MarketStatusBanner`, `MyOrdersPanel`, `OrderForm` (with `PercentButtons`, `OrderSummary`, `LoginToTradeCTA`), `RecentTrades`, and `OrderBook` from F6, whose rows are now memoised |
+| [`components/charts/PriceChart.jsx`](../client/src/views/components/charts/PriceChart.jsx) | The candle chart and its toolbar |
+| [`views/useMediaQuery.js`](../client/src/views/useMediaQuery.js) | Phone or desk, as React state |
+| [`views/sameFields.js`](../client/src/views/sameFields.js) | The comparison the memoised rows use |
+| [`layouts/TradeLayout.jsx`](../client/src/views/layouts/TradeLayout.jsx) | Gives the page the header's middle through the outlet context |
+
+### The chart: drawn by effects, through a ref
+
+React renders only the chart's box, `<div class="chart">`, and, while candles load or after an error, the line that says so. Two effects do the rest, the way a chart library (Lightweight Charts, D3) works inside React. React owns the box, and the drawing code owns what's in it.
+
+```text
+useEffect([actions])              ResizeObserver on the box ──▶ presenter.setRoom({ slots, width, height })
+                                  cleanup: disconnect
+useLayoutEffect([drawing, …])     build the <svg> with document.createElementNS ──▶ append it to the box
+                                  cleanup: remove that <svg> (and its pointer listeners with it)
+```
+
+- **What `drawing` is:** the plot and its label as JSON text. The trade presenter builds a new plot object every time anything on the page changes, a book tick included. An effect that depended on the object would redraw on every tick. One that depends on the text redraws only when the chart really changed: a new candle, another interval, another size.
+- **Why `useLayoutEffect` for the drawing:** it runs before the browser paints, so the old chart never shows beside the "Loading candles…" line of the next interval.
+- **Cleanup:** each drawing's cleanup removes its own SVG before the next one goes in, and when the page goes away. So there is never more than one SVG, and no listener outlives its chart.
+
+The `chart` check proves it:
+- the chart draws once measured;
+- hovering moves the readout without ever drawing the same chart twice;
+- an interval change and a resize redraw it;
+- another market draws its own.
+
+### Fast lists: keys and `React.memo`
+
+- **Keys:** a book row's key is its side and its price (`ask-` or `bid-` and the price), a tape row's the trade's id. A key tells React which row is which from one update to the next. A level that stays keeps its row; a new level gets a new one. With index keys, one new level at the top would change the key of every row below it.
+- **Memoised rows:** `memo(Row, compare)`. React skips the row's render when `compare` says its props are the same.
+- **Why a comparator:** the presenters build new row objects on every change. `React.memo`'s own comparison asks "the same object?" and would always answer no. `sameFields` compares the values the row shows instead.
+- **Stable functions:** `onPick` is a prop too. The presenter's actions are made once, so `actions.book.pick` is the same function on every render. On the phone the page adds a step (open the ticket), wrapped in `useCallback` so that function stays the same too.
+
+Measured over 15 seconds on the desk, with a small React DevTools hook that sees each commit:
+
+| Rows | Rendered | Mounted (new level or print) | Skipped (memo: unchanged) |
+| --- | --- | --- | --- |
+| Book, 364 row-commits | 16 | 123 | 225 |
+| Tape, 141 row-commits | 0 | 1 | 140 |
+
+Without the memo, every row that isn't new would render on every commit. In the same 15 seconds, the production build drew 902 frames, none longer than 17 ms.
+
+### How a socket event reaches the screen
+
+```text
+Socket.IO "orderbook" event ──▶ liveBook (presenters/shared) applies the change to the book it holds
+  ──▶ the presenter's changed() (once per tick, in a microtask) ──▶ usePresenter sets its counter
+  ──▶ React renders TradePage ──▶ OrderBook ──▶ only the rows whose values changed
+```
+
+Prices take the same road through a Zustand store: the socket's ticker events go into `ticker.store.js`, and the presenters that show a price subscribe to it.
+
+### The header slot: the outlet context and a portal
+
+On a phone, the market switcher sits in the header's middle, which belongs to `TradeLayout`.
+- The layout passes that element as `{ headerCenter }` through `<Outlet context>`.
+- The page reads it with `useOutletContext()` and renders `HeaderMarketSwitch` into it with `createPortal`.
+
+This replaces the old `layoutApi.headerCenter()`. With a portal, the switcher stays in the page's React tree, so its state and events work as usual, while its elements sit in the header.
+
+### Phone or desk: `useMediaQuery`
+
+`useMediaQuery('(max-width: 767px)')` reads `matchMedia` with `useSyncExternalStore`, subscribed to the query's change event. Crossing 768 px renders the page again in the other layout. The old page added and removed that listener by hand.
+
+### How to check F10
+
+```powershell
+npm run build
+npm run checks -- trade chart --no-build
+npm run markup -- --compare
+```
+
+By hand, on `npm run dev` at `/trade/BTC-USDT`:
+- React DevTools, Components, ⚙, "Highlight updates when components render": as the book moves, only the rows that changed flash;
+- the Performance panel, recording 10 seconds: no long frames;
+- the chart follows an interval change and a window resize;
+- the console stays empty.
+
+### Be ready to answer
+
+- **Why draw the chart in an effect?** React decides what's on the page, then effects run code that works on the real elements: measuring the box, drawing into it. The chart is the kind of thing a library draws, and React only provides its box.
+- **What are dependency arrays and cleanup for?** React runs an effect again only when a value in its array changes. The cleanup undoes the last run before the next one, or when the component goes: here it disconnects the observer and removes the old SVG.
+- **`React.memo`, `useMemo` and `useCallback`?** `memo` skips a component's render when its props are unchanged. `useMemo` keeps a computed value between renders. `useCallback` keeps a function the same between renders, so a memoised child that receives it can still skip.
+- **Why do keys matter in a list that changes several times a second?** They let React match each row to its element across updates. Rows that stay keep their elements, and only new or changed rows cost anything. With index keys, one new row would shift every key and every row would change.
+- **How does a socket event reach the screen?** The socket, then the book the presenter keeps (or the ticker store, for prices), the presenter's `changed()`, `usePresenter`, a render, and only the changed rows.
+- **Why compare the plot's text and not the object?** The presenter makes a new object on every change of the page. Comparing objects would redraw the chart on every book tick.
+- **Why a portal for the header's switcher?** Its state lives in the page, but it's drawn in the layout's header. A portal puts the elements there and keeps the component in the page's tree.

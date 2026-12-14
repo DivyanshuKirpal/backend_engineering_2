@@ -154,6 +154,17 @@ try {
   await page.click('.phone-tabs .tab:has-text("Trades")');
   check('trades tab', (await page.locator('.tape tbody tr').count()) > 5);
   check('no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= 390));
+  // The market switcher sits in the header (the page renders it there, F10: through a portal)
+  check('phone header holds the market switcher', /BTC\/USDT/.test(await text('.header-market .market-switch-phone .market-switch')));
+  await page.click('.header-market .market-switch');
+  await page.waitForSelector('#market-menu-phone');
+  check('it opens the markets with the search focused', await page.evaluate(() => document.activeElement?.id === 'market-menu-phone-search'));
+  await page.keyboard.press('Escape');
+  await wait(200);
+  check('escape closes them', (await page.locator('#market-menu-phone').count()) === 0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForSelector('.market-bar .market-switch-desk');
+  check('on a wide screen it leaves the header', (await page.locator('.header-market *').count()) === 0);
 } catch (err) {
   fail(err);
 } finally {

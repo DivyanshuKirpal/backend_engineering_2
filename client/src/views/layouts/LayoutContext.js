@@ -4,7 +4,9 @@
 //             layout renders its page only once React has made that element: a
 //             parent's ref is set after its children's effects have run
 //   api       the old layout's slots those pages still use: the admin pages'
-//             topbar(), the sign-in pages' aside, the trade page's headerCenter()
+//             topbar(). React pages get their slots through the outlet context
+//             instead: the sign-in pages' aside (F6), the trade page's market
+//             switcher in the header (F10)
 // useRootClass() puts a layout's class on #app while the layout is mounted,
 // as the old layouts did (app-trade, app-auth, app-admin).
 
