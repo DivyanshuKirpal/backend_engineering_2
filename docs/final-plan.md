@@ -786,14 +786,14 @@ F11 · Admin, and the old view layer removed
 - [x] `dom.js`, `mountView.js`, `LegacyPage` and the `.js` views deleted
 - [x] Note at the top of the frontend guide
 
-F12 · Vercel, CORS and Cloudinary
+F12 · Vercel, CORS and Cloudinary: deferred for the final evaluation (log, 15 Dec 2026)
 
 - [ ] `cors` and the socket's origin check; `no-store` on authenticated answers
 - [ ] `vercel.json`; `VITE_WS_URL`
 - [ ] Cloudinary storage and the streamed document
 - [ ] Owner: Cloudinary, Vercel, `CLIENT_ORIGIN`
 
-F13 · The remaining collections, with transactions
+F13 · The remaining collections, with transactions: deferred for the final evaluation (log, 15 Dec 2026)
 
 - [ ] Schemas and mappings for the remaining collections
 - [ ] `store.json` gone; the first-start import
@@ -802,9 +802,10 @@ F13 · The remaining collections, with transactions
 
 F14 · Documents and the final tag
 
-- [ ] `final-guide.md` complete; READMEs; architecture md
-- [ ] Report and slide inputs recorded
-- [ ] Tag `final` pushed
+- [x] READMEs: the three ways to run it, every script, the CI badge, what is not in this build
+- [ ] `final-guide.md` and the architecture md: left as they are, at the owner's request
+- [x] Report and slide inputs recorded
+- [x] Tag `final` on the F14 commit, pushed once its CI run is green
 
 ## 14. Log
 
@@ -1319,3 +1320,33 @@ F14 · Documents and the final tag
   3. A search of `client/src` finds no import of `dom.js`, no `LegacyPage` or `mountView`, and no `h(` or `s(` view code. Lint is clean. Under Vite's dev server, as the admin, the seven pages and a user's page print no React warning or error.
 
   The suites, on the second full run: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 707 in 29 files, 0 failures. `npm run markup -- --compare`: 34 routes, 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 14 s; the 63 wallets of 56 people equal their 127 ledger entries.
+
+- **15 Dec 2026 · F14, the final build recorded; F12 and F13 deferred.** What: the build for the final evaluation stops after F11, as section 12's F11 row foresees. F12 and F13 are deferred, the READMEs describe what is on `main` and live, and the tag `final` marks this commit. F11's CI run (`5c8a937`) was green (`lint` 16 s, `docker` 22 s, `test` 9 min 49 s; 9 min 53 s in all), and Render ran `5c8a937`.
+
+  Why F12 and F13 are deferred: the owner's decision for this evaluation. F12 needs accounts and settings only the owner can make (Vercel, Cloudinary, `CLIENT_ORIGIN` in Render's dashboard). F13 moves seven collections into MongoDB, with a first-start import and a transactional flush: a change to the data on Render's database. Section 12 says not to start a milestone that can't be finished, deployed and checked before the slot, and the F11 build is complete and live. The report, the slides and both READMEs list the two as work not in this build.
+
+  Files and how:
+  - This file: F12 and F13 marked deferred in the checklist; F14's items ticked where done; this entry.
+  - `README.md`:
+    - the CI line names the three jobs;
+    - the final phase is described as built, with the `final` tag;
+    - "Run it" opens with the three ways (online, Docker, the laptop) and the database each one uses;
+    - rows for `dev:api` and `dev:web`, so the scripts table has every script in `package.json`;
+    - `infra/`, the `Dockerfile`, `docker-compose.yml`, `render.yaml` and the workflow in the tree;
+    - "Not built yet" became "Not in this build yet": F12's and F13's three items first, with what Render's wiped disk means until they come, then the stretch work.
+  - `server/README.md`: the CI badge; the three places the server runs; `REDIS_URL` empty by default; a table of the server's scripts; the same "Not in this build yet", where it touches the data.
+  - Report and slide inputs. Both were built outside the repository from this state, as section 11 says, and no tracked file changed for them. The inputs:
+    - the check totals below, and Newman's numbers;
+    - the CI times of F1 to F11, from this log;
+    - the images, from `docker images`: `orichal-api` 328 MB, `orichal-nginx` 79.8 MB;
+    - F11's bundle sizes;
+    - `npm run shots`, on its own in-memory database: Home, Markets, Trade, Wallet, History, Orders, Verification, Security and the admin pages at 1440 px, and Trade and Wallet at 390 px;
+    - the public page of F11's Actions run;
+    - on the local stack, `docker compose ps` and the Redis keys with a `TTL`.
+
+  Departures:
+  - F14's build list asks for `docs/final-guide.md` complete and the architecture md's review log up to date; at the owner's request both stay as they are.
+  - The commit message is the owner's, "Record the final build", not "Document the final build".
+  - F14's checks 1 and 2 aren't run: a teammate's clone in Docker needs a teammate, and the Vercel URL needs F12. Check 3, for the READMEs: every relative link in them resolves.
+
+  The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 707 in 29 files, 0 failures. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.8 s; the 63 wallets of 56 people equal their 127 ledger entries.

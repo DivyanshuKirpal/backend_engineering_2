@@ -2,17 +2,27 @@
 
 [![CI](https://github.com/DivyanshuKirpal/backend_engineering_2/actions/workflows/ci.yml/badge.svg)](https://github.com/DivyanshuKirpal/backend_engineering_2/actions/workflows/ci.yml)
 
-Every push runs [CI](.github/workflows/ci.yml) on GitHub Actions: ESLint, the data checks, the behaviour checks and the Postman collection.
+Every push runs [CI](.github/workflows/ci.yml) on GitHub Actions, in three jobs side by side: `lint` (ESLint), `test` (the data checks, the behaviour checks, the rate-limit and API checks a second time with a real Redis service, and the Postman collection) and `docker` (both images built).
 
 A simulated spot crypto exchange for a course project: trade BTC, ETH, SOL and BNB against USDT with demo funds, on a matching engine you can see into. No real money and no blockchain.
 
 **Live:** https://orichal.onrender.com, on Render's free plan with its own Atlas database (`orichal-render`). Render deploys a commit on `main` once CI has passed for it, and `/api/v1/health` shows which commit is running. After 15 minutes without a visit the service sleeps: the next visit shows Render's loading page while the service starts, about half a minute (33 s when measured).
 
-The plan is in [`architecture_declaration/crypto-exchange-architecture-declaration (1).md`](architecture_declaration/crypto-exchange-architecture-declaration%20(1).md) and the screens in [`ui_design/`](ui_design). The **static frontend phase** built the client in plain HTML, CSS and JavaScript, running on demo data in the browser; section 8 of the architecture doc logs it. The **server phase** for CE-2 built the real server, milestone by milestone as [`docs/server-plan.md`](docs/server-plan.md) set out: the client talks to Express over HTTP and Socket.IO, and a MongoDB database on Atlas holds the main data (`server/README.md` says how to set it up). The tag `ce2` marks that build. The **final phase**, planned in [`docs/final-plan.md`](docs/final-plan.md), builds on it: CI, deployment, Docker, a React client, Redis, structured logs, cloud storage and transactions.
+The plan is in [`architecture_declaration/crypto-exchange-architecture-declaration (1).md`](architecture_declaration/crypto-exchange-architecture-declaration%20(1).md) and the screens in [`ui_design/`](ui_design). The **static frontend phase** built the client in plain HTML, CSS and JavaScript, running on demo data in the browser; section 8 of the architecture doc logs it. The **server phase** for CE-2 built the real server, milestone by milestone as [`docs/server-plan.md`](docs/server-plan.md) set out: the client talks to Express over HTTP and Socket.IO, and a MongoDB database on Atlas holds the main data (`server/README.md` says how to set it up). The tag `ce2` marks that build. The **final phase**, planned in [`docs/final-plan.md`](docs/final-plan.md), built on it: CI, deployment on Render, Docker, a React client, Redis, structured logs and health probes. The tag `final` marks the build for the final evaluation, which stops after milestone F11; what the plan has after that is listed under [Not in this build yet](#not-in-this-build-yet).
 
 New to the code? [`docs/frontend-guide.md`](docs/frontend-guide.md) is a beginner's guide to the frontend, [`docs/backend-guide.md`](docs/backend-guide.md) explains the server, and [`study/Orichal_Study_Guide.pdf`](study/Orichal_Study_Guide.pdf) is the CE-2 viva guide. [`docs/final-guide.md`](docs/final-guide.md) explains the final phase, one section per milestone.
 
 ## Run it
+
+Three ways, from the quickest:
+
+| Where | How | Database |
+| --- | --- | --- |
+| Online | Open https://orichal.onrender.com (wait about half a minute if it was asleep) | Atlas `orichal-render` |
+| Docker | `docker compose up --build`, then http://localhost:8080 ([below](#run-it-in-docker)) | Its own MongoDB and Redis, in containers |
+| On the laptop | `npm run dev`, then http://localhost:5173 (below) | Your Atlas database, in `server/.env` |
+
+### On the laptop
 
 Needs Node 22 or later and a MongoDB database (the team uses Atlas): copy `server/.env.example` to `server/.env`, put the connection string in `MONGO_URI` and make the two JWT secrets as the file says.
 
@@ -72,7 +82,9 @@ The **Simulator · demo funds** badge in the header opens the demo controls: res
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Starts the API (`dev:api`: `server/` on port 4000, restarted when a file changes) and Vite (`dev:web`: the client on port 5173, with its proxy to the API) together; either runs alone with its own name |
+| `npm run dev` | Starts `dev:api` and `dev:web` together, each line of output marked `api` or `web` |
+| `npm run dev:api` | The API alone: `server/` on port 4000, restarted when a file changes |
+| `npm run dev:web` | Vite alone: the client on port 5173, with its proxy to the API for `/api`, `/health` and the socket |
 | `npm run build` | Builds the client with Vite into `client/dist`: the bundle under `/bundle/` with hashed names, and `client/public` copied as it is |
 | `npm start` | Starts the server without restarting: the API, and the client's build when there is one (any path without a file falls back to `index.html`, so links straight to a page work) |
 | `npm run lint` | Runs ESLint over the repository with the rules in `eslint.config.js`; CI runs it on every push |
@@ -107,6 +119,11 @@ client/
     │                    shared/usePresenter.js connects one to a React component
     └── views/           layouts/, components/ and pages/ as React components (.jsx)
 server/                  the Express server, built in the CE-2 phase (server/README.md, docs/server-plan.md)
+infra/                   mongo/ (the replica set's start), redis/ (redis.conf), nginx/ (the gateway)
+Dockerfile               three stages: build (the client, with Vite), api, nginx
+docker-compose.yml       mongo, redis, api and nginx, each with a health check
+render.yaml              the Render Blueprint: build, start, health path, variables (secrets without values)
+.github/workflows/ci.yml lint, test and docker on every push
 scripts/                 tooling: data check, board extraction, screenshots, fonts, markup outlines,
                          checks/ (behaviour checks), data/ (how the demo data was generated, and
                          the markup baseline)
@@ -117,7 +134,15 @@ scripts/                 tooling: data check, board extraction, screenshots, fon
 - **The server** (`server/`) answers section 4's endpoints with the `{ success, data }` envelope, and pushes the live events over Socket.IO. It holds a market simulator (a market-maker ladder, a bot taker, tickers and candles), a matching engine (pending, then open or filled, with ledger entries for every lock, fill, fee and unlock) and the Socket.IO gateway. In the static phase the same code ran inside the browser as a mock backend.
 - **Demo data** is seeded from the JSON in `client/src/models/data`, shaped like the API's DTOs. On the first start (or a reset) every timestamp moves forward so the newest lands just before now, and the result is saved in MongoDB and `server/data/store.json`, so the accounts age like live ones. Prices restart from the boards' values each time the server starts.
 
-## Not built yet
+## Not in this build yet
+
+Planned in [`docs/final-plan.md`](docs/final-plan.md) as F12 and F13, and deferred for the final evaluation:
+
+- **The Vercel split, with CORS.** The client on Vercel and the API on Render, with `cors` and the socket's origin check allowing only the client's origin. Today the API serves the client from its own origin, on Render as everywhere else.
+- **Cloudinary for KYC images.** Identity images are kept on the server's disk. Render's disk is wiped on every restart, sleep and deploy, so the images uploaded there don't last.
+- **The remaining collections in MongoDB, with transactions.** Transactions, KYC applications, notifications, audit logs, deposit addresses, markets and assets are still in `server/data/store.json`, and a flush isn't one MongoDB transaction. On Render they go back to the seed on every restart; balances and orders, which are in MongoDB, stay.
+
+Stretch work, in the final plan's section 7:
 
 - Stretch pages (coin detail, convert, alerts, notifications, password reset, email verification page, admin assets and audit logs) show a "not built yet" page.
 - Google sign-in and card deposits are stretch work in the final plan. The OAuth callback page shows Google's error, if any, and says so; `POST /wallet/deposits/card` answers 503.

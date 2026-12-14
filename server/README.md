@@ -1,8 +1,16 @@
 # server/
 
-The Orichal server: Express 5 serving the REST API (`/api/v1`), the live events (Socket.IO at `/socket.io`) and, once it is built, the client (`client/dist`) from one origin, on port 4000. It was built in the CE-2 phase, milestone by milestone, as [`docs/server-plan.md`](../docs/server-plan.md) set out, and [`docs/backend-guide.md`](../docs/backend-guide.md) explains the code. [`docs/final-plan.md`](../docs/final-plan.md) plans what the final phase changes.
+[![CI](https://github.com/DivyanshuKirpal/backend_engineering_2/actions/workflows/ci.yml/badge.svg)](https://github.com/DivyanshuKirpal/backend_engineering_2/actions/workflows/ci.yml)
+
+The Orichal server: Express 5 serving the REST API (`/api/v1`), the live events (Socket.IO at `/socket.io`) and, once it is built, the client (`client/dist`) from one origin, on port 4000. It was built in the CE-2 phase, milestone by milestone, as [`docs/server-plan.md`](../docs/server-plan.md) set out, and [`docs/backend-guide.md`](../docs/backend-guide.md) explains the code. [`docs/final-plan.md`](../docs/final-plan.md) plans the final phase, which added Redis, Winston logs, health probes, Docker and the deployment on Render; the tag `final` marks the build for the final evaluation, after milestone F11.
 
 ## Run it
+
+It runs in three places, each with a database of its own:
+
+- **Online** at https://orichal.onrender.com, on Render's free plan, deployed from `main` once CI passes; `/api/v1/health` shows the commit it runs.
+- **In Docker**, behind Nginx on http://localhost:8080, with its own MongoDB and Redis: `docker compose up --build` from the repository root (the root README says more).
+- **On the laptop**, as below.
 
 You need Node.js 22 or later. From the repository root, in PowerShell:
 
@@ -19,7 +27,7 @@ The server needs MongoDB and two signing secrets: copy the example settings, put
 node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
 ```
 
-Every other variable has a default.
+Every other variable has a default. `REDIS_URL` is one of them: empty, the caches, the rate limits and the idempotency keys live in the server's memory, so `npm run dev` and the checks need no Redis; Docker and Render set it.
 
 ```powershell
 Copy-Item server/.env.example server/.env
@@ -47,9 +55,28 @@ npm run db:explain           # the query plans of the order, trade and ledger qu
 
 Run the seed once before the first start: the server won't start on an empty database (unless `SEED_ON_START=true`). Stop the server before seeding: it keeps its own copy of the data in memory. MongoDB and `server/data/store.json` are seeded together and belong together, so seed on the laptop you run. Two servers must not share one database for the same reason; a teammate uses another database name at the end of `MONGO_URI` (`/orichal-name`).
 
+## Scripts
+
+The server's scripts, run from the repository root (the root README lists them all):
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev:api` | The server with `node --watch` on port 4000 (`npm run dev` adds Vite) |
+| `npm start` | The server without watching; it also serves `client/dist` when `npm run build` has made it |
+| `npm run seed` | Fills the database in `MONGO_URI` and the JSON store with the demo data (`-- --yes` to wipe one that holds data) |
+| `npm run db:check-ledger` | Every wallet against the sum of its ledger entries, by aggregation |
+| `npm run db:explain` | The query plans of the order, trade and ledger queries |
+| `npm run checks` | The behaviour checks, each file against its own server and in-memory MongoDB |
+| `npm run test:api` | The Postman collection with Newman, against a server and an in-memory MongoDB of its own |
+| `npm run lint` | ESLint over the repository |
+
 ## The data
 
 While the server runs, the data lives in memory as its working set. Users, sessions, wallets, ledger entries, orders and trades are saved in MongoDB, before each write request is answered; the other collections are saved in `server/data/store.json` (`STORE_FILE`, git-ignored), and the images people send for their identity check in `server/data/uploads/` beside it. A seed or a reset deletes the images too. To start again from the seed data, run `npm run seed -- --yes` or use **Reset demo data** in the header's Simulator menu, which resets the database for everyone.
+
+### Not in this build yet
+
+Planned as F12 and F13 in the final plan, and deferred for the final evaluation: the client on Vercel with CORS (`cors` and the socket's origin check), the identity images on Cloudinary instead of the disk, and the other collections in MongoDB, with each flush in one transaction. Until then, on Render, whose disk is wiped on every restart, what lives in `store.json` goes back to the seed and the uploaded images are lost; what is in MongoDB stays.
 
 ## Demo routes
 
