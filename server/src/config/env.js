@@ -47,6 +47,14 @@ const schema = z.object({
   DEMO_CONTROLS: flag('true'),
   DEMO_LATENCY: flag('false'),
   TEST_ROUTES: flag('false'),
+  // Proxies in front of the server (Render's load balancer: 1; none on the laptop: 0).
+  // Express then reads the client's address and https from their X-Forwarded-* headers.
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+  // The public origin is https, so Helmet asks the browser to upgrade any http
+  // request. Unset: true in production. Docker serves plain http and sets false.
+  HTTPS_ORIGIN: z.enum(['true', 'false']).optional(),
+  // Set by Render on every deploy: the commit that is running
+  RENDER_GIT_COMMIT: z.string().optional(),
 }).refine((e) => e.JWT_ACCESS_SECRET !== e.JWT_REFRESH_SECRET, {
   path: ['JWT_REFRESH_SECRET'],
   message: 'must be different from JWT_ACCESS_SECRET',
@@ -67,4 +75,9 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-export const env = Object.freeze(parsed.data);
+const { HTTPS_ORIGIN, ...settings } = parsed.data;
+
+export const env = Object.freeze({
+  ...settings,
+  HTTPS_ORIGIN: HTTPS_ORIGIN === undefined ? settings.NODE_ENV === 'production' : HTTPS_ORIGIN === 'true',
+});

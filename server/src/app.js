@@ -31,12 +31,17 @@ const NO_CACHE = 'no-cache';
 
 export const app = express();
 
+// How many proxies stand in front (TRUST_PROXY): their X-Forwarded-For and
+// X-Forwarded-Proto headers then give req.ip and req.secure. 0 trusts none.
+app.set('trust proxy', env.TRUST_PROXY);
+
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
-      // Helmet's default asks the browser to fetch everything over https.
-      // Over plain http://localhost, Safari would then fail to load anything.
-      upgradeInsecureRequests: env.NODE_ENV === 'production' ? [] : null,
+      // Helmet's default asks the browser to fetch everything over https. Only
+      // when the public origin is https (HTTPS_ORIGIN): over plain http, such as
+      // http://localhost or Docker, the browser would then fail to load anything.
+      upgradeInsecureRequests: env.HTTPS_ORIGIN ? [] : null,
       // Helmet's default, plus blob: for the admin's identity images. They need
       // the access token, so the page fetches them and draws its own copy.
       imgSrc: ["'self'", 'data:', 'blob:'],

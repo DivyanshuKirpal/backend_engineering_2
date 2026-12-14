@@ -125,6 +125,8 @@ apiRouter.get('/health', (req, res) => {
     flush: flushState(),
     uptimeSeconds: Math.round(process.uptime()),
     time: new Date().toISOString(),
+    // On Render: the commit that is live, so anyone can see what is deployed
+    ...(env.RENDER_GIT_COMMIT ? { commit: env.RENDER_GIT_COMMIT } : {}),
   });
 });
 
