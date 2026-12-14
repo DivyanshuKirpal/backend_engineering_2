@@ -6,6 +6,7 @@ This guide explains the final phase, for a teammate getting ready for the final 
 
 1. [F0. Close CE-2 and put the plan in the repo](#f0-close-ce-2-and-put-the-plan-in-the-repo)
 2. [F1. CI on GitHub Actions, with ESLint](#f1-ci-on-github-actions-with-eslint)
+3. [F2. Online on Render](#f2-online-on-render)
 
 ## F0. Close CE-2 and put the plan in the repo
 
@@ -191,3 +192,73 @@ git push                             # then open the Actions tab on GitHub
 - **What does ESLint catch that tests miss?** Code that never runs, so no test reaches it: an unused variable, a typo in a name that only matters on a rare path.
 - **Why switch a rule off instead of changing the code?** When the code is deliberate and correct, rewriting it to please a tool only risks a bug. The comment records why.
 - **Where do the tests get a database in CI?** From `mongodb-memory-server`: a real MongoDB in memory, started for each check file, thrown away afterwards. CI never touches Atlas.
+
+## F2. Online on Render
+
+F2 prepares the app for **Render**, a cloud platform that runs it at a public https address. The code part is done and pushed. The service itself is created by the owner in Render's dashboard after F5, so the cloud checks at the end of this section are still to come.
+
+### What Render does with a commit
+
+```text
+push to main → GitHub Actions: lint, test (and docker, from F3) → all green
+      → Render: clone the commit → build: npm ci → start: npm start
+      → health check: GET /api/v1/health answers 200 → traffic switches to the new copy
+```
+
+The old copy keeps serving until the new one passes its health check, so a deploy doesn't take the site down. A commit whose CI run is red is never deployed: that is `autoDeployTrigger: checksPass`.
+
+### `render.yaml`: the service as a Blueprint
+
+A **Blueprint** is the service described in a file in the repository instead of clicked together in a dashboard (*infrastructure as code*). Render reads [`render.yaml`](../render.yaml) when the owner chooses New, Blueprint.
+
+| Field | Value | Why |
+| --- | --- | --- |
+| `type`, `runtime`, `plan` | web, node, free | A Node web service on the free plan |
+| `region` | singapore | Render's nearest region to the Atlas cluster in Mumbai |
+| `buildCommand`, `startCommand` | `npm ci`, `npm start` | Install exactly the lockfile, then start the server without `--watch` |
+| `healthCheckPath` | `/api/v1/health` | Render waits for this to answer before sending traffic |
+| `autoDeployTrigger` | `checksPass` | Deploy a commit on `main` only after CI passed for it |
+| `NODE_ENV=production` | | Error details hidden, the `rt` cookie `Secure`; npm skips the dev dependencies |
+| `TRUST_PROXY=1` | | One proxy, Render's load balancer, stands in front |
+| `SEED_ON_START=true` | | An empty database is filled with the demo data at start |
+| `TZ=Asia/Kolkata` | | The server's calendar is Indian time (see below) |
+| `MONGO_URI`, the two JWT secrets | `sync: false` | Typed into the dashboard once; never in the repository |
+
+**Why its own database, `orichal-render`?** The server keeps the data in memory and writes its changes back. Two servers on one database would each overwrite the other's changes, so the laptop keeps `orichal` and Render gets `orichal-render`.
+
+### Behind a proxy: `TRUST_PROXY`
+
+On Render, the browser talks to Render's **load balancer**, which passes the request on. The server then sees the load balancer as the caller, and plain http, because the https ends at the balancer. The balancer says who really asked in two headers: `X-Forwarded-For` (the client's address) and `X-Forwarded-Proto` (`https`).
+
+`app.set('trust proxy', 1)` tells Express to believe exactly one proxy's headers: `req.ip` becomes the client's address (for the session list and the audit log) and `req.secure` becomes true. Trusting more hops than really exist would let anyone fake their address with their own `X-Forwarded-For`, so the laptop keeps `0`.
+
+### `HTTPS_ORIGIN`, and the commit on the health route
+
+- Helmet's `upgrade-insecure-requests` tells the browser to fetch every file over https. That is right on Render and wrong on plain http, such as Docker on http://localhost:8080, where nothing would load. `HTTPS_ORIGIN` decides: unset, it is on in production; Docker sets `false` (F3).
+- Render puts the deployed commit in `RENDER_GIT_COMMIT`. `GET /api/v1/health` then shows it as `commit`, so anyone can check which commit is live.
+
+### Why `TZ=Asia/Kolkata`
+
+The admin dashboard's volume chart labels its last 14 days with `lastFourteenDays()` in `handlers/admin.js`, which uses the server's own calendar. Render's servers run on UTC, 5 hours 30 minutes behind India. Between midnight and 5:30 AM Indian time, a UTC server would still be on the previous date, and every label would be one day off. `TZ` sets the time zone the Node process uses, so the server's dates match the laptops'.
+
+### Limits of the free plan
+
+- After 15 minutes without a request the service **spins down**. The next visit shows Render's loading page for about a minute while it starts again, and the market simulator is paused meanwhile.
+- The service's disk starts empty after every deploy, restart and spin-down. The data in MongoDB stays: users, balances, orders. Until F13 the collections still in `store.json` (deposits and withdrawals, identity checks, notifications, audit entries) go back to the demo data, and until F12 so do uploaded images.
+
+### How to check F2 (after the owner's steps)
+
+1. On the Render URL: Home, Markets, the demo sign-in with its code, a limit order; the admin, in a private window, sees it in the book.
+2. A reload keeps the session; DevTools shows the `rt` cookie `Secure` and `SameSite=Strict`, and the socket on `wss://`.
+3. `GET /api/v1/health` shows the pushed commit.
+4. The admin dashboard's day labels match the laptop's.
+5. After 15 idle minutes the next visit shows Render's loading page, then the app.
+
+### Be ready to answer
+
+- **What does Render do with a commit?** Waits for CI, builds it, starts it, checks its health, then switches traffic to it.
+- **Why does the cloud have its own database?** Each server holds the data in memory and writes it back; two on one database would overwrite each other.
+- **What is `trust proxy`, and why only 1?** Express believes the forwarding headers of that many proxies. More than really exist, and a client could fake its own address.
+- **Why does the free service sleep, and what does that do to the simulator?** Free services stop after 15 idle minutes; the simulator stops with them and starts again on the next visit.
+- **Why is no secret in `render.yaml`?** The file is public in the repository. The secrets are marked `sync: false` and typed into Render's dashboard.
+- **Why set the time zone?** The dashboard's dates come from the server's calendar; on UTC they'd be a day behind for five and a half hours every night.

@@ -721,8 +721,8 @@ F1 · CI with ESLint
 
 F2 · Online on Render
 
-- [ ] `TRUST_PROXY`, `HTTPS_ORIGIN`, `commit` on the health route
-- [ ] `render.yaml` with `checksPass`
+- [x] `TRUST_PROXY`, `HTTPS_ORIGIN`, `commit` on the health route
+- [x] `render.yaml` with `checksPass`
 - [ ] Owner: Blueprint, secrets, `orichal-render`, Atlas outbound ranges
 - [ ] Cloud checks done; the URL in the README
 
@@ -850,3 +850,12 @@ F14 · Documents and the final tag
 - **14 Dec 2026 · Between F1 and F2: the last two notices.** At the owner's request. In `admin/markets.presenter.js`, the new-market hint and the dialog that explains why no market can be added both said "Adding an asset comes with the Assets page" (the dialog added ", a later step"); both now say "Adding an asset isn't part of this build." In `auth/oauthCallback.presenter.js`, the line shown when Google asked for a two-factor code said "That step finishes on the server too." and now says "That step isn't part of this build either." Two more presenter changes outside the migration's planned exceptions, for wording only. No check matched the old sentences. The CI run of the previous commit, `f7996a9`, was green: `lint` 12 s, `test` 6 min 18 s.
 
   Checks: `npm run lint`: 0 problems. `npm run checks -- admin-markets oauth-callback`: 48 in 2 files, 0 failures.
+
+- **14 Dec 2026 · F2, the app ready for Render (open: the service waits for the owner).** What: the settings, the health route and the Blueprint that put the CE-2 app on Render; the service itself is not created yet. Files and how:
+  - `server/src/config/env.js`: `TRUST_PROXY` (0 to 5, default 0); `HTTPS_ORIGIN` (`true` or `false`; unset, it follows `NODE_ENV === 'production'`, worked out after the schema check because a Zod default can't depend on another field); `RENDER_GIT_COMMIT`, which Render sets. `server/src/app.js`: `app.set('trust proxy', env.TRUST_PROXY)`, and Helmet's `upgrade-insecure-requests` on `env.HTTPS_ORIGIN` instead of `NODE_ENV`. `view/routes/index.js`: `/api/v1/health` adds `commit` when `RENDER_GIT_COMMIT` is set. `server/.env.example`: the two new settings, and a note on the third.
+  - `render.yaml` (new): the web service `orichal`, free, `singapore`, `runtime: node`, `npm ci`, `npm start`, `healthCheckPath: /api/v1/health`, `autoDeployTrigger: checksPass` (checked against Render's published schema); `NODE_ENV=production`, `NODE_VERSION=22`, `TRUST_PROXY=1`, `SEED_ON_START=true`, `DEMO_CONTROLS=true`, `MONGOMS_DISABLE_POSTINSTALL=1`; `MONGO_URI` and the two JWT secrets with `sync: false`. At the owner's request, also `TZ=Asia/Kolkata`: `lastFourteenDays()` in `presenter/handlers/admin.js` labels the dashboard's days with the server's calendar, so on a UTC server they would be one day off between midnight and 5:30 AM Indian time.
+  - `docs/final-guide.md`: the F2 section.
+
+  Checks: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files; `npm run checks`: 591 in 22 files, 0 failures; `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.7 s; the 63 wallets equal their 127 ledger entries. The settings resolve as intended (unset in development: `HTTPS_ORIGIN` false, `TRUST_PROXY` 0; `NODE_ENV=production`: `HTTPS_ORIGIN` true; a bad `TRUST_PROXY` stops the start with its name). Pushed as `0f4d5e3`; its CI run is green: `lint` 12 s, `test` 6 min 55 s.
+
+  Waiting for the owner, who chose to create the service after F3, F4 and F5: the Blueprint and the three secrets (`MONGO_URI` with `/orichal-render`), Atlas's Network Access for Render's outbound ranges, and the first deploy; then the cloud checks 1 to 5, the dashboard's day labels on Render against the laptop's, and the URL in the README. Until the service exists, the "Render has deployed it" part of each milestone's ending is skipped, and those checks are caught up when F2 closes. No departures.
