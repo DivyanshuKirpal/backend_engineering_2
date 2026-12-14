@@ -751,9 +751,9 @@ F5 · The React shell
 
 F6 · Sign-in, home, markets and information
 
-- [ ] `home` and `markets` checks, written against the old pages
-- [ ] Login, Register, OAuthCallback
-- [ ] Home, Markets, Fees, Legal, NotBuilt, NotFound
+- [x] `home` and `markets` checks, written against the old pages
+- [x] Login, Register, OAuthCallback
+- [x] Home, Markets, Fees, Legal, NotBuilt, NotFound
 
 F7 · Redis
 
@@ -1005,3 +1005,39 @@ F14 · Documents and the final tag
   - The checklist: F2's owner step and its cloud checks are ticked.
 
   The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 591 in 22 files, 0 failures. `npm run markup -- --compare`: 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.8 s; the 63 wallets equal their 127 ledger entries. Left for the owner: check 5 (Compass). No departures.
+
+- **14 Dec 2026 · F6, sign-in and the public pages in React.** What: Log in, Create an account, the Google callback, Home, Markets, Fees, Legal, the not-built page and Not found are React components on their unchanged presenters, with controlled forms. Two earlier commits:
+  - F2's closure (`7a336db`): CI green (`lint` 13 s, `docker` 15 s, `test` 6 min 43 s); Render then ran `7a336db` and served the bundle's source map.
+  - "Check the home and markets pages" (`7cfe022`): CI green (`lint` 12 s, `docker` 22 s, `test` 7 min 32 s); Render ran `7cfe022`.
+
+  Files and how:
+  - `scripts/checks/home.check.mjs` (24 checks) and `markets.check.mjs` (29), new and written against the old pages. Committed passing, before any page changed.
+    - **Home:** the pitch and its links; the live ladder with the sample bid as the best bid, its "You · 1st in queue" tag, its timeline and its ledger line; the ticker strip's links and labels; prices moving; the movers; the six features; the visitor's banner; a ticker cell opening its market without a reload; the signed-in variant; no sideways scroll at 390 px.
+    - **Markets:** the four rows, their links and the halted BNB; live prices; the tab counts; Gainers and Losers; a visitor's watchlist; the search by code, name, pair and letter, and its empty state; sorting descending, ascending and back; a visitor's star leading to the login; the demo trader's watchlist changed and kept after a reload; Trade opening the market; no sideways scroll.
+
+    Two fixes made them reliable. Text that CSS sets in capitals is read with `textContent`. The markets check waits for the asset names, which load beside the markets: one run in three otherwise saw "BTC" for a moment.
+  - The pages, each a `.jsx` beside its `.js`, with a default export, `styles` and `title`:
+    - `auth/LoginPage`, `RegisterPage` and `OAuthCallbackPage`, with `components/auth/` (`AuthParts`, `LoginForm`, `RegisterForm`, `TwoFactorPrompt`);
+    - `market/HomePage`, with `components/home/` (`HeroSection`, `TickerStrip`, `TopMoversCard`, `FeatureGrid`, `CtaBanner`);
+    - `market/MarketsPage`, with `components/market/` (`AssetIcon`, `PriceChange`, `MarketTable`);
+    - `info/FeesPage`, `LegalPage`, `NotBuiltPage` and `NotFoundPage`.
+
+    They use the React versions of `ui/EmptyState` (`EmptyState`, `Skeleton`, `ErrorState`), `ui/Field` (`Field`, `SearchInput`, `Checkbox`; `NumberField`, `Select` and `RadioCards` come with their pages), `ui/OtpInput`, `ui/Tabs` and `ui/StatusMarker`. Also `components/trade/OrderBook.jsx`, which Home's hero ladder needs now and the trade page will use in F10.
+  - Forms: inputs controlled (`value` from the vm, `onChange` to the action); `onSubmit` calls `preventDefault`, then the presenter. Each field's error from the vm is under it, tied with `aria-describedby` and `aria-invalid`. The code step is conditional rendering on `vm.step`: an effect puts the caret in the code when it appears, and "Use a different account" sends it back to the password.
+  - `views/ReactPage.jsx` (new): runs a React page in its layout's `<main>`, keyed by the path, and calls `pageShown()` on its first render, on a path change and on a link to the same address; a change of query alone is the page's. `app/router.jsx` runs a module with a default export in `ReactPage` and the others in `LegacyPage`. `app/routes.js` names the `.jsx` pages, and its glob takes `*.{js,jsx}`.
+  - AuthLayout gives the page its aside through React Router's outlet context (`<Outlet context={{ aside }} />`), which replaces `layoutApi.aside`; the sign-in pages fill it with `createPortal`. The three guards pass the outlet context on (`<Outlet context={useOutletContext()} />`).
+  - `views/cx.js` (new): the class-name helper for the React views, so nothing new depends on `dom.js`. `eslint.config.js`: `styles`, `title` and `forPage` join the names a component file may export.
+
+  Decisions:
+  - A presenter that takes an options object gets a module-level adapter, such as `loginFor(next)`, so `usePresenter`'s `deps` are plain values. An options object written inline is new on every render, and would make a new presenter on every render.
+  - Following a link to the address already open no longer mounts a React page again: the old router did, and reloaded its data. Root still scrolls and moves focus to the `h1`. A new path or a new parameter does mount it again.
+  - Keys come from ids, symbols, prices or text. Fixed slots (the six code boxes, the four strength bars, the skeleton's lines) get names rather than indexes.
+
+  Checks:
+  1. `auth` 33, `oauth-callback` 15, `security` 27, `fees` 11, `legal` 12, `not-found` 12, `home` 24 and `markets` 29 pass on the React pages, then the full run. `npm run markup -- --compare`: 34 routes, 0 differences.
+  2. By script on the build (13 checks):
+     - **Log in:** an empty form puts each error under its field, tied to it, and typing clears it. A wrong password shows the server's "That email and password don't match an account." on the form and empties the password.
+     - **The code step:** it replaces the form with the caret in the code; letters typed into the code are dropped; the sixth digit sends the code, and a wrong one shows its error under the field; "Use a different account" brings back the form with the caret in the password.
+     - **Register:** each field and the tick box shows its error; the strength meter goes from "Too weak" to "Strong"; the tick box is controlled. The aside's "10,000" is drawn by the page through the outlet context. No page errors.
+
+  The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 644 in 24 files, 0 failures. `npm run markup -- --compare`: 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.7 s; the 63 wallets equal their 127 ledger entries. No departures.

@@ -1,6 +1,7 @@
 // AuthLayout (section 5): no presenter. An ink brand panel on the left and a
-// centred card on the right. The page draws the panel's words into `aside`
-// and its card into the outlet.
+// centred card on the right. The page renders its card in the <Outlet /> and
+// the panel's words into the aside, which it gets from the outlet context
+// (useOutletContext) and fills through a portal.
 
 import { useMemo, useState } from 'react';
 import { Outlet } from 'react-router';
@@ -12,7 +13,8 @@ export default function AuthLayout() {
   // made those elements and handed them over through their callback refs
   const [main, setMain] = useState(null);
   const [aside, setAside] = useState(null);
-  const layout = useMemo(() => main && aside && ({ outlet: main, api: { aside } }), [main, aside]);
+  const layout = useMemo(() => main && ({ outlet: main, api: {} }), [main]);
+  const context = useMemo(() => ({ aside }), [aside]);
   useRootClass('app-auth');
 
   return (
@@ -25,7 +27,7 @@ export default function AuthLayout() {
           <p className="auth-aside-foot">Simulated exchange. No real money and no blockchain.</p>
         </aside>
         <main id="main" className="auth-main" tabIndex={-1} ref={setMain}>
-          {layout ? <LayoutContext value={layout}><Outlet /></LayoutContext> : null}
+          {layout && aside ? <LayoutContext value={layout}><Outlet context={context} /></LayoutContext> : null}
         </main>
       </div>
     </>

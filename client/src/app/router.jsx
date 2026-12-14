@@ -10,12 +10,13 @@
 //           └── its pages        loaded with lazy() when first opened
 //
 // A layout stays mounted while the pages under it change, whatever their guard.
-// Each page loads its module and its style sheets before it shows, and runs
-// in LegacyPage until it is converted to React.
+// Each page loads its module and its style sheets before it shows. A React
+// page runs in ReactPage; a page not yet converted runs in LegacyPage.
 
 import { Navigate, createBrowserRouter } from 'react-router';
 import { onSessionChange, sessionState } from '../presenters/shared/session.presenter.js';
 import { LegacyPage } from '../views/LegacyPage.jsx';
+import { ReactPage } from '../views/ReactPage.jsx';
 import { loadStyle } from '../views/loadStyle.js';
 import AccountLayout from '../views/layouts/AccountLayout.jsx';
 import AdminLayout from '../views/layouts/AdminLayout.jsx';
@@ -49,8 +50,9 @@ function pageRoute(row) {
         throw Object.assign(new Error('This page didn\'t load'), { pageLoad: true, cause });
       }
       // One component per route: another route is another component, so
-      // React unmounts the page that was there
-      const Page = () => <LegacyPage page={page} route={row} />;
+      // React unmounts the page that was there. A module with a default
+      // export is a React page; the others are the old pages
+      const Page = page.default ? () => <ReactPage page={page} route={row} /> : () => <LegacyPage page={page} route={row} />;
       Page.displayName = `Page(${row.path})`;
       return { Component: Page };
     },

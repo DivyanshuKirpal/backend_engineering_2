@@ -2,13 +2,15 @@
 // login page (?next=); a trader goes to the markets, with a toast that says why.
 
 import { useEffect } from 'react';
-import { Navigate, Outlet, useLocation } from 'react-router';
+import { Navigate, Outlet, useLocation, useOutletContext } from 'react-router';
 import { toast } from '../../presenters/shared/toasts.js';
 import { loginFor, useArrival } from './useArrival.js';
 
 export function AdminRoute() {
   const { status, isAdmin } = useArrival();
   const location = useLocation();
+  // The layout's outlet context passes on to the page
+  const context = useOutletContext();
   const refused = status === 'user' && !isAdmin;
 
   useEffect(() => {
@@ -17,5 +19,5 @@ export function AdminRoute() {
 
   if (status !== 'user') return <Navigate to={loginFor(location)} replace />;
   if (refused) return <Navigate to="/markets" replace />;
-  return <Outlet />;
+  return <Outlet context={context} />;
 }

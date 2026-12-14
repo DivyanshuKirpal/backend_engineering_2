@@ -10,6 +10,7 @@ This guide explains the final phase, for a teammate getting ready for the final 
 4. [F3. The local stack in Docker Compose](#f3-the-local-stack-in-docker-compose)
 5. [F4. Vite builds the client](#f4-vite-builds-the-client)
 6. [F5. The React shell](#f5-the-react-shell)
+7. [F6. React pages: sign-in, home, markets and information](#f6-react-pages-sign-in-home-markets-and-information)
 
 ## F0. Close CE-2 and put the plan in the repo
 
@@ -672,3 +673,107 @@ With `npm run dev`, React DevTools' Components tab shows App, RouterProvider, Ro
 - **What is the strangler migration, and why use it?** React took over the shell first, while the old pages ran inside `LegacyPage`. At every step the app worked and the 591 checks passed, instead of one big switch at the end.
 - **Why does `LegacyPage` draw into `<main>` and not into its own `div`?** An extra element would change the DOM the CSS and the checks expect (`.trade-page` must be the flex child of `<main>`).
 - **What does Zustand do here?** It is the store under `createStore.js`, with the same `get`, `set` and `subscribe` as before, so nothing else had to change.
+
+## F6. React pages: sign-in, home, markets and information
+
+F6 converts the first pages, the ones anyone can open: Log in, Create an account, the Google callback, Home, Markets, Fees, the legal pages, the "isn't built yet" page and Not found. Each page is now a React component; the presenters are the same files as before.
+
+### First, checks for the old pages
+
+Home and Markets had no check file. Before converting them, [`home.check.mjs`](../scripts/checks/home.check.mjs) (24 checks) and [`markets.check.mjs`](../scripts/checks/markets.check.mjs) (29) were written against the **old** pages and committed passing ("Check the home and markets pages").
+- **Home:** the pitch and its links, the live ladder with the sample order marked as yours, the ticker strip, the movers, and the banner only visitors see.
+- **Markets:** the rows and their links to Trade, the tabs and their counts, the search, the three-way sort, and the watchlist stars.
+
+The converted pages then had to pass the same checks. That is how you know the conversion didn't change what the page does.
+
+### What a React page looks like
+
+```jsx
+export const styles = ['/styles/pages/markets.css'];   // loaded before the page shows
+export const title = () => 'Markets';                  // "Markets · Orichal"
+
+export default function MarketsPage() {
+  const { vm, actions } = usePresenter(createMarketsPresenter);
+  return (
+    <div className="container page markets-page">
+      …
+      <SearchInput id="market-search" value={vm.query} onInput={actions.setQuery} … />
+      <MarketTable vm={vm} actions={actions} />
+    </div>
+  );
+}
+```
+
+- **The default export is the page.** The router sees it and runs the module in [`ReactPage`](../client/src/views/ReactPage.jsx); a module without one is an old page, run by `LegacyPage`.
+- **`ReactPage` keys the page by its path,** so `/legal/terms` → `/legal/privacy` mounts a fresh page with a fresh presenter. It tells Root when the page has drawn, for the title, the scroll and the focus.
+- **A presenter with options gets a small adapter,** such as `const loginFor = (next) => createLoginPresenter({ next })`, used as `usePresenter(loginFor, [next])`. The dependencies must be plain values: an object written inline is a new object on every render, which would make a new presenter on every render.
+
+### Controlled forms
+
+```jsx
+<input id="login-email" value={vm.email} onChange={(e) => actions.setEmail(e.target.value)} />
+```
+
+- **Controlled:** the input shows `vm.email`, the presenter's value, and every change goes to an action. The presenter is the one place the value lives: it validates the value and clears its error.
+- **Uncontrolled** would mean the DOM keeps the value and the code reads it when needed, through a ref or `FormData`.
+- **`onChange` fires on every key.** React's `onChange` is the browser's `input` event, not `change` (which waits for the field to lose focus). So the value in the vm is never behind what is on the screen.
+- **Submitting:** `<form noValidate onSubmit={(ev) => { ev.preventDefault(); actions.submit(); }}>`. `preventDefault` stops the browser's own submit, which would load a new page. `noValidate` leaves the checks to the presenter, so the messages are ours.
+- **Errors beside their fields:** each field draws `vm.errors.email` under itself, as `<p id="login-email-error">`. The input points to it with `aria-describedby` and has `aria-invalid="true"`, so a screen reader reads the error with the field. A server's answer, such as a wrong password, shows at the top of the form instead.
+- **The code step is conditional rendering:** `{vm.step === 'code' ? <TwoFactorPrompt …/> : <LoginForm …/>}`. When the prompt appears, an effect puts the caret in the code. "Use a different account" sends the caret back to the password.
+
+### Lists and keys
+
+Every list is keyed by what identifies its item:
+- markets by symbol;
+- ladder rows by price;
+- features by their number;
+- legal paragraphs by their text.
+
+A key tells React which item is which when the list changes: with keys, a sort moves the rows instead of rewriting them. Fixed slots, such as the six code boxes and the four strength bars, get names rather than their index, as `CLAUDE.md` asks.
+
+**What an index key breaks:** with `key={i}`, sorting the markets would tell React that row 0 is still row 0. React would keep row 0's DOM, and rewrite its contents with another market. Anything attached to that element, such as focus on its star button or an animation, would stay with the wrong market.
+
+### The sign-in pages' aside: the outlet context
+
+The brand panel on the left of AuthLayout belongs to the layout, but its words depend on the page: the facts on Log in, "One more step" on the code step, "10,000 USDT" on Register. AuthLayout passes its aside element to the page through React Router's **outlet context**:
+
+```jsx
+// AuthLayout
+<Outlet context={{ aside }} />
+// LoginPage
+const { aside } = useOutletContext();
+return <>{…}{createPortal(<LoginAside facts={vm.facts} />, aside)}</>;
+```
+
+- `createPortal` renders the panel into that element, outside the page's own DOM, while it stays part of the page's React tree.
+- The guard routes between the layout and the page pass the context on (`<Outlet context={useOutletContext()} />`).
+- The outlet context replaces the old pages' `layoutApi.aside`.
+
+### `cx`, and what stays
+
+- [`views/cx.js`](../client/src/views/cx.js) joins class names, as `dom.js`'s `cx` did: `cx('tab', { current: t.current })`. The React views use it, so nothing new depends on `dom.js`, which goes in F11.
+- The old `.js` pages and components stay until F11, for the pages that aren't converted yet. The Home hero's ladder already uses the React `OrderBook`, which F10 reuses for the trade page.
+
+### How to check F6
+
+```powershell
+npm run checks -- auth oauth-callback security fees legal not-found home markets
+npm run markup -- --compare
+```
+
+By hand, at `/login`:
+- submit the empty form: each error shows under its field;
+- a wrong password: the message at the top, and the password field emptied;
+- `demo@orichal.app` with the right password: the code step, with the caret in the code. Letters typed into the code are dropped.
+
+At `/register`: every field's error, and the strength meter as you type.
+
+### Be ready to answer
+
+- **Controlled or uncontrolled?** A controlled input's value comes from state (here the presenter's vm) and changes only through `onChange`. An uncontrolled one keeps its own value in the DOM, read through a ref or `FormData`. Ours are controlled, so the presenter can check and clear the value as it is typed.
+- **Why does React's `onChange` fire on every key?** It is the browser's `input` event under React's name, so state follows the field keystroke by keystroke.
+- **Why `preventDefault` in `onSubmit`?** Without it the browser submits the form itself and loads a new page.
+- **How does the code step appear?** Conditional rendering on `vm.step`: the presenter changes the step, and React renders the other component.
+- **What do keys do, and what do index keys break?** They tell React which item is which between renders. Index keys follow positions, not items, so after a sort or an insert React updates the wrong elements, and their focus and state go with them.
+- **How does a sign-in reach the token?** The form's `submit` calls the presenter, which posts to `/api/v1/auth/login`, and the 2FA code if needed. The server answers with the access token and sets the `rt` refresh cookie (`HttpOnly`). `startUser` keeps the access token in memory (`http.js`), and the session store's change re-renders whatever reads `useSession()`.
+- **How does the Log in page fill the layout's left panel?** Through the outlet context: AuthLayout gives the page its aside element, and the page renders into it with `createPortal`.

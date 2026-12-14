@@ -4,32 +4,33 @@
 //
 // import.meta.glob lists the page modules for Vite, which can't follow an
 // import() whose path is built from a template string: each becomes a loader
-// and, in the build, a chunk of its own.
+// and, in the build, a chunk of its own. A .jsx page is a React component;
+// a .js page is an old one, which runs inside LegacyPage until it converts.
 
-const pages = import.meta.glob('/src/views/pages/**/*.js');
+const pages = import.meta.glob('/src/views/pages/**/*.{js,jsx}');
 const page = (path) => {
   const load = pages[`/src/views/pages/${path}`];
   if (!load) throw new Error(`No page module at /src/views/pages/${path}`);
   return load;
 };
-const notBuilt = (name) => () => page('info/NotBuiltPage.js')().then((m) => m.forPage(name));
+const notBuilt = (name) => () => page('info/NotBuiltPage.jsx')().then((m) => m.forPage(name));
 
 export const routes = [
   // Public
-  { path: '/', title: 'Simulated spot exchange', layout: 'public', access: 'public', load: page('market/HomePage.js') },
-  { path: '/markets', title: 'Markets', layout: 'public', access: 'public', load: page('market/MarketsPage.js') },
+  { path: '/', title: 'Simulated spot exchange', layout: 'public', access: 'public', load: page('market/HomePage.jsx') },
+  { path: '/markets', title: 'Markets', layout: 'public', access: 'public', load: page('market/MarketsPage.jsx') },
   { path: '/coins/:code', title: 'Coin', layout: 'public', access: 'public', load: notBuilt('Coin detail'), stretch: true },
   { path: '/trade/:symbol', title: 'Trade', layout: 'trade', access: 'public', load: page('trade/TradePage.js') },
-  { path: '/fees', title: 'Fees', layout: 'public', access: 'public', load: page('info/FeesPage.js') },
-  { path: '/legal/:slug', title: 'Legal', layout: 'public', access: 'public', load: page('info/LegalPage.js') },
+  { path: '/fees', title: 'Fees', layout: 'public', access: 'public', load: page('info/FeesPage.jsx') },
+  { path: '/legal/:slug', title: 'Legal', layout: 'public', access: 'public', load: page('info/LegalPage.jsx') },
 
   // Sign-in
-  { path: '/login', title: 'Log in', layout: 'auth', access: 'guest', load: page('auth/LoginPage.js') },
-  { path: '/register', title: 'Create a demo account', layout: 'auth', access: 'guest', load: page('auth/RegisterPage.js') },
+  { path: '/login', title: 'Log in', layout: 'auth', access: 'guest', load: page('auth/LoginPage.jsx') },
+  { path: '/register', title: 'Create a demo account', layout: 'auth', access: 'guest', load: page('auth/RegisterPage.jsx') },
   { path: '/forgot-password', title: 'Forgot password', layout: 'public', access: 'guest', load: notBuilt('Forgot password'), stretch: true },
   { path: '/reset-password', title: 'Reset password', layout: 'public', access: 'guest', load: notBuilt('Reset password'), stretch: true },
   { path: '/verify-email', title: 'Verify email', layout: 'public', access: 'public', load: notBuilt('Verify email'), stretch: true },
-  { path: '/oauth/callback', title: 'Signing in with Google', layout: 'auth', access: 'public', load: page('auth/OAuthCallbackPage.js') },
+  { path: '/oauth/callback', title: 'Signing in with Google', layout: 'auth', access: 'public', load: page('auth/OAuthCallbackPage.jsx') },
 
   // Logged in
   { path: '/convert', title: 'Convert', layout: 'public', access: 'user', load: notBuilt('Convert'), stretch: true },
@@ -57,7 +58,7 @@ export const routes = [
   { path: '/admin/system', title: 'Admin · System', layout: 'admin', access: 'admin', load: page('admin/AdminSystemPage.js') },
 
   // Anything else
-  { path: '*', title: 'Page not found', layout: 'public', access: 'public', load: page('info/NotFoundPage.js') },
+  { path: '*', title: 'Page not found', layout: 'public', access: 'public', load: page('info/NotFoundPage.jsx') },
 ];
 
 /** Finds the route for a pathname: `{ route, params }`. */

@@ -36,12 +36,13 @@ export default [
     // React (F5): JSX in the client's .jsx files; the rules of hooks, with the
     // React Compiler's checks, wherever hooks are written; and files that Fast
     // Refresh can swap in place: components only, beside the names listed here
+    // (a page module's styles and title among them)
     files: ['client/**/*.jsx', 'client/src/app/**/*.js', 'client/src/presenters/shared/usePresenter.js', 'client/src/views/layouts/LayoutContext.js', 'client/src/views/ShellContext.js'],
     languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
     plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },
     rules: {
       ...reactHooks.configs.flat.recommended.rules,
-      'react-refresh/only-export-components': ['error', { allowConstantExport: true, allowExportNames: ['focusFirst', 'useSession', 'router'] }],
+      'react-refresh/only-export-components': ['error', { allowConstantExport: true, allowExportNames: ['focusFirst', 'useSession', 'router', 'styles', 'title', 'forPage'] }],
     },
   },
   {
