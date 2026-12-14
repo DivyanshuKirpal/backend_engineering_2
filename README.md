@@ -22,6 +22,27 @@ npm run dev
 
 Then open http://localhost:5173. Any page can be opened directly, for example http://localhost:5173/trade/BTC-USDT.
 
+## Run it in Docker
+
+The whole app on this laptop, with its own MongoDB, and no internet needed once the images are downloaded. You need Docker Desktop (on Windows with the WSL 2 engine) and `server/.env` with the two JWT secrets, made as above; its `MONGO_URI` isn't used here. From the repository root, in PowerShell:
+
+```powershell
+docker compose up --build     # the first time while online: it downloads the images
+docker compose ps             # mongo, then api, show (healthy)
+```
+
+Then open http://localhost:8080 in Chrome or Edge. Safari refuses the sign-in cookie, which is `Secure`, on plain http.
+
+| Command | What it does |
+| --- | --- |
+| `docker compose up --build -d` | Builds the image and starts the stack in the background |
+| `docker compose logs -f api` | Follows the server's log |
+| `docker compose down` | Stops the stack; the data stays in its volumes |
+| `docker compose down -v` | Also deletes the volumes, so the next start is seeded afresh |
+
+- `mongo` is MongoDB 8.0 as a one-member replica set, `rs0`. Compass reaches it at `mongodb://localhost:27017/?directConnection=true`; the database is `orichal`.
+- `api` is the server, built from [`Dockerfile`](Dockerfile). It finds the database by its service name, `mongo`, and seeds it with the demo data on the first start. Nothing in it touches Atlas.
+
 ## Demo accounts
 
 The accounts below are in the seed data; in MongoDB their passwords and code exist only as bcrypt hashes.

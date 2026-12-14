@@ -8,11 +8,14 @@ import { env } from './env.js';
 
 const { connection } = mongoose;
 
-connection.on('connected', () => console.log(`MongoDB connected: database ${connection.name}, ${isLocal() ? 'local' : 'Atlas'}`));
+connection.on('connected', () => console.log(`MongoDB connected: database ${connection.name}, ${where()}`));
 connection.on('disconnected', () => console.log('MongoDB disconnected'));
 connection.on('error', (err) => console.error(`MongoDB error: ${err.message}`));
 
 export const isLocal = () => /^(localhost|127\.0\.0\.1|::1|\[::1\])$/.test(connection.host ?? '');
+
+/** Where the database is, for log lines: local, Atlas, or the host's name (Docker's "mongo"). */
+export const where = () => (isLocal() ? 'local' : /\.mongodb\.net$/i.test(connection.host ?? '') ? 'Atlas' : `on ${connection.host}`);
 
 /** 'up' when the connection is open (Mongoose's readyState 1), otherwise 'down'. */
 export const mongoState = () => (connection.readyState === mongoose.ConnectionStates.connected ? 'up' : 'down');

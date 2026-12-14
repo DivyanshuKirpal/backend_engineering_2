@@ -7,6 +7,7 @@ This guide explains the final phase, for a teammate getting ready for the final 
 1. [F0. Close CE-2 and put the plan in the repo](#f0-close-ce-2-and-put-the-plan-in-the-repo)
 2. [F1. CI on GitHub Actions, with ESLint](#f1-ci-on-github-actions-with-eslint)
 3. [F2. Online on Render](#f2-online-on-render)
+4. [F3. The local stack in Docker Compose](#f3-the-local-stack-in-docker-compose)
 
 ## F0. Close CE-2 and put the plan in the repo
 
@@ -262,3 +263,93 @@ The admin dashboard's volume chart labels its last 14 days with `lastFourteenDay
 - **Why does the free service sleep, and what does that do to the simulator?** Free services stop after 15 idle minutes; the simulator stops with them and starts again on the next visit.
 - **Why is no secret in `render.yaml`?** The file is public in the repository. The secrets are marked `sync: false` and typed into Render's dashboard.
 - **Why set the time zone?** The dashboard's dates come from the server's calendar; on UTC they'd be a day behind for five and a half hours every night.
+
+## F3. The local stack in Docker Compose
+
+F3 runs the whole app on the laptop in **Docker**: the server and its own MongoDB, started with one command. It needs no Node, no Atlas and, once the images are downloaded, no internet. It is the fallback for the evaluation day if the network fails.
+
+### The words
+
+| Word | Meaning here |
+| --- | --- |
+| **Image** | A packed, read-only file system with everything a program needs: an operating system's files, Node, our code, `node_modules`. Built from a `Dockerfile` |
+| **Container** | An image running: a process with its own file system and network, started from an image and thrown away when removed |
+| **Layer** | Each `Dockerfile` instruction adds one layer on top of the last. Docker reuses a layer from its cache while nothing it depends on changed |
+| **Volume** | Storage outside the container, kept when the container is removed. The database's files live in one |
+| **Compose** | Describes several containers, their volumes and their network in one file, [`docker-compose.yml`](../docker-compose.yml), and starts them together |
+| **Healthcheck** | A command Docker runs inside a container every few seconds: success means healthy |
+
+### The image: [`Dockerfile`](../Dockerfile)
+
+```dockerfile
+FROM node:22-alpine                      # Node 22 on Alpine Linux, a small base
+WORKDIR /app
+COPY package.json package-lock.json ./   # the dependencies first ...
+RUN npm ci --omit=dev && npm cache clean --force
+COPY . .                                 # ... then the code
+RUN mkdir -p server/data && chown node:node server/data
+USER node                                # not root
+ENV NODE_ENV=production PORT=4000
+EXPOSE 4000
+CMD ["node", "server/src/server.js"]
+```
+
+- **Why copy `package*.json` before the code?** The `npm ci` layer depends only on those two files. Change a line of code, and Docker reuses the installed `node_modules` from its cache instead of installing everything again.
+- **`npm ci --omit=dev`:** only what the server needs to run. Playwright, Newman, ESLint and the test MongoDB stay out.
+- **`USER node`:** the container runs as an ordinary user, so a bug in the app can't change the image's system files. `server/data` belongs to that user, because the server writes `store.json` and the uploaded images there.
+- [`.dockerignore`](../.dockerignore) keeps things out of the build: `node_modules` (installed inside, for Linux), `.git`, **`server/.env`** (secrets never go into an image), `server/data`, test output, `study`, `ui_design`.
+
+The image is 288 MB.
+
+### The stack: [`docker-compose.yml`](../docker-compose.yml)
+
+```text
+http://localhost:8080 ──▶ api (port 4000) ──▶ mongo:27017 (replica set rs0)
+                          volume api-data         volumes mongo-data, mongo-config
+```
+
+| Service | What it is |
+| --- | --- |
+| `mongo` | The official `mongo:8.0` image, started as a one-member **replica set** `rs0`. Its port is published on `127.0.0.1` only, for Compass on this laptop |
+| `api` | Our image. It reads the two JWT secrets from `server/.env` (`env_file`), and `environment` overrides the rest: the database `mongodb://mongo:27017/orichal?replicaSet=rs0`, `NODE_ENV=production`, `HTTPS_ORIGIN=false` (plain http, F2), `SEED_ON_START=true`, `PORT=4000`, `TZ=Asia/Kolkata` (F2). Port 4000 inside is 8080 on the laptop |
+
+- **How `api` finds `mongo` (service discovery):** Compose puts both containers on one network, where Docker's DNS answers each service's name with its container's address. So the database host is simply `mongo`.
+- **Start order:** `depends_on: mongo: condition: service_healthy`. `api` starts only once MongoDB takes writes, and Compose then reports `api` healthy when `GET /api/v1/health` answers.
+- **Volumes:** `mongo-data` holds the database, `api-data` holds `store.json` and the uploaded images. `docker compose down` keeps them; `down -v` deletes them, and the next start seeds afresh.
+- `name: orichal` names the project, so the containers are `orichal-mongo-1` and `orichal-api-1` and the volumes `orichal_…`, easy to tell apart from other projects on the same laptop.
+
+### Why a replica set of one
+
+A **replica set** is a group of MongoDB servers holding copies of the same data: one **primary** takes the writes, the others follow. Ours has one member, so it copies nothing, but MongoDB allows **multi-document transactions** only on a replica set, and F13 needs them. Atlas is a replica set too, so the laptop's stack behaves like the cloud.
+
+[`infra/mongo/init-replica.js`](../infra/mongo/init-replica.js) is the healthcheck. The first time, `rs.status()` fails because the set doesn't exist yet, so the script calls `rs.initiate()` with the one member `mongo:27017`. It exits successfully only once this member is the PRIMARY.
+
+**Compass** connects with `mongodb://localhost:27017/?directConnection=true`. `directConnection` tells the driver to talk to that one server, instead of asking it for the set's members: their name, `mongo`, only means something inside Docker's network.
+
+### In CI
+
+A third job, `docker`, runs `docker build .` on every push, so a change that breaks the image turns the commit red. Nothing is pushed to any registry.
+
+### How to check F3
+
+```powershell
+docker compose up --build -d --wait     # both services healthy
+docker compose ps
+docker compose exec mongo mongosh --quiet --eval "rs.status().members.map((m) => m.stateStr)"   # [ 'PRIMARY' ]
+docker compose down; docker compose up -d --wait      # the data is still there
+docker compose down -v; docker compose up -d --wait   # seeded afresh
+```
+
+Then http://localhost:8080 in Chrome or Edge: sign in with the code, place a limit order, see it from the admin's window, reload. With Wi-Fi off, the same.
+
+### Be ready to answer
+
+- **Image or container?** The image is the packed program; a container is the image running. One image can run as many containers.
+- **What is a layer, and why is `package*.json` copied first?** Each instruction makes a layer, and Docker reuses a layer until what it depends on changes. Installing the dependencies before copying the code keeps that slow layer cached across code changes.
+- **Why `--omit=dev` and `USER node`?** A smaller image without test tools, and a process that isn't root.
+- **What is a volume for?** Data that must outlive the container: the database and the uploads. `down` keeps it, `down -v` deletes it.
+- **What do the healthchecks and `depends_on` do?** Docker runs each check every few seconds; `api` starts only when `mongo` is healthy, so it never finds the database missing.
+- **How does `api` find `mongo`?** By its service name, through Docker's DNS on the stack's network.
+- **Why a one-node replica set?** Transactions (F13) need a replica set, and Atlas is one.
+- **Why is no secret in `docker-compose.yml`?** The file is in the repository; the secrets come from `server/.env`, which isn't, and `.dockerignore` keeps it out of the image.
+- **Does it need the internet?** Only to download the images the first time. After that, everything it uses is on the laptop.

@@ -728,9 +728,9 @@ F2 · Online on Render
 
 F3 · Docker Compose
 
-- [ ] `Dockerfile`, `.dockerignore`
-- [ ] Compose: `mongo` with `rs0` and its healthcheck; `api` with its volume
-- [ ] CI's `docker` job
+- [x] `Dockerfile`, `.dockerignore`
+- [x] Compose: `mongo` with `rs0` and its healthcheck; `api` with its volume
+- [x] CI's `docker` job
 - [ ] The offline run done; README section
 
 F4 · Vite builds the client
@@ -859,3 +859,19 @@ F14 · Documents and the final tag
   Checks: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files; `npm run checks`: 591 in 22 files, 0 failures; `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.7 s; the 63 wallets equal their 127 ledger entries. The settings resolve as intended (unset in development: `HTTPS_ORIGIN` false, `TRUST_PROXY` 0; `NODE_ENV=production`: `HTTPS_ORIGIN` true; a bad `TRUST_PROXY` stops the start with its name). Pushed as `0f4d5e3`; its CI run is green: `lint` 12 s, `test` 6 min 55 s.
 
   Waiting for the owner, who chose to create the service after F3, F4 and F5: the Blueprint and the three secrets (`MONGO_URI` with `/orichal-render`), Atlas's Network Access for Render's outbound ranges, and the first deploy; then the cloud checks 1 to 5, the dashboard's day labels on Render against the laptop's, and the URL in the README. Until the service exists, the "Render has deployed it" part of each milestone's ending is skipped, and those checks are caught up when F2 closes. No departures.
+
+- **14 Dec 2026 · F3, the local stack in Docker Compose.** What: the server and its own MongoDB replica set on the laptop with one command, and the image built in CI. Files and how:
+  - `Dockerfile` (new): `node:22-alpine`; `package.json` and `package-lock.json` first, `npm ci --omit=dev` with the npm cache cleaned, then the code; `server/data` made and owned by `node`; `USER node`; `NODE_ENV=production`, `PORT=4000`; `EXPOSE 4000`; `node server/src/server.js`. The image is 288 MB. `.dockerignore` (new): the plan's list, and `.claude` and `playwright-report` beside it.
+  - `infra/mongo/init-replica.js` (new): the `mongo` healthcheck. When `rs.status()` throws it calls `rs.initiate` with the one member `mongo:27017`; it prints the state and exits 0 only once that member is PRIMARY. `eslint.config.js` lints it as a plain script with mongosh's globals (`rs`, `db`, `print`, `quit`).
+  - `docker-compose.yml` (new), project `name: orichal`, so the containers and volumes are easy to tell from other projects' on a laptop. `mongo`: `mongo:8.0`, `--replSet rs0 --bind_ip_all`, the healthcheck above every 5 s, `127.0.0.1:27017`, volumes `mongo-data` on `/data/db` and `mongo-config` on `/data/configdb`. `api`: built from the repository, `env_file: server/.env` for the JWT secrets, then `MONGO_URI=mongodb://mongo:27017/orichal?replicaSet=rs0`, `NODE_ENV=production`, `HTTPS_ORIGIN=false`, `SEED_ON_START=true`, `DEMO_CONTROLS=true`, `PORT=4000` and, at the owner's request, `TZ=Asia/Kolkata`; waits for a healthy `mongo`; healthcheck `wget` on `/api/v1/health`; volume `api-data` on `/app/server/data`; `8080:4000`; `restart: unless-stopped`.
+  - Two decisions. `mongo-config` is an addition to section 6's list: the `mongo` image declares `/data/configdb` as a volume, so without a name every new container got an unnamed volume that a plain `down` leaves behind; two such Orichal leftovers from the first runs were removed, and nothing else was touched. And `config/db.js` gained `where()`, used by its "connected" line and by `seed.js`: it named every non-local host "Atlas", so Docker's log said `database orichal, Atlas`; it now says `local`, `Atlas` (a `*.mongodb.net` host) or `on mongo`. The seed's safety rule (`isLocal()`) is unchanged.
+  - `.github/workflows/ci.yml`: a third job, `docker`, runs `docker build --tag orichal:ci .`; nothing is pushed anywhere. `README.md`: "Run it in Docker". `docs/final-guide.md`: the F3 section.
+  - Along the way: Docker Desktop had stopped during the first build (its engine's pipe was gone, and the first pull of `node:22-alpine` failed on a DNS lookup); it was started again, and the next pull and build worked.
+
+  Checks, by script and Playwright against http://localhost:8080:
+  1. `docker compose up --build --detach --wait`: `mongo` healthy, then `api` healthy, in 23 s from the pulled images. Chromium (the browser engine of Chrome and Edge): the demo trader signs in through the form with the code; a limit buy for 0.001 BTC just under the best bid, placed from the ticket, answers "Order placed"; a reload keeps the session; the `rt` cookie is `HttpOnly`, `Secure`, `SameSite=Strict` with the path `/api/v1/auth`; the admin, in a second browser context, sees the bid in the BTC/USDT book and the order on the trader's admin page. The Content-Security-Policy has no `upgrade-insecure-requests`. The log says `MongoDB connected: database orichal, on mongo`. The admin dashboard's 14 days (30 Nov to 13 Dec) match the laptop's calendar; at 1:00 AM IST on 15 Dec, the same calculation on UTC ends on 13 Dec and in the container on 14 Dec, which shows what `TZ` prevents. The container's clock reads GMT+0530, so Alpine's Node honours `TZ` through its own ICU data, without tzdata.
+  2. `docker compose down`, then `up`: the order is still open and every balance is the same. `down -v`, then `up`: the order answers 404, and the database holds the seed's 25 orders, 56 users, 59 wallets and 105 ledger entries.
+  4. `rs.status()` in mongosh: `rs0` with `mongo:27017 PRIMARY`; the databases are `admin`, `config`, `local` and `orichal`, which holds the six collections. The container runs as `node` (uid 1000).
+  The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 591 in 22 files, 0 failures. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.7 s; the 63 wallets equal their 127 ledger entries.
+
+  Left for the owner: check 3, the same flow with Wi-Fi off (everything the page loads comes from its own origin, as the Content-Security-Policy `default-src 'self'` requires, and the server reaches only the `mongo` container), and Compass on `mongodb://localhost:27017/?directConnection=true` (check 4). The item "The offline run done" stays open until then; the README section is written. Check 5, CI's `docker` job, follows from the push. No departures.

@@ -1,0 +1,30 @@
+# What docker build leaves out of the image's build context.
+
+# Installed inside the image by npm ci
+node_modules
+
+# Git's history, and this laptop's own Claude Code settings
+.git
+.claude
+
+# Secrets: Compose passes them to the container at run time (env_file)
+server/.env
+
+# Written at run time, or built inside the image (the client's build, from F4)
+server/data
+client/dist
+
+# Test output, screenshots and board images
+test-results
+playwright-report
+.screenshots
+.boards
+
+# Documents and drawings the server doesn't need
+study
+ui_design
+claude_conversation.txt
+
+# Logs
+**/*.log
+**/npm-debug.log*

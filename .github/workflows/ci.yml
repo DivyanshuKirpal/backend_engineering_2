@@ -1,4 +1,4 @@
-# CI: lint and every test, on each push and on pull requests to main.
+# CI: lint, every test and the Docker image, on each push and on pull requests to main.
 # From F2, Render deploys a commit on main only after this workflow passes.
 
 name: CI
@@ -70,3 +70,12 @@ jobs:
         run: npm run checks
       - name: Postman collection (Newman)
         run: npm run test:api
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # The image docker compose builds; nothing is pushed anywhere
+      - name: Build the image
+        run: docker build --tag orichal:ci .

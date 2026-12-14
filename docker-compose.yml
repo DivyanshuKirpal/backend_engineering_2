@@ -1,0 +1,64 @@
+# The local stack: MongoDB as a one-member replica set, and the API, which also
+# serves the client. From the repository root:
+#   docker compose up --build      then http://localhost:8080 in Chrome or Edge
+#   docker compose down            stops it; the data stays in the volumes
+#   docker compose down -v         also deletes the volumes: the next start is seeded afresh
+# No secret is in this file: the JWT secrets come from server/.env (env_file).
+
+name: orichal
+
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    healthcheck:
+      # Creates the replica set on the first run; healthy once this member is PRIMARY
+      test: ["CMD", "mongosh", "--quiet", "--file", "/infra/init-replica.js"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 10s
+    volumes:
+      - mongo-data:/data/db
+      # The image declares this folder too; named, so down -v removes it and none is left behind
+      - mongo-config:/data/configdb
+      - ./infra/mongo:/infra:ro
+    ports:
+      # Compass on this laptop only: mongodb://localhost:27017/?directConnection=true
+      - "127.0.0.1:27017:27017"
+
+  api:
+    build: .
+    # The two JWT secrets, from the same file as npm run dev; the values below win over it
+    env_file: server/.env
+    environment:
+      # The service name is the host name: Compose's DNS finds the mongo container
+      MONGO_URI: mongodb://mongo:27017/orichal?replicaSet=rs0
+      NODE_ENV: production
+      # Plain http on localhost: no upgrade-insecure-requests
+      HTTPS_ORIGIN: "false"
+      SEED_ON_START: "true"
+      DEMO_CONTROLS: "true"
+      PORT: "4000"
+      # The admin dashboard's days follow the server's calendar: Indian time, as on the laptops
+      TZ: Asia/Kolkata
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/api/v1/health > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      # store.json and the uploaded images survive a restart
+      - api-data:/app/server/data
+    ports:
+      - "8080:4000"
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
+  mongo-config:
+  api-data:

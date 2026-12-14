@@ -5,7 +5,7 @@
 // Stop the server first: it keeps its own copy of the data in memory.
 
 import mongoose from 'mongoose';
-import { connectDb, disconnectDb, explainConnection, isLocal } from '../src/config/db.js';
+import { connectDb, disconnectDb, explainConnection, isLocal, where } from '../src/config/db.js';
 import { env } from '../src/config/env.js';
 import { MODELS } from '../src/model/documents.js';
 import * as store from '../src/model/store.js';
@@ -32,7 +32,7 @@ if (total > 0 && !isLocal() && !process.argv.includes('--yes')) {
 
 try {
   await store.reset();
-  console.log(`Seeded database "${name}" (${isLocal() ? 'local' : 'Atlas'}):`);
+  console.log(`Seeded database "${name}" (${where()}):`);
   for (const Model of models) console.log(`  ${Model.collection.name.padEnd(14)} ${await Model.countDocuments()}`);
   console.log(`and the JSON store, ${env.STORE_FILE}`);
 } catch (err) {

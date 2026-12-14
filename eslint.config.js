@@ -37,6 +37,11 @@ export default [
     languageOptions: { globals: globals.node },
   },
   {
+    // Run by mongosh inside the mongo container (F3), which provides these as a plain script
+    files: ['infra/mongo/**/*.js'],
+    languageOptions: { sourceType: 'script', globals: { rs: 'readonly', db: 'readonly', print: 'readonly', quit: 'readonly' } },
+  },
+  {
     // These drive a browser with Playwright: the functions they pass to
     // page.evaluate() and page.waitForFunction() run in the page
     files: ['scripts/checks/**/*.mjs', 'scripts/screenshots.mjs', 'scripts/compare.mjs'],
