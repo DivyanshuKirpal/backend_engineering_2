@@ -10,6 +10,7 @@
 
 import { Redis } from 'ioredis';
 import { env } from '../config/env.js';
+import { logger } from './logger.js';
 
 let client = null;
 let reported = null;
@@ -17,7 +18,9 @@ let reported = null;
 function report(state, detail = '') {
   if (state === reported) return;
   reported = state;
-  console.log(`Redis is ${state}${detail ? `: ${detail}` : ''}`);
+  const line = `Redis is ${state}${detail ? `: ${detail}` : ''}`;
+  if (state === 'up') logger.info(line);
+  else logger.warn(line);
 }
 
 export function connectRedis() {
@@ -56,6 +59,21 @@ export const redis = () => client;
 export function redisState() {
   if (!client) return 'off';
   return client.status === 'ready' ? 'up' : 'down';
+}
+
+/** For /health/ready: off without REDIS_URL, up when Redis answers PING within 2 s, down otherwise. */
+export async function pingRedis() {
+  if (!client) return 'off';
+  if (client.status !== 'ready') return 'down';
+  try {
+    await Promise.race([
+      client.ping(),
+      new Promise((resolve, reject) => { setTimeout(() => reject(new Error('timeout')), 2000).unref(); }),
+    ]);
+    return 'up';
+  } catch {
+    return 'down';
+  }
 }
 
 export async function disconnectRedis() {

@@ -37,21 +37,23 @@ The whole app on this laptop, with its own MongoDB, and no internet needed once 
 
 ```powershell
 docker compose up --build     # the first time while online: it downloads the images
-docker compose ps             # mongo, redis, then api, show (healthy)
+docker compose ps             # mongo, redis, api, then nginx, show (healthy)
 ```
 
 Then open http://localhost:8080 in Chrome or Edge. Safari refuses the sign-in cookie, which is `Secure`, on plain http.
 
 | Command | What it does |
 | --- | --- |
-| `docker compose up --build -d` | Builds the image and starts the stack in the background |
-| `docker compose logs -f api` | Follows the server's log |
+| `docker compose up --build -d` | Builds the images and starts the stack in the background |
+| `docker compose logs -f api` | Follows the server's log: one JSON line per request, with its `X-Request-Id` |
+| `curl.exe http://localhost:8080/health/ready` | Whether the API is ready: MongoDB and Redis answer (503 naming what doesn't) |
 | `docker compose down` | Stops the stack; the data stays in its volumes |
 | `docker compose down -v` | Also deletes the volumes, so the next start is seeded afresh |
 
 - `mongo` is MongoDB 8.0 as a one-member replica set, `rs0`. Compass reaches it at `mongodb://localhost:27017/?directConnection=true`; the database is `orichal`.
 - `redis` is Redis 7 for the market and asset caches, the rate-limit counters and the idempotency keys, with its append-only file in a volume. `docker compose exec redis redis-cli --scan` lists its keys. Without `REDIS_URL` (`npm run dev`, the checks) the server keeps all three in its own memory.
-- `api` is the server, built from [`Dockerfile`](Dockerfile): a first stage builds the client with Vite, and the server serves that build. It finds the database by its service name, `mongo`, and seeds it with the demo data on the first start. Nothing in it touches Atlas.
+- `api` is the server, built from [`Dockerfile`](Dockerfile). It finds the database and Redis by their service names, `mongo` and `redis`, and seeds the database with the demo data on the first start. Nothing in it touches Atlas. It publishes no port: only Nginx reaches it.
+- `nginx` is the gateway on http://localhost:8080 ([`infra/nginx/nginx.conf`](infra/nginx/nginx.conf)): it serves the client's build, which a first stage of the `Dockerfile` makes with Vite, and passes `/api/`, `/socket.io/` (the WebSocket included) and `/health/` on to `api:4000`.
 
 ## Demo accounts
 

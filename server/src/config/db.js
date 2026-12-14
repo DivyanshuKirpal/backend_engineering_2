@@ -4,13 +4,28 @@
 // network comes back. mongoState() is what GET /api/v1/health reports.
 
 import mongoose from 'mongoose';
+import { logger } from '../lib/logger.js';
 import { env } from './env.js';
 
 const { connection } = mongoose;
 
-connection.on('connected', () => console.log(`MongoDB connected: database ${connection.name}, ${where()}`));
-connection.on('disconnected', () => console.log('MongoDB disconnected'));
-connection.on('error', (err) => console.error(`MongoDB error: ${err.message}`));
+connection.on('connected', () => logger.info(`MongoDB connected: database ${connection.name}, ${where()}`));
+connection.on('disconnected', () => logger.warn('MongoDB disconnected'));
+connection.on('error', (err) => logger.error(`MongoDB error: ${err.message}`));
+
+/** For /health/ready: up when MongoDB answers a ping within 2 s, down otherwise. */
+export async function pingMongo() {
+  if (connection.readyState !== 1) return 'down';
+  try {
+    await Promise.race([
+      connection.db.admin().ping(),
+      new Promise((resolve, reject) => { setTimeout(() => reject(new Error('timeout')), 2000).unref(); }),
+    ]);
+    return 'up';
+  } catch {
+    return 'down';
+  }
+}
 
 export const isLocal = () => /^(localhost|127\.0\.0\.1|::1|\[::1\])$/.test(connection.host ?? '');
 

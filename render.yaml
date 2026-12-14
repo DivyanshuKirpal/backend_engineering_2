@@ -11,7 +11,8 @@ services:
     # The dev dependencies are needed to build the client; the server then serves client/dist
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
-    healthCheckPath: /api/v1/health
+    # Ready: MongoDB and Redis answer (F8). Render routes no traffic to a deploy until it is
+    healthCheckPath: /health/ready
     autoDeployTrigger: checksPass
     envVars:
       - key: NODE_ENV

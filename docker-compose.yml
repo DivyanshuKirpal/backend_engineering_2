@@ -46,7 +46,9 @@ services:
     restart: unless-stopped
 
   api:
-    build: .
+    build:
+      context: .
+      target: api
     # The two JWT secrets, from the same file as npm run dev; the values below win over it
     env_file: server/.env
     environment:
@@ -59,6 +61,10 @@ services:
       SEED_ON_START: "true"
       DEMO_CONTROLS: "true"
       PORT: "4000"
+      # Nginx serves the client and stands in front: the API answers the API only,
+      # and trusts the one proxy's X-Forwarded-* headers for the client's address
+      SERVE_CLIENT: "false"
+      TRUST_PROXY: "1"
       # The admin dashboard's days follow the server's calendar: Indian time, as on the laptops
       TZ: Asia/Kolkata
     depends_on:
@@ -67,7 +73,8 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/api/v1/health > /dev/null || exit 1"]
+      # Ready: MongoDB and Redis answer (F8)
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/health/ready > /dev/null || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -75,8 +82,25 @@ services:
     volumes:
       # store.json and the uploaded images survive a restart
       - api-data:/app/server/data
+    # No published port: only Nginx reaches it, on the stack's network
+    restart: unless-stopped
+
+  nginx:
+    # The gateway (F8): the client's build, and /api/, /socket.io/ and /health/ passed on to api:4000
+    build:
+      context: .
+      target: nginx
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      # 127.0.0.1: in the container localhost is ::1 first, and Nginx listens on IPv4
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health/live > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     ports:
-      - "8080:4000"
+      - "8080:80"
     restart: unless-stopped
 
 volumes:

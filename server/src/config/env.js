@@ -24,7 +24,7 @@ try {
 /** "true" or "false" in the environment, a boolean in the code. */
 const flag = (fallback) => z.enum(['true', 'false']).default(fallback).transform((v) => v === 'true');
 
-const MAKE_ONE = 'Make one with: node -e "console.log(require(\'node:crypto\').randomBytes(48).toString(\'base64url\'))"';
+const MAKE_ONE = 'Make one with: node -p "require(\'node:crypto\').randomBytes(48).toString(\'base64url\')"';
 const secret = z.string(`is not set. ${MAKE_ONE}`).min(32, `must be at least 32 characters. ${MAKE_ONE}`);
 
 const duration = z.string().regex(/^\d+[smhd]$/, 'must be a number followed by s, m, h or d, such as 15m or 7d');
@@ -66,6 +66,9 @@ const schema = z.object({
   REDIS_PREFIX: z.string().max(60).default(''),
   // The rate limits of section 4; the checks and Newman turn them off, except rate-limits
   RATE_LIMITS: flag('true'),
+  // The logger's level (F8): this one and the more serious ones are written. http
+  // adds one line per request; debug and verbose say more, warn and error less
+  LOG_LEVEL: z.enum(['error', 'warn', 'info', 'http', 'verbose', 'debug']).default('http'),
 }).refine((e) => e.JWT_ACCESS_SECRET !== e.JWT_REFRESH_SECRET, {
   path: ['JWT_REFRESH_SECRET'],
   message: 'must be different from JWT_ACCESS_SECRET',
@@ -78,11 +81,12 @@ const parsed = schema.safeParse(given);
 if (!parsed.success) {
   // Names and rules only: a value is never printed, since it may be a secret.
   const lines = parsed.error.issues.map((issue) => `  ${issue.path.join('.')}: ${issue.message}`);
-  console.error([
+  // The logger isn't made yet (it reads these settings), so straight to stderr
+  process.stderr.write(`${[
     'Orichal can\'t start: a setting in server/.env or the environment is invalid.',
     ...lines,
     'server/.env.example lists every variable with a safe example.',
-  ].join('\n'));
+  ].join('\n')}\n`);
   process.exit(1);
 }
 

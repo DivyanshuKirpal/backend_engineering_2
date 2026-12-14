@@ -93,6 +93,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      # The image docker compose builds; nothing is pushed anywhere
-      - name: Build the image
-        run: docker build --tag orichal:ci .
+      # The two images docker compose builds; nothing is pushed anywhere
+      - name: Build the API image
+        run: docker build --target api --tag orichal-api:ci .
+      - name: Build the Nginx image
+        run: docker build --target nginx --tag orichal-nginx:ci .

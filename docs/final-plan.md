@@ -650,6 +650,7 @@ Copy these rows into the review log under "### Final phase" (F0), and add a row 
 | Change | 3 Redis keyspace, 4 API | Tickers, books, recent trades and forming candles stay in the engine's memory, not in Redis. `cache:markets` holds the market list without the ticker, and the live ticker is added on every request | The inline engine already holds them; a price up to 30 seconds old on first load would contradict the live updates that follow |
 | Change | 1 Folders | Winston for the application's logs, with morgan's access log written through it, instead of pino | Winston and Morgan are the course's loggers (CHO unit 8) |
 | Change | 4 API (Health) | `/health/live` and `/health/ready` as section 4 has them, and `/api/v1/health` kept; no `/metrics` | Postman and the checks use the CE-2 route; metrics are stretch S5 |
+| Addition | 4 API (Health) | `/health/ready` answers `503 NOT_READY` when MongoDB or Redis doesn't answer, with `details.checks` naming which; the code is new | Section 4 gives the probe's answer but no code for its failure, and `ENGINE_UNAVAILABLE` would name the wrong part; only the error handler writes errors, so the 503 needs a code |
 | Addition | 1 Folders, 4 API | With `REDIS_URL` empty, caching, rate limits and idempotency keys use process memory | `npm run dev` and the checks run on Windows without Docker |
 | Addition | 4 API | `RATE_LIMITS=false` turns the limits off; the existing checks and Newman run that way, and `rate-limits.check.mjs` tests them | Hundreds of sign-ins from one IP in a check run aren't an attack |
 | Change | Overview (Two environments) | Render's free Key Value instance has no persistence, where the declaration asks for append-only persistence | Free plan; Redis holds only caches, counters and idempotency keys, which may be lost |
@@ -764,9 +765,9 @@ F7 · Redis
 
 F8 · Logging, probes and Nginx
 
-- [ ] Winston, request ids, morgan through Winston; no `console.` left
-- [ ] `/health/live` and `/health/ready`
-- [ ] Nginx stage and config; `api` behind it; healthchecks; Render's health path
+- [x] Winston, request ids, morgan through Winston; no `console.` left
+- [x] `/health/live` and `/health/ready`
+- [x] Nginx stage and config; `api` behind it; healthchecks; Render's health path
 
 F9 · Wallet, orders and account
 
@@ -1101,3 +1102,61 @@ F14 · Documents and the final tag
   6. **With Redis on the laptop** (`REDIS_URL=redis://localhost:6379`), `rate-limits` (20) and `api` (148) pass. Their keys were in Redis under each file's prefix, then deleted. Newman on the demo collection: 15 requests, 13 assertions, 0 failed. CI's Redis step and Render's `HIT` follow from the push.
 
   The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 664 in 25 files, 0 failures. `npm run markup -- --compare`: 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.9 s; the 63 wallets equal their 127 ledger entries. No departures.
+
+- **14 Dec 2026 · F8, logs, health probes and the Nginx gateway.** What:
+  - structured logs through Winston, with one request id from Nginx to every log line;
+  - liveness and readiness probes;
+  - Nginx in front of the local stack as the declared gateway.
+
+  F7's CI run (`7ef2378`) was green: `lint` 20 s, `docker` 17 s, `test` 8 min 59 s, of which the new Redis step took 84 s. Render then ran `7ef2378` with `redis: up` on its Key Value instance, and two reads of `/api/v1/markets` gave `MISS`, then `HIT`, which was F7's sixth check. Files and how:
+  - `winston` 3.19.0. `lib/logger.js` (new): JSON lines in production (`timestamp`, `level`, `message` and the fields), and short coloured lines in development (`21:41:26 http GET /api/v1/markets 200 2 ms  a10f6a1c`). `LOG_LEVEL` (`http` by default) is new in `config/env.js`.
+
+    Every `console` call in `server/src` now goes through it: `config/db.js`, `lib/redis.js`, `model/exchange/bus.js`, `model/store.js` (four), `server.js` (four) and the error handler. Two exceptions in `env.js`, which runs before the logger exists: its message about a bad setting goes straight to `stderr`, and its hint for making a secret became `node -p "…"`. A search of `server/src` finds no `console.` at all.
+  - `middleware/requestId.js` (new): `X-Request-Id` from the proxy (an id that looks like one: 8 to 128 safe characters) or `crypto.randomUUID()`, on `req.id` and the response. In `app.js`:
+    - it runs first;
+    - morgan writes each API request through Winston at `http`, with `method`, `path` (without the query string), `status`, `ms` and `requestId`; the probes and the client's files are left out.
+
+    The error handler logs a 500 at `error` with its stack and request id, and each 4xx at `info` with its code; never a body.
+  - `view/routes/health.js` (new), mounted at `/health` in `app.js`:
+    - `GET /health/live` answers `200 { status: 'ok' }`;
+    - `GET /health/ready` pings MongoDB (`config/db.js`, `pingMongo`) and, with `REDIS_URL`, Redis (`lib/redis.js`, `pingRedis`), each within 2 s. It answers `200 { status: 'ok', checks: { mongo, redis } }`, or `503 NOT_READY` naming what failed, with `details.checks`.
+
+    `/api/v1/health` stays.
+  - `Dockerfile`: three stages, `build`, `nginx` (`nginx:1.27-alpine` with `infra/nginx/nginx.conf`, `security-headers.conf` and the client's build) and `api`, which comes last so a plain `docker build .` still makes the API.
+
+    `infra/nginx/nginx.conf` (new): port 80, published as 8080.
+    - The build is served with `try_files $uri /index.html`, the same security headers Helmet sends (except HSTS, on plain http) and `no-cache`; `/bundle/` gets a year-long `immutable` cache.
+    - `/api/`, `/health/` and `/socket.io/` go to `api:4000`, the socket with HTTP/1.1, `Upgrade` and `Connection`, and a 1 h read timeout.
+    - Every request carries `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Request-Id $request_id`.
+    - `client_max_body_size 6m` and gzip.
+  - `docker-compose.yml`:
+    - `api` (target `api`) publishes no port, runs with `SERVE_CLIENT=false` and `TRUST_PROXY=1`, and its healthcheck is `/health/ready`;
+    - a new `nginx` service (target `nginx`) is on `8080:80`, waits for a healthy `api`, and its healthcheck asks `/health/live` through it.
+
+    `render.yaml`: `healthCheckPath: /health/ready`. CI's `docker` job builds both images (`--target api`, `--target nginx`).
+  - `server/.env.example`: `LOG_LEVEL`. `lib/errors.js`: `NOT_READY` in the list of codes. `README.md`: the four services. `server/README.md`: the new files. `docs/final-guide.md`: the F8 section.
+
+  Decisions and a departure:
+  - **Departure:** `/health/ready` answers `503 NOT_READY`. That code is new: section 4 gives the probe's answer but no code for its failure, `ENGINE_UNAVAILABLE` would name the wrong part, and the 503 goes through the error handler like every other error. Rows added to section 9 and to the declaration's review log.
+  - **Nginx asks Docker's DNS (`127.0.0.11`, every 10 s) for `api` on each request,** rather than once in an `upstream` block, so an `api` container that `docker compose up` re-creates is found at its new address.
+  - **The `nginx` healthcheck asks `127.0.0.1`, not `localhost`.** The first run went unhealthy: in the container `localhost` is `::1` first, and Nginx listens on IPv4.
+  - **The access log leaves out the probes,** which Docker asks every 10 s, and the client's files, as before.
+  - **The `api` image still carries the client's build,** so it can serve it on its own (`docker run` without Nginx); Compose runs it with `SERVE_CLIENT=false`.
+
+  Checks, by script and Chromium against http://localhost:8080:
+  1. `docker compose up --build`: four services healthy. The images are 324 MB (`api`) and 79 MB (`nginx`).
+     - `/` is the build from Nginx (`server: nginx`), `no-cache`, with the security headers;
+     - the bundle is `immutable` and gzipped;
+     - a page's address falls back to `index.html`;
+     - `/api/` answers with a 32-hex `X-Request-Id` from Nginx;
+     - both probes answer through Nginx;
+     - a 7 MB body stops at Nginx with 413;
+     - live prices arrive over `ws://localhost:8080/socket.io/` through Nginx.
+
+     F3's flow passes through Nginx: sign-in with the code, an order from the ticket, a reload, the `rt` cookie `HttpOnly`, `Secure`, `SameSite=Strict`, and the admin's book and order page.
+  2. `docker compose logs api` is all JSON lines. A response's `X-Request-Id` is on its `http` line (`GET /api/v1/markets/BTC-USDT/orderbook 200 3 ms`), without the query string; a 401 has its access line and an `info` line with `UNAUTHENTICATED`.
+  3. `docker compose stop redis`: `/health/ready` answers `503 NOT_READY`, "Not ready: Redis is down.", with `checks: { mongo: up, redis: down }`, while `/health/live` and the markets still answer. After `start`, 200.
+  4. The dev server's lines (the API as `npm run dev` starts it, on an in-memory database) are readable: "MongoDB connected", "Orichal is listening", one `http` line per request with the id's first 8 characters, and an `info` line for a 401. No `console.` is left in `server/src`.
+  5. Render's next deploy, which must pass `/health/ready`, follows from the push.
+
+  The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 664 in 25 files, 0 failures. `npm run markup -- --compare`: 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.8 s; the 63 wallets equal their 127 ledger entries.

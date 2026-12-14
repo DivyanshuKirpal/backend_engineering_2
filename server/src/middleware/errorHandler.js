@@ -10,6 +10,7 @@ import multer from 'multer';
 import { ZodError } from 'zod';
 import { env } from '../config/env.js';
 import { ApiError } from '../lib/errors.js';
+import { logger } from '../lib/logger.js';
 import { fieldErrors } from '../lib/validation.js';
 import { fail } from '../view/http/respond.js';
 
@@ -68,14 +69,21 @@ export function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
 
   const answer = answerTo(err);
+  // The path only: a query string may carry more than a log should keep
+  const path = req.originalUrl.split('?')[0];
   // Over a rate limit: how many seconds to wait before trying again
   if (err instanceof ApiError && err.retryAfter) res.set('Retry-After', String(err.retryAfter));
-  if (answer) return fail(res, ...answer);
+  if (answer) {
+    // The client's mistake: at info, with the code; never the request's body
+    const [status, { code }] = answer;
+    logger.info(`${status} ${code} ${req.method} ${path}`, { requestId: req.id, status, code });
+    return fail(res, ...answer);
+  }
 
-  // Anything else is a fault in the server. The stack goes to the server's
-  // log with the request line; the response says only what kind of error it
+  // Anything else is a fault in the server. The stack goes to the log with the
+  // request line and its id; the response says only what kind of error it
   // was, plus the error's message outside production.
-  console.error(`[error] ${req.method} ${req.originalUrl}\n`, err);
+  logger.error(`500 ${req.method} ${path}: ${err.message}`, { requestId: req.id, stack: err.stack });
   return fail(res, 500, {
     code: 'INTERNAL',
     message: 'Something went wrong on the server. Try again.',

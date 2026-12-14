@@ -1,8 +1,9 @@
-# The Orichal server as an image: Node 22 on Alpine Linux. It serves the API and
-# the client's build. docker compose up --build builds it, and CI builds it on
-# every push. Two stages: the first builds the client with Vite, which needs
-# the dev dependencies; the second is the server with only what it needs to
-# run, plus the build from the first.
+# The Orichal images, built from one file in three stages. docker compose up
+# --build builds the two it runs, and CI builds both on every push.
+#   build   builds the client with Vite, which needs the dev dependencies
+#   nginx   the gateway (F8): Nginx with the client's build, in front of the API
+#   api     the server with only what it needs to run (the last stage, so a
+#           plain docker build . makes this one)
 
 # ---- Stage 1: build the client ----
 FROM node:22-alpine AS build
@@ -16,8 +17,15 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# ---- Stage 2: the server ----
-FROM node:22-alpine
+# ---- Stage 2: the gateway ----
+FROM nginx:1.27-alpine AS nginx
+COPY infra/nginx/nginx.conf /etc/nginx/nginx.conf
+COPY infra/nginx/security-headers.conf /etc/nginx/security-headers.conf
+# The client's build, which Nginx serves itself; it passes the API on to api:4000
+COPY --from=build /app/client/dist /usr/share/nginx/html
+
+# ---- Stage 3: the server ----
+FROM node:22-alpine AS api
 WORKDIR /app
 
 # The dependencies first, in their own layer: it is reused from the cache until
@@ -26,7 +34,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 # Then the code (the server also reads the client's rules and seed data), and
-# the client's build from the first stage. .dockerignore keeps out secrets,
+# the client's build from the first stage, so the image can serve the client on
+# its own too (docker run without Nginx). .dockerignore keeps out secrets,
 # run-time data and local files
 COPY . .
 COPY --from=build /app/client/dist client/dist

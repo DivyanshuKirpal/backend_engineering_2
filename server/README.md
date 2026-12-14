@@ -65,9 +65,9 @@ server/
 └── src/
     ├── server.js                connects Redis (with REDIS_URL), starts the exchange, then the HTTP
     │                            server and Socket.IO on PORT
-    ├── app.js                   the middleware, in order: helmet, morgan (API lines only), JSON and
-    │                            cookie parsing, /api/v1, the API's 404, the client's build (dist), the
-    │                            index.html fallback, the error handler
+    ├── app.js                   the middleware, in order: the request id, helmet, morgan (API lines,
+    │                            through Winston), /health, JSON and cookie parsing, /api/v1, the API's
+    │                            404, the client's build (dist), the index.html fallback, the error handler
     ├── config/
     │   ├── env.js               reads server/.env and checks every variable with Zod
     │   └── db.js                the Mongoose connection, its log lines and its state for /health
@@ -77,8 +77,10 @@ server/
     │   ├── cursor.js            keyset cursors for "load more" lists
     │   ├── validation.js        how a Zod rule carries its code and sentence, and how they become an answer
     │   ├── util.js              list paging, token lifetimes
+    │   ├── logger.js            Winston: JSON lines in production, short coloured lines in development (F8)
     │   └── redis.js             the one ioredis client with REDIS_URL, or none; up, down or off (F7)
     ├── middleware/
+    │   ├── requestId.js         X-Request-Id: from the proxy or made here, on req.id and the response (F8)
     │   ├── authenticate.js      the access token: sets req.user and req.session
     │   ├── requireAuth.js       401 without a signed-in user
     │   ├── authorize.js         the role, read again from MongoDB: 403
@@ -114,6 +116,7 @@ server/
     └── view/                    VIEW: which URL, which middleware
         ├── http/respond.js      the envelope: ok, created, accepted, noContent, fail; and file, a stream
         ├── routes/index.js      the /api/v1 router and the adapter that mounts the handler tables
+        ├── routes/health.js     /health/live and /health/ready, outside /api/v1 (F8)
         └── sockets/gateway.js   Socket.IO: the handshake, public and private rooms, the bus relay
 ```
 

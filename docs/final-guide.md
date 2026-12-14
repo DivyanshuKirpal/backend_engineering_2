@@ -12,6 +12,7 @@ This guide explains the final phase, for a teammate getting ready for the final 
 6. [F5. The React shell](#f5-the-react-shell)
 7. [F6. React pages: sign-in, home, markets and information](#f6-react-pages-sign-in-home-markets-and-information)
 8. [F7. Redis: cache, rate limits and idempotency keys](#f7-redis-cache-rate-limits-and-idempotency-keys)
+9. [F8. Logging, health probes and the Nginx gateway](#f8-logging-health-probes-and-the-nginx-gateway)
 
 ## F0. Close CE-2 and put the plan in the repo
 
@@ -895,3 +896,109 @@ docker compose start redis
 - **What is a fixed window, and what is the insurance limiter?** The first request starts a window as long as the rule's period, and the count resets when it ends. If Redis fails, the insurance limiter counts in memory instead.
 - **How does an idempotency key stop a double order?** The first request claims `idem:{userId}:{key}` with `SET NX`, which only one request can win. It then stores its answer, and a retry gets that answer back instead of placing a second order.
 - **What is Valkey, and what does a free Key Value instance lose on a restart?** Valkey is the open-source fork of Redis that Render's Key Value runs. A free instance holds its data in memory, so a restart loses the caches, the counters and the keys. All three rebuild themselves or only matter for seconds.
+
+## F8. Logging, health probes and the Nginx gateway
+
+F8 makes the server observable and puts a gateway in front of the local stack:
+- **structured logs** through Winston, with one id that follows a request from the browser to the log;
+- **health probes** that say whether the API can serve;
+- **Nginx** in front of the API in Docker, as the declaration's gateway.
+
+### The words
+
+| Word | Meaning here |
+| --- | --- |
+| **Structured log** | One JSON object per line, with named fields, instead of free text |
+| **Log level** | How serious a line is: `error`, `warn`, `info`, `http`, `verbose`, `debug`. `LOG_LEVEL` keeps that level and the ones above it |
+| **Request id** | A unique id for one request, sent back in `X-Request-Id` and written on every log line about it |
+| **Liveness** | "Is the process alive?" If not, restart it |
+| **Readiness** | "Can it serve now?" If not, send it no traffic, but restarting won't help |
+| **Reverse proxy** | A server that receives the clients' requests and passes them on to the servers behind it |
+| **Gateway** | The one way in: here, Nginx serves the client and routes `/api/`, `/socket.io/` and `/health/` |
+
+### Winston: [`lib/logger.js`](../server/src/lib/logger.js)
+
+Every line the server writes goes through one Winston logger; `server/src` has no `console` call left.
+- **In production** (Docker, Render), one JSON object per line:
+
+  ```json
+  {"level":"http","message":"GET /api/v1/markets 200 3 ms","method":"GET","path":"/api/v1/markets",
+   "status":200,"ms":3,"requestId":"018a6de3db6dcaafb42d1a386dd57572","timestamp":"2026-12-14T16:10:45.289Z"}
+  ```
+
+  A log service, or `docker compose logs api | findstr 018a6de3`, can then find every line of one request, or every 500 of the day, by field.
+- **In development**, a short coloured line: `21:41:26 http GET /api/v1/markets 200 2 ms  a10f6a1c`.
+
+**Why JSON?** A person reads text, but a program searches fields. Production logs are searched by programs: "every line with `status` 500", "every line of this `requestId`".
+
+**What is never logged:** passwords, tokens, cookies, 2FA codes, connection strings and request bodies. An access line has the path, never the query string, which may carry more than a log should keep.
+
+### One id per request: [`middleware/requestId.js`](../server/src/middleware/requestId.js)
+
+The first middleware takes `X-Request-Id` from the proxy in front (Nginx sends its `$request_id`) or makes one with `crypto.randomUUID()`. It puts the id on `req.id` and on the response.
+- morgan writes each API request's line through Winston at the `http` level, with the method, path, status, time and request id.
+- The error handler logs a 500 with its stack and request id at `error`, and each 4xx at `info`, with its code.
+
+So a failing request seen in DevTools, with its `X-Request-Id` header, leads straight to its lines in the log.
+
+### The probes: [`view/routes/health.js`](../server/src/view/routes/health.js)
+
+| Probe | Answers | Who asks |
+| --- | --- | --- |
+| `GET /health/live` | `200 { status: 'ok' }` while the process answers | Nginx's own healthcheck in Docker |
+| `GET /health/ready` | `200 { status: 'ok', checks: { mongo, redis } }` when MongoDB answers a ping and, with `REDIS_URL`, Redis answers `PING`; otherwise `503 NOT_READY`, naming what failed | Docker's healthcheck on `api`, and Render's health check |
+
+- **Why two probes:** a process can be alive but not ready, for instance while the database is unreachable. Restarting it wouldn't help; it should get no traffic until the database is back.
+- **`/api/v1/health` stays** as CE-2 had it, with the commit on Render, for Postman and the checks.
+- **Where they are:** outside `/api/v1`, as the declaration has them, so a platform can ask without knowing the API.
+- **The new code:** `NOT_READY` is new, recorded as a departure. Section 4 gives the probe's answer but no code for its failure.
+
+### Nginx: [`infra/nginx/nginx.conf`](../infra/nginx/nginx.conf)
+
+```text
+browser ──▶ nginx :80 (published as 8080)
+             ├── /bundle/…, /assets/…, /styles/…, any page   the client's build, from its own disk
+             ├── /api/, /health/                              ──▶ api:4000
+             └── /socket.io/  (Upgrade: websocket)             ──▶ api:4000, held open
+```
+
+- **What it serves:** the client's build, which the `Dockerfile`'s `nginx` stage copies in. `try_files $uri /index.html` sends a page's address to `index.html`, as Express's fallback did.
+- **Headers:** the bundle gets the year-long `immutable` cache, everything else `no-cache`, and the same security headers Helmet sends (`security-headers.conf`).
+- **Gzip:** the CSS, the JavaScript and the JSON go out compressed.
+- **Uploads:** `client_max_body_size 6m` lets the identity form's two images (5 MB each at most) through, and stops anything larger with a 413.
+- **What Nginx passes to the API:** `X-Forwarded-For` (the client's address), `X-Forwarded-Proto` (http or https) and `X-Request-Id $request_id`.
+
+  The API runs with `TRUST_PROXY=1`, so Express reads `req.ip` and `req.secure` from those headers. Without that, every request would seem to come from Nginx, and the rate limits would count everyone as one IP.
+- **The WebSocket:** it starts as an HTTP request with `Upgrade: websocket`. Nginx speaks HTTP/1.0 to the upstream by default and drops hop-by-hop headers, so the `/socket.io/` location sets `proxy_http_version 1.1` and passes `Upgrade` and `Connection` on. `proxy_read_timeout 1h` keeps a quiet socket open.
+- **How Nginx finds `api`:** through Docker's own DNS server, at `127.0.0.11` inside every container on the stack's network. It answers the service name with the container's address. Nginx asks again every 10 s, so a re-created container is found at its new address.
+
+The `api` service now publishes no port and runs with `SERVE_CLIENT=false`: only Nginx reaches it. Four services, all with healthchecks:
+- `mongo` and `redis` start first;
+- `api` waits for both, and its healthcheck is `/health/ready`;
+- `nginx` waits for a healthy `api`.
+
+**Why one API replica?** Section 9: the engine runs inside the API, on its working set in memory. Two replicas would each match orders on their own copy.
+
+### How to check F8
+
+```powershell
+docker compose up --build -d --wait               # four services (healthy)
+curl.exe -i http://localhost:8080/api/v1/markets   # note X-Request-Id
+docker compose logs api | findstr <that id>        # its JSON line
+docker compose stop redis
+curl.exe -i http://localhost:8080/health/ready     # 503 NOT_READY, naming Redis
+docker compose start redis
+```
+
+Then the live site: Render's health check is `/health/ready` from this milestone on, and a deploy goes live only once it answers 200.
+
+### Be ready to answer
+
+- **Why JSON logs?** They can be searched and counted by field (status, requestId, level) instead of by matching text.
+- **What are log levels for?** Each line says how serious it is, and `LOG_LEVEL` decides how much is written: `http` adds one line per request; `warn` would keep only problems.
+- **What does a request id give you?** One id from Nginx through the API to every log line, and back to the browser in `X-Request-Id`, so one request can be followed across the system.
+- **Liveness or readiness, and who asks?** Liveness asks whether the process is alive, and a failure means restart it. Readiness asks whether it can serve now (the database and Redis answer), and a failure means send it no traffic. Docker and Render ask readiness; Nginx's healthcheck asks liveness through the API.
+- **What does Nginx do here?** It is a reverse proxy and the gateway. It serves the static build itself, routes `/api/`, `/socket.io/` and `/health/` to the API, adds the forwarding headers, compresses, limits the body size and caches the bundle.
+- **How does it find `api`?** Docker's DNS on the stack's network turns the service name into the container's address.
+- **What does a WebSocket need through a proxy?** HTTP/1.1, and the `Upgrade` and `Connection` headers passed on, which Nginx drops by default.
+- **Why one replica?** The engine lives in the API process. Two replicas would each run a separate engine on their own copy of the books.

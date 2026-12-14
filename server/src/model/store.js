@@ -23,6 +23,7 @@ import { dirname } from 'node:path';
 import mongoose from 'mongoose';
 import { connectDb, explainConnection } from '../config/db.js';
 import { env } from '../config/env.js';
+import { logger } from '../lib/logger.js';
 import { MODELS, changedPaths, fieldsThatDiffer, filterOf, keyOf, toRecord } from './documents.js';
 import { FILE_KEYS, VERSION, buildSeed, seedDatabase } from './seed.js';
 import { clearImages } from './uploads.js';
@@ -86,11 +87,11 @@ async function readFile() {
   try {
     const stored = JSON.parse(readFileSync(env.STORE_FILE, 'utf8'));
     if (stored?.meta?.version === VERSION) return Object.fromEntries(FILE_KEYS.map((key) => [key, stored[key]]));
-    console.warn(`[store] ${env.STORE_FILE} is from another version, so its collections start again from the seed files.`);
+    logger.warn(`store: ${env.STORE_FILE} is from another version, so its collections start again from the seed files.`);
   } catch (err) {
-    console.warn(err.code === 'ENOENT'
-      ? `[store] ${env.STORE_FILE} is missing, so its collections start from the seed files. Run npm run seed to reset MongoDB with them.`
-      : `[store] ${env.STORE_FILE} couldn't be read (${err.message}), so its collections start again from the seed files.`);
+    logger.warn(err.code === 'ENOENT'
+      ? `store: ${env.STORE_FILE} is missing, so its collections start from the seed files. Run npm run seed to reset MongoDB with them.`
+      : `store: ${env.STORE_FILE} couldn't be read (${err.message}), so its collections start again from the seed files.`);
   }
   const fresh = await buildSeed();
   return Object.fromEntries(FILE_KEYS.map((key) => [key, fresh[key]]));
@@ -123,7 +124,7 @@ async function writeChanges() {
   if (failed) {
     // Nothing is lost: what wasn't written still differs from its last copy, so the next flush sends it again.
     failure = failed.reason.message;
-    console.error(`[store] a flush failed and will be retried: ${failure}`);
+    logger.error(`store: a flush failed and will be retried: ${failure}`);
     timer ??= setTimeout(flush, RETRY_DELAY);
   } else {
     failure = null;
@@ -181,7 +182,7 @@ export function writeFile() {
     renameSync(temp, env.STORE_FILE);
     fileText = text;
   } catch (err) {
-    console.error(`[store] couldn't save ${env.STORE_FILE}: ${err.message}`);
+    logger.error(`store: couldn't save ${env.STORE_FILE}: ${err.message}`);
   }
 }
 

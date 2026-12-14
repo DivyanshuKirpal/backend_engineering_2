@@ -6,6 +6,8 @@
 // event to the room of the same name. Delivery is at most once, as with the
 // real relay: an event published while a client is disconnected is gone.
 
+import { logger } from '../../lib/logger.js';
+
 const taps = new Set();
 
 export function publish(channel, event, payload) {
@@ -13,7 +15,7 @@ export function publish(channel, event, payload) {
     try {
       tap(channel, event, payload);
     } catch (err) {
-      console.error(`[bus] ${channel} ${event}`, err);
+      logger.error(`bus: a listener for ${channel} ${event} failed`, { stack: err?.stack ?? String(err) });
     }
   }
 }

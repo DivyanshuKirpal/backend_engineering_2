@@ -7,7 +7,7 @@
 // UNAUTHENTICATED, 403 FORBIDDEN and KYC_REQUIRED, 404 NOT_FOUND, 409 CONFLICT
 // and MARKET_HALTED, 413 PAYLOAD_TOO_LARGE, 422 INSUFFICIENT_BALANCE and
 // MARKET_RULES, 423 ACCOUNT_LOCKED, 429 RATE_LIMITED, 503 ENGINE_UNAVAILABLE,
-// 500 INTERNAL. The helpers below cover the common ones, as the mock's
+// 500 INTERNAL; and 503 NOT_READY, which only /health/ready answers (F8). The helpers below cover the common ones, as the mock's
 // errors.js did; the rest are thrown as new ApiError(status, code, message).
 
 export class ApiError extends Error {
