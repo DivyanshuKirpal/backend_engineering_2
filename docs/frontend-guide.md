@@ -2,6 +2,8 @@
 
 > **Since the server phase (CE-2):** `npm run dev` starts the Express server in `server/`, which serves this client and its API from one origin. The mock backend this guide describes moved to `server/src` in M2, and `serve` with `client/serve.json` was removed; the links to those files open them on the `frontend-static` branch, as they were. The client's pages, presenters and views are as described here; [`docs/backend-guide.md`](backend-guide.md) explains the server.
 
+> **Since the final phase (F5 to F11):** the views are React. Every page, layout and component is a function component in a `.jsx` file that gets `vm` and `actions` from its presenter through `usePresenter`, and the router is React Router. The view layer this guide describes, `views/dom.js` with `h()`, `views/mountView.js` and the `.js` pages and components, was removed in F11, so the links to those files no longer open them here: the `ce2` tag keeps them as they were. The presenters and the models' interfaces are still as this guide explains them; inside, `createStore.js` runs on Zustand (F5) and `http.js` on Axios (F9). [`docs/final-guide.md`](final-guide.md) walks through the React views, milestone by milestone.
+
 ## Contents
 
 1. [What Orichal is and how to run it](#1-what-orichal-is-and-how-to-run-it)

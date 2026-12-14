@@ -99,14 +99,13 @@ client/
 └── src/
     ├── main.jsx         restores the session, then React renders <App /> into #app
     ├── app/             App, the router (React Router, from routes.js), Root, SessionContext
-    │                    (the Auth Context), guards/ (GuestRoute, ProtectedRoute, AdminRoute)
+    │                    (the Auth Context), guards/ (GuestRoute, ProtectedRoute, AdminRoute),
+    │                    AdminPages.jsx (the admin code, fetched only for an admin)
     ├── models/          api/ (one client per API group, over Axios), data/ (seed JSON),
     │                    realtime/ (the Socket.IO socket), domain/ (money and rules), stores/ (Zustand)
     ├── presenters/      one per page or widget: calls models, formats, returns { vm, actions };
     │                    shared/usePresenter.js connects one to a React component
-    └── views/           layouts/, components/ and pages/ as React components (.jsx); the admin
-                         pages still in the old view functions, which LegacyPage.jsx runs
-                         inside the React shell
+    └── views/           layouts/, components/ and pages/ as React components (.jsx)
 server/                  the Express server, built in the CE-2 phase (server/README.md, docs/server-plan.md)
 scripts/                 tooling: data check, board extraction, screenshots, fonts, markup outlines,
                          checks/ (behaviour checks), data/ (how the demo data was generated, and
@@ -114,7 +113,7 @@ scripts/                 tooling: data check, board extraction, screenshots, fon
 ```
 
 - **Model, View, Presenter.** Views never import models and never format numbers or dates; only page and layout components call presenters, through `usePresenter`, and the guards and layouts read the session through `useSession()`. Money stays a decimal string and is calculated only in `models/domain/money.js`, with BigInt.
-- **React, step by step.** React 19 renders the shell: the router, the layouts, the navigation, the guards and the toasts. The pages convert milestone by milestone; until then each one runs unchanged inside `LegacyPage`, and the markup comparison (`npm run markup -- --compare`) shows that every page builds the same DOM as before.
+- **React, step by step.** React 19 renders everything: the router, the layouts, the navigation, the guards, the toasts and every page. The pages moved over milestone by milestone (F6, F9, F10, F11), running inside the React shell until they did, and the markup comparison (`npm run markup -- --compare`) shows that every page builds the same DOM as before. The admin pages' code is a chunk of its own, which only an admin's browser downloads.
 - **The server** (`server/`) answers section 4's endpoints with the `{ success, data }` envelope, and pushes the live events over Socket.IO. It holds a market simulator (a market-maker ladder, a bot taker, tickers and candles), a matching engine (pending, then open or filled, with ledger entries for every lock, fill, fee and unlock) and the Socket.IO gateway. In the static phase the same code ran inside the browser as a mock backend.
 - **Demo data** is seeded from the JSON in `client/src/models/data`, shaped like the API's DTOs. On the first start (or a reset) every timestamp moves forward so the newest lands just before now, and the result is saved in MongoDB and `server/data/store.json`, so the accounts age like live ones. Prices restart from the boards' values each time the server starts.
 

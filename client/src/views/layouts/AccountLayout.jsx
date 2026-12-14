@@ -17,7 +17,7 @@ export default function AccountLayout() {
   // The page draws into <main> (and the slots): it renders once React has
   // made those elements and handed them over through their callback refs
   const [main, setMain] = useState(null);
-  const layout = useMemo(() => main && ({ outlet: main, api: {} }), [main]);
+  const layout = useMemo(() => main && ({ outlet: main }), [main]);
 
   useEffect(() => {
     actions.setPath(location.pathname);

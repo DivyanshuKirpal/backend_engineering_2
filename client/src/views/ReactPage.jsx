@@ -1,13 +1,13 @@
 // ReactPage (F6): runs a page that is a React component (the page module's
 // default export). The page renders inside the layout's <main> like any child
-// route; this wrapper tells Root when it has drawn, as LegacyPage does for the
-// old pages, so Root sets the title, scrolls and moves focus to the h1:
+// route; this wrapper tells Root when it has drawn, so Root sets the title,
+// scrolls and moves focus to the h1:
 // - on the first render;
 // - when the path changes (another legal page, another market): the page's
 //   component is keyed by the path, so React mounts it afresh;
 // - when a link to the same address is followed again.
 // A change of the query alone is the page's own business (a tab, a filter),
-// so focus stays where it was, as with the old pages' update().
+// so focus stays where it was.
 
 import { useLayoutEffect, useRef } from 'react';
 import { useLocation, useParams } from 'react-router';

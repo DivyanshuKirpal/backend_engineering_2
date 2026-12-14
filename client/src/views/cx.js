@@ -1,5 +1,6 @@
 // cx() joins class names from strings, arrays and { name: condition } objects,
-// as dom.js's did, for the React views: cx('btn', { current: on }) is "btn current".
+// for the React views: cx('btn', { current: on }) is "btn current". It began as
+// the old view layer's helper, which F11 removed.
 
 export function cx(...parts) {
   const out = [];

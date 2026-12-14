@@ -4,10 +4,11 @@
 //
 // import.meta.glob lists the page modules for Vite, which can't follow an
 // import() whose path is built from a template string: each becomes a loader
-// and, in the build, a chunk of its own. A .jsx page is a React component;
-// a .js page is an old one, which runs inside LegacyPage until it converts.
+// and, in the build, a chunk of its own. Every page is a React component in a
+// .jsx file (F11); the admin pages' chunks only open the admin chunk, which
+// the router loads for admins alone (router.jsx, vite.config.js).
 
-const pages = import.meta.glob('/src/views/pages/**/*.{js,jsx}');
+const pages = import.meta.glob('/src/views/pages/**/*.jsx');
 const page = (path) => {
   const load = pages[`/src/views/pages/${path}`];
   if (!load) throw new Error(`No page module at /src/views/pages/${path}`);
@@ -47,15 +48,15 @@ export const routes = [
   { path: '/account/verification', title: 'Verification', layout: 'account', access: 'user', load: page('account/VerificationPage.jsx') },
 
   // Admin
-  { path: '/admin', title: 'Admin · Dashboard', layout: 'admin', access: 'admin', load: page('admin/AdminDashboardPage.js') },
-  { path: '/admin/users', title: 'Admin · Users', layout: 'admin', access: 'admin', load: page('admin/AdminUsersPage.js') },
-  { path: '/admin/users/:id', title: 'Admin · User', layout: 'admin', access: 'admin', load: page('admin/AdminUserDetailPage.js') },
-  { path: '/admin/kyc', title: 'Admin · KYC review', layout: 'admin', access: 'admin', load: page('admin/AdminKycPage.js') },
-  { path: '/admin/withdrawals', title: 'Admin · Withdrawals', layout: 'admin', access: 'admin', load: page('admin/AdminWithdrawalsPage.js') },
-  { path: '/admin/markets', title: 'Admin · Markets', layout: 'admin', access: 'admin', load: page('admin/AdminMarketsPage.js') },
+  { path: '/admin', title: 'Admin · Dashboard', layout: 'admin', access: 'admin', load: page('admin/AdminDashboardPage.jsx') },
+  { path: '/admin/users', title: 'Admin · Users', layout: 'admin', access: 'admin', load: page('admin/AdminUsersPage.jsx') },
+  { path: '/admin/users/:id', title: 'Admin · User', layout: 'admin', access: 'admin', load: page('admin/AdminUserDetailPage.jsx') },
+  { path: '/admin/kyc', title: 'Admin · KYC review', layout: 'admin', access: 'admin', load: page('admin/AdminKycPage.jsx') },
+  { path: '/admin/withdrawals', title: 'Admin · Withdrawals', layout: 'admin', access: 'admin', load: page('admin/AdminWithdrawalsPage.jsx') },
+  { path: '/admin/markets', title: 'Admin · Markets', layout: 'admin', access: 'admin', load: page('admin/AdminMarketsPage.jsx') },
   { path: '/admin/assets', title: 'Admin · Assets', layout: 'admin', access: 'admin', load: notBuilt('Admin assets'), stretch: true },
   { path: '/admin/audit-logs', title: 'Admin · Audit logs', layout: 'admin', access: 'admin', load: notBuilt('Admin audit logs'), stretch: true },
-  { path: '/admin/system', title: 'Admin · System', layout: 'admin', access: 'admin', load: page('admin/AdminSystemPage.js') },
+  { path: '/admin/system', title: 'Admin · System', layout: 'admin', access: 'admin', load: page('admin/AdminSystemPage.jsx') },
 
   // Anything else
   { path: '*', title: 'Page not found', layout: 'public', access: 'public', load: page('info/NotFoundPage.jsx') },

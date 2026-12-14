@@ -47,7 +47,7 @@ const freePort = () => new Promise((resolve) => {
  * so every check file begins from the seed data. `settings` are further
  * environment variables. Returns { base, stop, runScript, dataDir }.
  */
-export async function startServer(settings = {}) {
+export async function startServer(settings = {}, attempt = 1) {
   const port = await freePort();
   const storeDir = mkdtempSync(join(tmpdir(), 'orichal-check-'));
   const mongo = await MongoMemoryServer.create();
@@ -72,8 +72,22 @@ export async function startServer(settings = {}) {
     REDIS_PREFIX: `check:${basename(process.argv[1] ?? 'server').replace(/\.\w+$/, '')}:${randomBytes(3).toString('hex')}:`,
     ...settings,
   };
-  // Its request log is never read, so it goes nowhere: an unread pipe fills up and stalls the server
-  const child = spawn(process.execPath, [join(root, 'server', 'src', 'server.js')], { cwd: root, stdio: 'ignore', env });
+  const child = spawn(process.execPath, [join(root, 'server', 'src', 'server.js')], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], env });
+  // The server is ours once it says it listens on this port. Between freePort()
+  // and the server's listen(), another check file's server may take the same
+  // port, and then a health answer comes from that server, not this one: this
+  // server says the port is in use and stops, and the start is tried again on
+  // another port. The output is read to the end, so the pipe never fills up
+  // and stalls the server; nothing else of it is kept.
+  let listening = false;
+  let tail = '';
+  const mine = `listening on http://localhost:${port}`;
+  child.stdout.on('data', (chunk) => {
+    if (listening) return;
+    tail = (tail + chunk.toString()).slice(-400);
+    listening = tail.includes(mine);
+  });
+  child.stderr.resume();
   /** Runs a script of server/scripts on this server's database: { status, stdout }. */
   const runScript = (file) => spawnSync(process.execPath, [join(root, 'server', 'scripts', file)], { cwd: root, env, encoding: 'utf8' });
   const base = `http://localhost:${port}`;
@@ -89,14 +103,15 @@ export async function startServer(settings = {}) {
   for (let i = 0; i < 100; i += 1) {
     if (child.exitCode != null) break;
     try {
-      const res = await fetch(`${base}/api/v1/health`);
-      if (res.ok) return { base, stop, runScript, dataDir: storeDir };
+      const res = listening ? await fetch(`${base}/api/v1/health`) : null;
+      if (res?.ok) return { base, stop, runScript, dataDir: storeDir };
     } catch {
       // not up yet
     }
     await new Promise((r) => setTimeout(r, 100));
   }
   await stop();
+  if (child.exitCode != null && attempt < 3) return startServer(settings, attempt + 1);
   throw new Error('The server did not start (try npm run dev to see why)');
 }
 

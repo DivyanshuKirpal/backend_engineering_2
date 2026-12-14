@@ -19,7 +19,7 @@ export default function TradeLayout() {
   // made those elements and handed them over through their callback refs
   const [main, setMain] = useState(null);
   const [center, setCenter] = useState(null);
-  const layout = useMemo(() => main && ({ outlet: main, api: {} }), [main]);
+  const layout = useMemo(() => main && ({ outlet: main }), [main]);
   const context = useMemo(() => ({ headerCenter: center }), [center]);
   useRootClass('app-trade');
 

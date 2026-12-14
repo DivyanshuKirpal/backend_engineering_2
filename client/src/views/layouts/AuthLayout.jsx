@@ -13,7 +13,7 @@ export default function AuthLayout() {
   // made those elements and handed them over through their callback refs
   const [main, setMain] = useState(null);
   const [aside, setAside] = useState(null);
-  const layout = useMemo(() => main && ({ outlet: main, api: {} }), [main]);
+  const layout = useMemo(() => main && ({ outlet: main }), [main]);
   const context = useMemo(() => ({ aside }), [aside]);
   useRootClass('app-auth');
 

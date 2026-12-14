@@ -15,6 +15,7 @@ This guide explains the final phase, for a teammate getting ready for the final 
 9. [F8. Logging, health probes and the Nginx gateway](#f8-logging-health-probes-and-the-nginx-gateway)
 10. [F9. The signed-in pages in React, on Axios](#f9-the-signed-in-pages-in-react-on-axios)
 11. [F10. The trade page in React](#f10-the-trade-page-in-react)
+12. [F11. The admin pages in React, and the old view layer gone](#f11-the-admin-pages-in-react-and-the-old-view-layer-gone)
 
 ## F0. Close CE-2 and put the plan in the repo
 
@@ -1223,3 +1224,118 @@ By hand, on `npm run dev` at `/trade/BTC-USDT`:
 - **How does a socket event reach the screen?** The socket, then the book the presenter keeps (or the ticker store, for prices), the presenter's `changed()`, `usePresenter`, a render, and only the changed rows.
 - **Why compare the plot's text and not the object?** The presenter makes a new object on every change of the page. Comparing objects would redraw the chart on every book tick.
 - **Why a portal for the header's switcher?** Its state lives in the page, but it's drawn in the layout's header. A portal puts the elements there and keeps the component in the page's tree.
+
+## F11. The admin pages in React, and the old view layer gone
+
+F11 finishes the move to React:
+- **the seven admin pages** are React components, and their code is a chunk that only an admin's browser downloads;
+- **the old view layer is gone:** `dom.js` with its `h()`, `mountView.js`, `LegacyPage.jsx` and every old `.js` view, 107 files. The `ce2` tag keeps them.
+
+Every page of the app is now a React component on its unchanged presenter.
+
+### The words
+
+| Word | Meaning here |
+| --- | --- |
+| **Chunk** | One JavaScript file of the build. The browser downloads a chunk only when some code needs it |
+| **Code splitting** | Cutting the build into chunks, so a page downloads only the code it uses |
+| **Lazy loading** | Fetching a chunk at the moment it's needed, with `import()`, instead of with the first page |
+| **Strangler migration** | Replacing a system piece by piece while it keeps running, until nothing of the old one is left |
+
+### The files
+
+| File | What it is |
+| --- | --- |
+| [`pages/admin/`](../client/src/views/pages/admin/) | Dashboard, Users, User, KYC review, Withdrawals, Markets and System, as `.jsx` |
+| [`components/admin/`](../client/src/views/components/admin/) | StatCard, QueueCard, UserTable, UserDetail, KycReview, RejectReasonModal, WithdrawalQueueTable, MarketAdmin, SystemHealth |
+| [`components/charts/VolumeBarChart.jsx`](../client/src/views/components/charts/VolumeBarChart.jsx) | The dashboard's fourteen days of volume, drawn the way F10 draws the price chart |
+| [`components/ui/Pagination.jsx`](../client/src/views/components/ui/Pagination.jsx) | Previous, the page numbers, Next |
+| [`layouts/AdminLayout.jsx`](../client/src/views/layouts/AdminLayout.jsx) | Gives the page the top bar through the outlet context |
+| [`app/AdminPages.jsx`](../client/src/app/AdminPages.jsx) | Fetches the admin layout and pages, only once the guard has let an admin in |
+| [`app/pageModule.js`](../client/src/app/pageModule.js) | Loads a page's module and its style sheets, for both kinds of route |
+| [`vite.config.js`](../client/vite.config.js) | Puts the admin code in one chunk, `admin-[hash].js` |
+
+### The top bar: the outlet context again
+
+An admin page's title, tabs and buttons sit in the layout's top bar, outside `<main>`.
+- `AdminLayout` passes that element as `{ topbar }` through `<Outlet context>`.
+- The page renders its top bar into it with `createPortal`, as the trade page does with the header (F10).
+
+This replaces the old `layoutApi.topbar()`.
+
+The page's `h1` is in the top bar, so the layout tells Root to look for it in the body that holds both the top bar and `<main>`. After a navigation, focus now reaches the admin page's heading. The old admin pages never had that: Root looked in `<main>` only.
+
+### The volume chart
+
+The bars are drawn into the view's box by a layout effect, through a ref, and only when their numbers change, like the price chart (F10). The table view is ordinary React.
+
+### The admin chunk
+
+The build puts the admin layout, its sidebar and top bar, the seven pages, their components and their presenters into one chunk. `codeSplitting.groups` in `vite.config.js` does it, with `includeDependenciesRecursively: false`. The default would also pull in everything those files import, such as the shared fields and dialogs, and then the main bundle would load the admin chunk for everyone.
+
+| Build | JS files | All JS (gzip) | Main bundle (gzip) | Admin code |
+| --- | --- | --- | --- | --- |
+| F10 | 139 | 912 kB (330 kB) | 249 kB (76 kB) | in the main bundle and seven page chunks |
+| F11 | 85 | 807 kB (276 kB) | 241 kB (74 kB) | `admin-[hash].js`, 72 kB (21 kB), and eight tiny entry files |
+
+**Who downloads it:** only an admin. The guard decides first:
+
+```text
+/admin/…  ──▶  AdminRoute (in the main bundle)
+               ├── not signed in  ──▶ /login?next=…      nothing fetched
+               ├── a trader       ──▶ /markets, toast   nothing fetched
+               └── an admin       ──▶ AdminShell fetches the layout, AdminPage the page
+                                       (the admin chunk), then they render
+```
+
+- **Why not the router's `lazy()`?** React Router fetches a route's code as soon as the address matches, before any component renders, so before the guard could turn a trader away. The `admin-chunk` check caught it: a trader at `/admin` downloaded the chunk.
+- **Why load in an effect and not with `Suspense`?** When a suspended component's code arrives, React renders it again in a render it may throw away and start over. A page makes its presenter while it renders, so a restarted render could make two presenters and fetch everything twice. The `admin-kyc` check caught that under load: one document view was audited twice. In an effect, the code arrives, the state is set, and the page renders once, in an ordinary update.
+- **Leaving a page:** each admin route's element has its own key, so leaving a page unmounts it, and its presenter, at once.
+
+The `admin-chunk` check covers it:
+- a guest and a trader, browsing and at `/admin`, never request the admin code;
+- an admin requests the chunk once;
+- after a navigation, focus is on the page's `h1` in the top bar.
+
+### Hiding admin links is not security
+
+The guard and the chunk only decide what a browser shows and downloads. A trader could still send requests to `/api/v1/admin/…` by hand. The server is what stops them: every admin route runs `requireAuth` then `requireAdmin`, which reloads the user from the database and answers 403 to anyone who isn't an active admin. Code splitting saves the traders' bandwidth, and the server's `authorize` keeps the data safe.
+
+### Page numbers next to cursors
+
+The admin lists page by number: `GET /admin/users?page=2&limit=10` answers `{ items, page, total }`.
+- An admin works through a queue and jumps between pages, and the total says how many pages there are.
+- A trader's lists, deposits or orders, use cursors instead (F9), because new rows arrive at the top all the time and would shift the pages.
+
+### What the strangler migration bought
+
+From F5 to F11, the app worked after every milestone:
+- the React shell ran the old pages inside `LegacyPage`, and the pages moved over group by group (F6, F9, F10, F11);
+- each step was checked by the behaviour checks (591 in F5, 707 now), and by the markup comparison, which shows every page builds the same DOM as before;
+- nothing had to be rewritten in one go, and every commit could be deployed.
+
+### Two fixes to the tooling
+
+- **A check's server is the one it started.** The harness finds a free port, releases it, then starts the server on it. In between, another check file could take the same port, and then this file would test the other file's server. It happened once: `rate-limits` found no limits, because the other server ran without them. Now the harness waits for its own server to say it listens on its port, and tries another port if that server stops.
+- **Dates in the markup comparison.** Masked, "30 Nov" is "# Nov". The dashboard's fourteen days moved into December on 15 Dec, so the comparison now reads a day and its month as "# Mon" on both sides, as it already treated the chart's clock labels (F2).
+
+### How to check F11
+
+```powershell
+npm run build                                  # admin-[hash].js on its own
+npm run checks -- admin-chunk admin-dashboard admin-users admin-user-detail admin-kyc admin-withdrawals admin-markets admin-system --no-build
+npm run markup -- --compare
+```
+
+By hand:
+- sign in as the trader and open DevTools, Network, JS;
+- browse, then type `/admin`: no `admin-` file loads, and you land on the markets;
+- sign in as the admin: `admin-…js` loads once, with the dashboard.
+
+### Be ready to answer
+
+- **What are lazy routes and chunks?** Each page is fetched with `import()` the first time it's opened, so the first load carries only what the first page needs. The admin code is one chunk that loads only for admins.
+- **Why isn't hiding admin links security?** The client is in the user's hands, and anyone can send requests by hand. The server checks the role on every admin request (`requireAdmin`), and that check is the security.
+- **Why page numbers on the admin lists and cursors on the trader's?** Admins jump between pages of a known total. A trader's lists keep growing at the top, where page numbers would shift and repeat rows.
+- **What did the strangler migration buy?** A working, tested, deployable app after every step, instead of one big rewrite that works only at the end.
+- **Why does the guard come before the admin code loads?** So that a browser that isn't an admin's never downloads it. React Router's own lazy loading would fetch it as soon as the address matched.

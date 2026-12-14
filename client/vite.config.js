@@ -45,6 +45,26 @@ export default defineConfig({
     // A .map beside each bundle file, so DevTools on the live site opens the
     // original source files. The repository is public: they show nothing new
     sourcemap: true,
+    rolldownOptions: {
+      output: {
+        // The admin layout, its navigation, the admin pages, their components
+        // and presenters in one chunk of their own (F11). The router loads it
+        // only after the admin guard has let the visitor in, so only an
+        // admin's browser ever downloads it. Nothing outside the admin pages
+        // may import these modules, or the chunk would load for everyone;
+        // models/api/admin.api.js stays out, since the navbar uses it. The
+        // group holds only these modules: what they import from the rest of the
+        // app (React, the shared components) stays in the chunks everyone loads,
+        // or the main bundle would end up importing the admin chunk.
+        codeSplitting: {
+          groups: [{
+            name: 'admin',
+            includeDependenciesRecursively: false,
+            test: /[\\/]client[\\/]src[\\/](views[\\/](pages[\\/]admin|components[\\/]admin|components[\\/]charts[\\/]VolumeBarChart|components[\\/]navigation[\\/]Admin|layouts[\\/]AdminLayout)|presenters[\\/]admin[\\/])/,
+          }],
+        },
+      },
+    },
   },
   server: {
     port: 5173,

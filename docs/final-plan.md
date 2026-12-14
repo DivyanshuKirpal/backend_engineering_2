@@ -782,9 +782,9 @@ F10 · Trade
 
 F11 · Admin, and the old view layer removed
 
-- [ ] Seven admin pages in JSX; the admin chunk lazy
-- [ ] `dom.js`, `mountView.js`, `LegacyPage` and the `.js` views deleted
-- [ ] Note at the top of the frontend guide
+- [x] Seven admin pages in JSX; the admin chunk lazy
+- [x] `dom.js`, `mountView.js`, `LegacyPage` and the `.js` views deleted
+- [x] Note at the top of the frontend guide
 
 F12 · Vercel, CORS and Cloudinary
 
@@ -1269,3 +1269,53 @@ F14 · Documents and the final tag
      Under the dev server, `/trade/BTC-USDT` and `/trade/ETH-USDT` print no React warning or error through an interval change, a resize, a ladder pick, the phone's sheet and its header switcher.
 
   The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 699 in 28 files, 0 failures. `npm run markup -- --compare`: 34 routes, 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures; the 63 wallets of 56 people equal their 127 ledger entries.
+
+- **15 Dec 2026 · F11, the admin pages in React, and the old view layer removed.** What: the seven admin pages are React components on their unchanged presenters, and their code is a chunk that only an admin's browser downloads. `dom.js`, `mountView.js`, `LegacyPage.jsx` and the old `.js` views are gone. Every page of the app is React.
+
+  F10's CI run (`0f2169d`) was green: `lint` 17 s, `docker` 26 s, `test` 9 min 45 s. Render ran `0f2169d`.
+
+  Files and how:
+  - `pages/admin/`, as `.jsx`: AdminDashboardPage, AdminUsersPage, AdminUserDetailPage, AdminKycPage, AdminWithdrawalsPage, AdminMarketsPage and AdminSystemPage. Each renders its top bar with `createPortal` into the slot it gets from `useOutletContext()`. The user page sets the window's title from the loaded name, in an effect.
+  - `components/admin/`, as `.jsx`: StatCard, QueueCard, UserTable (UserFilters), UserDetail (UserProfileCard, UserActionsPanel, UserBalancesTable), KycReview (KycQueueTable, KycReviewPanel), RejectReasonModal, WithdrawalQueueTable, MarketAdmin (MarketAdminTable, MarketFormModal) and SystemHealth (HealthGrid, EngineStatusCard). Fixed slots and code pieces have keys from values, never from indexes.
+  - `components/charts/VolumeBarChart.jsx`: the bars drawn in a layout effect through a ref, as F10 draws the price chart. `components/ui/Pagination.jsx`.
+  - `layouts/AdminLayout.jsx`:
+    - the top bar's slot goes to the page as `{ topbar }` through `<Outlet context>`, which replaces `layoutApi.topbar()`;
+    - the layout context's `outlet` is the body holding the top bar and `<main>`, so Root finds the page's `h1`.
+
+    The other layouts lose their empty `api` slots, and `LayoutContext.js` says what is left.
+  - `app/router.jsx`:
+    - the admin routes put `AdminRoute` first, then `AdminShell` with the pages;
+    - each admin page's element is `<AdminPage key={row.path} row={row} />`;
+    - every page now runs in `ReactPage`.
+
+    `app/AdminPages.jsx` (new): `AdminShell` and `AdminPage` fetch the layout's and the page's module in an effect, render once they have arrived, and keep them for the next visit. `app/pageModule.js` (new): loads a page's module and style sheets, for both kinds of route. `app/routes.js` globs `.jsx` pages only.
+  - `client/vite.config.js`: `build.rolldownOptions.output.codeSplitting.groups`, one group, `admin`, which takes the admin pages, components, presenters, layout and navigation, with `includeDependenciesRecursively: false`.
+  - Deleted, 107 files:
+    - `views/dom.js`, `views/mountView.js`, `views/LegacyPage.jsx`;
+    - the 103 `.js` views that have their `.jsx`: pages, components and the old layouts;
+    - `components/ui/Table.js`, which nothing imported and which imported `dom.js`.
+
+    The comments that named them are reworded.
+  - `scripts/checks/admin-chunk.check.mjs` (new, 8 checks). `docs/frontend-guide.md`: a note at the top. `README.md`: the views are React, and the admin chunk.
+  - `scripts/checks/harness.mjs`: a check's server counts as started only once it has said it listens on its own port (its output is now read, to the end), and a start whose port another server took is tried again on another port, up to three times.
+  - `scripts/markup.mjs`: a day and its month ("# Nov", masked) compare as "# Mon" on both sides.
+
+  Decisions:
+  - **The guard comes before the admin code.** With the router's own `lazy()`, the first version of `admin-chunk` failed: a trader at `/admin` downloaded the layout and the admin chunk, because React Router fetches a matched route's code before any component renders. Now `AdminRoute` renders first, and only for an admin does it render the components that fetch the code.
+  - **The admin code loads in an effect, not with `Suspense`.** With `React.lazy` and `use()`, `admin-kyc` failed once in three runs under load: the KYC document was fetched, and audited, twice. When a suspended component's code arrives, React renders it in a retry, which it may throw away and restart, and a page makes its presenter while it renders. In an effect, the module arrives, state is set, and the page renders once, in an ordinary update. Three runs of the eight admin files together then passed.
+  - **The admin chunk holds only admin modules:** `includeDependenciesRecursively: false`. With the default, the group also took in the shared components the admin pages import, and the main bundle imported the admin chunk for everyone. `models/api/admin.api.js` stays out of the group, since the navbar presenter uses it.
+  - **Focus reaches the admin pages' `h1`,** which never happened with the old admin pages: Root looked for it in `<main>`, and their heading is in the top bar.
+  - **The checks' servers start on a port that is theirs.** The first full run failed `rate-limits`: its login, sign-up and anonymous limits never answered 429, while the file passed alone. `freePort()` frees the port it finds before the server binds it, so two check files can be handed the same one. The second server then fails to start, and its health check is answered by the first, whose limits are off. This was there from CE-2 and showed once in about ten full runs. Now a start waits for its own server's "listening on" line and retries on another port if the server stops.
+  - **Markup compares dates as "# Mon".** The baseline was recorded on 14 Dec, when the dashboard's fourteen days began on 30 Nov. On 15 Dec they begin on 1 Dec, and the first full run showed "# Nov" against "# Dec" on `/admin`. As with the chart's clock labels in F2, the dates are data, not markup.
+  - **Each admin route's element has its own key,** so leaving a page unmounts it at once, even while the next page's code is on its way. Without it, `admin-kyc`'s "leaving the page lets the image go" failed: React kept the KYC page while the Users page loaded.
+
+  Checks:
+  1. The seven admin files (152 checks) and `admin-chunk` (8) pass, three times together under load. The markup comparison shows no difference on the 34 routes.
+  2. `npm run build`: 85 JS files, 806.6 kB (276.1 kB gzipped), against 139 files and 912.2 kB (329.6 kB) in F10.
+     - The main bundle is 240.81 kB (74.45 kB), down from 249.12 kB (76.32 kB): the admin layout and navigation left it.
+     - `admin-[hash].js` is 72.41 kB (20.64 kB), with exactly the 27 admin modules, by its source map, plus eight entry files of 0.04 to 1.69 kB.
+
+     The `admin-chunk` check: a guest and a trader never request the admin code, browsing or at `/admin`, which still sends the trader to the markets with the toast; an admin requests the chunk once; after a navigation, focus is on the admin page's `h1`.
+  3. A search of `client/src` finds no import of `dom.js`, no `LegacyPage` or `mountView`, and no `h(` or `s(` view code. Lint is clean. Under Vite's dev server, as the admin, the seven pages and a user's page print no React warning or error.
+
+  The suites, on the second full run: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 707 in 29 files, 0 failures. `npm run markup -- --compare`: 34 routes, 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 14 s; the 63 wallets of 56 people equal their 127 ledger entries.

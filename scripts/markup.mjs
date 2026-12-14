@@ -84,13 +84,19 @@ function outline() {
 const CLOCK_TEXT = [/ > g\.chart-times > text$/];
 const clockLabel = (s) => typeof s === 'string' && /^(# [A-Z][a-z]{2}|#:#)$/.test(s);
 
+// Dates follow the calendar too: masked, "30 Nov" is "# Nov", and the
+// dashboard's fourteen days start in another month as the days go by. A day
+// and its month compare as "# Mon" on both sides, so only the markup counts.
+const DATE = /# (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g;
+const undated = (v) => JSON.stringify(v)?.replace(DATE, '# Mon');
+
 /** The differences between two outlines, as readable lines. */
 function differences(a, b, at = 'app', out = []) {
   const label = (o) => `${o.tag}${o.class ? `.${o.class.replace(/ /g, '.')}` : ''}`;
   for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
     if (key === 'children') continue;
     if (key === 'text' && CLOCK_TEXT.some((p) => p.test(at)) && clockLabel(a.text) && clockLabel(b.text)) continue;
-    if (JSON.stringify(a[key]) !== JSON.stringify(b[key])) out.push(`${at}: ${key} ${JSON.stringify(a[key])} → ${JSON.stringify(b[key])}`);
+    if (undated(a[key]) !== undated(b[key])) out.push(`${at}: ${key} ${JSON.stringify(a[key])} → ${JSON.stringify(b[key])}`);
   }
   const ka = a.children ?? [];
   const kb = b.children ?? [];
