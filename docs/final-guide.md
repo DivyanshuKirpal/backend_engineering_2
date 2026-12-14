@@ -257,6 +257,11 @@ The admin dashboard's volume chart labels its last 14 days with `lastFourteenDay
 4. The admin dashboard's day labels match the laptop's.
 5. After 15 idle minutes the next visit shows Render's loading page, then the app.
 
+What the live site showed when F2 closed:
+- Every check passed, the Render parts of F3, F4 and F5 included: the dashboard's days, the build's cache headers, the React shell and its guards.
+- After 16 idle minutes, Render's loading page (a 503 reading "SERVICE WAKING UP") showed within 6 s. The app followed at 33 s; the server had started again, as its uptime showed.
+- The `rt` cookie came back `Secure` and `SameSite=Strict`, and the socket ran on `wss://`.
+
 ### Be ready to answer
 
 - **What does Render do with a commit?** Waits for CI, builds it, starts it, checks its health, then switches traffic to it.
@@ -425,6 +430,7 @@ Without the proxy, a page on 5173 calling 4000 would be cross-origin.
 | `build.target: 'es2022'` | The start-up awaits at the top level of a module (`await` outside a function), which ES2022 allows |
 | `server.port: 5173`, `strictPort` | If 5173 is taken, Vite stops instead of moving to 5174 |
 | `server.proxy` | `/api`, `/health` and `/socket.io` (with `ws: true`, for the WebSocket) to `http://localhost:4000` |
+| `build.sourcemap: true` | A `.map` beside each bundle file: DevTools on the live site shows the original source files. Turned on when F2 closed; the repository is public, so they show nothing new |
 | `plugins: [react()]` | JSX and Fast Refresh for F5. Until React is installed, the dev server warns that it can't pre-bundle it; the build doesn't |
 
 **CSS edits without a reload.** Vite hot-updates only the files in its module graph, and the stylesheets in `public/` aren't in it. So at first a saved CSS edit did nothing until a reload. A small plugin in the config handles this, and runs only in the dev server (`apply: 'serve'`):

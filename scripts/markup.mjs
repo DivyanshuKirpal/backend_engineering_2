@@ -77,11 +77,19 @@ function outline() {
   return { title: document.title, app: walk(document.getElementById('app')) };
 }
 
+// Text that follows the clock: the price chart's time axis labels the candle
+// that crosses midnight with its date ("14 Dec") and the others with an hour
+// ("08:00"), so which comes first depends on when the page is drawn. Masked,
+// they are "# Mon" or "#:#": either one matches.
+const CLOCK_TEXT = [/ > g\.chart-times > text$/];
+const clockLabel = (s) => typeof s === 'string' && /^(# [A-Z][a-z]{2}|#:#)$/.test(s);
+
 /** The differences between two outlines, as readable lines. */
 function differences(a, b, at = 'app', out = []) {
   const label = (o) => `${o.tag}${o.class ? `.${o.class.replace(/ /g, '.')}` : ''}`;
   for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
     if (key === 'children') continue;
+    if (key === 'text' && CLOCK_TEXT.some((p) => p.test(at)) && clockLabel(a.text) && clockLabel(b.text)) continue;
     if (JSON.stringify(a[key]) !== JSON.stringify(b[key])) out.push(`${at}: ${key} ${JSON.stringify(a[key])} → ${JSON.stringify(b[key])}`);
   }
   const ka = a.children ?? [];

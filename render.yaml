@@ -1,6 +1,6 @@
 # The Render web service, as a Blueprint (Render: New > Blueprint > this repo).
 # It deploys a commit on main only after CI has passed for it. No secret lives
-# here: the three marked sync: false are typed into Render's dashboard once.
+# here: the values marked sync: false are typed into Render's dashboard once.
 
 services:
   - type: web
@@ -40,4 +40,8 @@ services:
       - key: JWT_ACCESS_SECRET
         sync: false
       - key: JWT_REFRESH_SECRET
+        sync: false
+      # The internal URL of the Key Value instance orichal-redis (free, Singapore), made
+      # in the dashboard and not declared here; Redis holds the caches from F7
+      - key: REDIS_URL
         sync: false

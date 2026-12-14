@@ -42,6 +42,9 @@ export default defineConfig({
     assetsDir: 'bundle',
     // The start-up awaits at the top level of a module
     target: 'es2022',
+    // A .map beside each bundle file, so DevTools on the live site opens the
+    // original source files. The repository is public: they show nothing new
+    sourcemap: true,
   },
   server: {
     port: 5173,

@@ -723,8 +723,8 @@ F2 · Online on Render
 
 - [x] `TRUST_PROXY`, `HTTPS_ORIGIN`, `commit` on the health route
 - [x] `render.yaml` with `checksPass`
-- [ ] Owner: Blueprint, secrets, `orichal-render`, Atlas outbound ranges
-- [ ] Cloud checks done; the URL in the README
+- [x] Owner: Blueprint, secrets, `orichal-render`, Atlas outbound ranges
+- [x] Cloud checks done; the URL in the README
 
 F3 · Docker Compose
 
@@ -980,3 +980,28 @@ F14 · Documents and the final tag
   The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 591 in 22 files, 0 failures. `npm run markup -- --compare`: 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.8 s; the 63 wallets equal their 127 ledger entries.
 
   Left for the owner: the same tree in React DevTools (check 2, read here from React's own fiber), and Render. No departures from the architecture declaration; the one change to the plan's wording, `LegacyPage`'s mount point, is explained above.
+
+- **14 Dec 2026 · F2 closed: the app on Render, and the checks F3, F4 and F5 left for it.** What: the owner made the service from the Blueprint, entered the three secrets (`MONGO_URI` with `/orichal-render`), added Render's outbound ranges to Atlas's Network Access, and made a free Key Value instance, `orichal-redis` in Singapore, whose internal URL is the service's `REDIS_URL` (for F7). The app runs at https://orichal.onrender.com. F5's CI run (`ec47848`) was green: `lint` 19 s, `docker` 20 s, `test` 7 min 1 s. Render then deployed it: `/api/v1/health` showed `ec47848`.
+
+  The cloud checks, by script and Chromium against the live site. None resets the demo data or reaches the database other than through the app.
+  1. Home, with React rendering `#app` and live prices on the ticker strip. Markets: four markets, and focus on the `h1` after the navigation. Then the demo trader signed in through the form with the code, placed a limit buy from the ticket ("Order placed"), and the admin, in a second browser context, saw the bid in the BTC/USDT book and the order on the trader's admin page.
+
+     The first run bid 0.37 under the best bid, and the bot taker filled the order before the admin looked (`filled`, not in the book). The check now bids half a percent lower, and the second run passed. Its order was then cancelled through the API, so the demo trader is as before.
+  2. A reload keeps the session. The `rt` cookie is `HttpOnly`, `Secure`, `SameSite=Strict`, path `/api/v1/auth`. The socket is on `wss://orichal.onrender.com/socket.io/`.
+  3. `/api/v1/health`: `ok`, `mongo: up`, commit `ec47848`.
+  4. After 16 idle minutes, the first visit got Render's loading page ("Render - Application loading", a 503 page reading "SERVICE WAKING UP") after 6 s. The app followed at 33 s, with its header drawn at 37 s. The health route then said the process had been up 22 s, so the service had slept and started again.
+  5. The laptop's `npm run dev` on `orichal`, beside `orichal-render`, in Compass: left for the owner, so as not to touch Atlas from here.
+
+  The Render parts the earlier milestones skipped:
+  - **F3:** the admin dashboard's 14 days on Render (30 Nov to 13 Dec) match the laptop's calendar (`TZ=Asia/Kolkata`).
+  - **F4:** `/` is the built `index.html` with `no-cache`, the bundle `public, max-age=31536000, immutable`; a deep link falls back to `index.html`; `/src` isn't served; the styles and fonts keep their URLs; HTTPS adds `upgrade-insecure-requests` and HSTS.
+  - **F5:** React renders `#app`; `/wallet` signed out goes to `/login?next=%2Fwallet`; the trader at `/admin` goes to `/markets` with the toast; no page errors.
+
+  Files and how:
+  - `client/vite.config.js`: `build.sourcemap: true`, at the owner's request. The CHO table's unit 3 names source maps, the repository is public so they expose nothing new, and they let DevTools on the live site open the original files. This reverses F4's decision. The build has 77 `.map` files beside its 77 bundle files (`dist`: 4.2 MB, 890 KB without them).
+  - `render.yaml`: `REDIS_URL` with `sync: false` and no value, like the secrets. The Key Value instance isn't declared there: the owner made it in the dashboard.
+  - `scripts/markup.mjs`: the comparison lets the price chart's time-axis labels match whether they read as a date ("# Dec") or an hour ("#:#"). The chart labels the candle that crosses midnight with its date and the others with an hour, so the first label depends on when the page is drawn: the evening run differed from the baseline on that one text and nothing else. Any other change there still counts.
+  - `README.md`: the live URL, and the free plan's sleep. `docs/final-guide.md`: what the live checks showed (F2), and `build.sourcemap` (F4).
+  - The checklist: F2's owner step and its cloud checks are ticked.
+
+  The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 591 in 22 files, 0 failures. `npm run markup -- --compare`: 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.8 s; the 63 wallets equal their 127 ledger entries. Left for the owner: check 5 (Compass). No departures.
