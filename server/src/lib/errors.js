@@ -31,3 +31,10 @@ export const unauthenticated = (message = 'Log in to continue.') => new ApiError
 export const forbidden = (message = 'You can\'t do that.') => new ApiError(403, 'FORBIDDEN', message);
 export const notFound = (message = 'Not found.') => new ApiError(404, 'NOT_FOUND', message);
 export const conflict = (message, details) => new ApiError(409, 'CONFLICT', message, details);
+
+/** 429: over a rate limit (section 4). The error handler sends Retry-After with the seconds to wait. */
+export function rateLimited(seconds) {
+  const err = new ApiError(429, 'RATE_LIMITED', `Too many requests. Try again in ${seconds} s.`, { retryAfter: seconds });
+  err.retryAfter = seconds;
+  return err;
+}

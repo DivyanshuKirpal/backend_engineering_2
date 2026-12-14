@@ -44,6 +44,17 @@ jobs:
       MONGOMS_DOWNLOAD_DIR: /home/runner/.cache/mongodb-binaries
       # The page shows times in local time, and the checks were written on laptops in India
       TZ: Asia/Kolkata
+    # A Redis server for the one step that runs the checks with REDIS_URL set (F7)
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -68,6 +79,12 @@ jobs:
         run: npm run check:data
       - name: Behaviour checks
         run: npm run checks
+      # The same server code again with Redis: the caches, the rate limits and the
+      # idempotency keys through Redis instead of the server's memory
+      - name: Rate limits and the API, with Redis
+        run: npm run checks -- rate-limits api --no-build
+        env:
+          REDIS_URL: redis://localhost:6379
       - name: Postman collection (Newman)
         run: npm run test:api
 

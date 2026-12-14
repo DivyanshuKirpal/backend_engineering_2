@@ -63,7 +63,8 @@ server/
 ├── data/                        git-ignored: store.json and uploads/ (identity images)
 ├── scripts/                     seed.js, check-ledger.js and explain.js (npm run seed, db:check-ledger, db:explain)
 └── src/
-    ├── server.js                starts the exchange, then the HTTP server and Socket.IO on PORT
+    ├── server.js                connects Redis (with REDIS_URL), starts the exchange, then the HTTP
+    │                            server and Socket.IO on PORT
     ├── app.js                   the middleware, in order: helmet, morgan (API lines only), JSON and
     │                            cookie parsing, /api/v1, the API's 404, the client's build (dist), the
     │                            index.html fallback, the error handler
@@ -75,7 +76,8 @@ server/
     │   ├── decimal.js           decimal strings to Decimal128 and back
     │   ├── cursor.js            keyset cursors for "load more" lists
     │   ├── validation.js        how a Zod rule carries its code and sentence, and how they become an answer
-    │   └── util.js              list paging, token lifetimes
+    │   ├── util.js              list paging, token lifetimes
+    │   └── redis.js             the one ioredis client with REDIS_URL, or none; up, down or off (F7)
     ├── middleware/
     │   ├── authenticate.js      the access token: sets req.user and req.session
     │   ├── requireAuth.js       401 without a signed-in user
@@ -84,12 +86,15 @@ server/
     │   ├── upload.js            Multer for the identity form: JPEG or PNG, 5 MB, real first bytes
     │   ├── notFound.js          an /api path with no route: 404 NOT_FOUND
     │   ├── failNext.js          the Simulator menu's "make the next request fail"
+    │   ├── rateLimit.js         section 4's rate limits: 429 RATE_LIMITED with Retry-After (F7)
     │   └── errorHandler.js      the only writer of error responses
     ├── model/                   MODEL: the data and the exchange
     │   ├── store.js             the working set: loaded from MongoDB, flushed back with $set bulk writes
     │   ├── seed.js              how the demo data is made, and how it fills MongoDB
     │   ├── documents.js         records to MongoDB documents and back, field by field
     │   ├── uploads.js           the identity images on disk
+    │   ├── cache.js             cache-aside for the market and asset lists, with invalidation (F7)
+    │   ├── idempotency.js       Idempotency-Key: the first answer, kept 24 h for a retry (F7)
     │   ├── schemas/             the Mongoose models: User, Session, Wallet, LedgerEntry, Order, Trade
     │   ├── services/            auth.service.js: registering and signing in against MongoDB;
     │   │                        token.service.js: the two JWTs and the refresh rotation;

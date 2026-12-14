@@ -65,6 +65,11 @@ export async function startServer(settings = {}) {
     DEMO_CONTROLS: 'true',
     TEST_ROUTES: 'true',
     DEMO_LATENCY: 'true', // some checks look for loading states
+    // Off, so the checks can sign in and trade as fast as they like; rate-limits.check turns them on
+    RATE_LIMITS: 'false',
+    // With REDIS_URL set (CI's Redis step), each server's keys start with their own
+    // prefix, so one file's cache and counters never reach the next
+    REDIS_PREFIX: `check:${basename(process.argv[1] ?? 'server').replace(/\.\w+$/, '')}:${randomBytes(3).toString('hex')}:`,
     ...settings,
   };
   // Its request log is never read, so it goes nowhere: an unread pipe fills up and stalls the server
@@ -140,9 +145,9 @@ const EXPECTED_STATUS = /^Failed to load resource: the server responded with a s
  * a few checks take (.screenshots/, git-ignored); without it they take none.
  * `browser: false` starts only the server, for checks that call the API alone.
  */
-export async function start({ viewport = { width: 1440, height: 900 }, permissions = [], browser: withBrowser = true } = {}) {
+export async function start({ viewport = { width: 1440, height: 900 }, permissions = [], browser: withBrowser = true, settings = {} } = {}) {
   const name = basename(process.argv[1]).replace(/\.check\.mjs$/, '');
-  const server = await startServer();
+  const server = await startServer(settings);
   const { base } = server;
   const browser = withBrowser ? await chromium.launch() : null;
   let context = null;

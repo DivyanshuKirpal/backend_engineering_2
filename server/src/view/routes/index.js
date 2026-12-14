@@ -11,18 +11,24 @@
 // In front of every route: wait for the exchange (a demo reset may be under
 // way), plus the mock's simulated network delay when DEMO_LATENCY is on; with
 // DEMO_CONTROLS, the fail-next switch; then authenticate, which finds out who is
-// asking. The private groups need a signed-in user, and /admin an admin.
+// asking, and the rate limits (F7). The private groups need a signed-in user,
+// and /admin an admin. Orders, deposits and withdrawals run once per
+// Idempotency-Key; the market and asset lists say X-Cache: HIT or MISS.
 
 import { Router } from 'express';
 import { mongoState } from '../../config/db.js';
 import { env } from '../../config/env.js';
+import { conflict } from '../../lib/errors.js';
+import { redisState } from '../../lib/redis.js';
 import { authenticate } from '../../middleware/authenticate.js';
 import { requireAdmin } from '../../middleware/authorize.js';
 import { failNext } from '../../middleware/failNext.js';
+import { rateLimit } from '../../middleware/rateLimit.js';
 import { requireAuth } from '../../middleware/requireAuth.js';
 import { kycImages } from '../../middleware/upload.js';
 import { validate } from '../../middleware/validate.js';
 import { whenReady } from '../../model/exchange/lifecycle.js';
+import * as idempotency from '../../model/idempotency.js';
 import { flush, flushState } from '../../model/store.js';
 import admin from '../../presenter/handlers/admin.js';
 import auth from '../../presenter/handlers/auth.js';
@@ -42,6 +48,10 @@ const ANSWER = { 200: ok, 201: created, 202: accepted, 204: noContent };
 
 // The routes that take a FormData body (multipart/form-data) instead of JSON
 const UPLOADS = { 'POST /kyc': kycImages };
+
+// The routes that take an Idempotency-Key (section 4): a retry with the same key
+// gets the first answer back instead of a second order, deposit or withdrawal
+const IDEMPOTENT = new Set(['POST /orders', 'POST /wallet/deposits', 'POST /wallet/withdrawals']);
 
 const LATENCY = { GET: [140, 380], WRITE: [220, 520] };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -87,17 +97,44 @@ function context(req, res) {
   };
 }
 
-function adapt(handler) {
+/**
+ * Runs a request at most once per Idempotency-Key and user (model/idempotency.js):
+ * the first claims the key, a retry gets the stored answer, and a retry while
+ * the first is still running is refused with 409. A request that fails gives
+ * the key back, so a retry runs it again.
+ */
+async function once(req, run) {
+  const key = req.get('idempotency-key');
+  if (!key || !req.user) return run();
+  const id = `idem:${req.user.id}:${key}`;
+  const claimed = await idempotency.claim(id);
+  if (claimed === 'running') throw conflict('A request with this Idempotency-Key is still being handled. Try again in a moment.');
+  if (claimed !== 'claimed') return claimed;
+  try {
+    const result = await run();
+    await idempotency.complete(id, result);
+    return result;
+  } catch (err) {
+    await idempotency.release(id);
+    throw err;
+  }
+}
+
+function adapt(handler, { idempotent = false } = {}) {
   return async (req, res) => {
-    let result;
-    try {
-      result = await handler(context(req, res));
-    } finally {
-      // What a write changed is in MongoDB before it is answered. A refused one
-      // may have changed something too, such as a count of failed logins.
-      if (req.method !== 'GET') await flush();
-    }
+    const run = async () => {
+      try {
+        return await handler(context(req, res));
+      } finally {
+        // What a write changed is in MongoDB before it is answered. A refused one
+        // may have changed something too, such as a count of failed logins.
+        if (req.method !== 'GET') await flush();
+      }
+    };
+    const result = idempotent ? await once(req, run) : await run();
     if (result.file) return file(res, result.file);
+    // A handler that read through the cache says whether it was a hit
+    if (result.cache) res.set('X-Cache', result.cache);
     const { status = 200, data } = result;
     const answer = ANSWER[status];
     if (!answer) throw new Error(`A handler returned status ${status}, which respond.js has no answer for`);
@@ -110,7 +147,7 @@ function mount(router, table) {
     const route = `${method} ${path}`;
     // An upload is read first: it fills req.body, which the schema then checks
     const before = [...(UPLOADS[route] ?? []), ...(VALIDATORS[route] ? [validate(VALIDATORS[route])] : [])];
-    router[method.toLowerCase()](path, ...before, adapt(handler));
+    router[method.toLowerCase()](path, ...before, adapt(handler, { idempotent: IDEMPOTENT.has(route) }));
   }
 }
 
@@ -122,6 +159,7 @@ apiRouter.get('/health', (req, res) => {
   ok(res, {
     status: 'ok',
     mongo: mongoState(),
+    redis: redisState(),
     flush: flushState(),
     uptimeSeconds: Math.round(process.uptime()),
     time: new Date().toISOString(),
@@ -135,6 +173,8 @@ const PRIVATE = ['/users', '/orders', '/trades', '/wallet', '/kyc', '/notificati
 apiRouter.use(exchangeReady);
 if (env.DEMO_CONTROLS) apiRouter.use(failNext);
 apiRouter.use(authenticate);
+// After authenticate, so a signed-in user's requests count as theirs
+if (env.RATE_LIMITS) apiRouter.use(rateLimit);
 apiRouter.use(PRIVATE, requireAuth);
 apiRouter.use('/admin', requireAuth, requireAdmin);
 if (env.DEMO_CONTROLS) {

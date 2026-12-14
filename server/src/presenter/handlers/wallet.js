@@ -78,17 +78,11 @@ export default [
     const { amount } = ctx.body;
     if (!money.fitsDecimals(amount, a.decimals)) throw badRequest(`${a.code} amounts have at most ${a.decimals} decimals.`, { amount: 'decimals' });
     if (money.gt(amount, a.demoDepositLimit)) throw badRequest(`Simulated deposits are at most ${grouped(a.demoDepositLimit)} ${a.code}.`, { amount: 'limit' });
-    const key = ctx.headers['idempotency-key'] ? `${user.id}|${ctx.headers['idempotency-key']}` : null;
-    if (key && db().idempotency[key]) {
-      const t = db().transactions.find((x) => x.id === db().idempotency[key]);
-      if (t) return { status: 201, data: { transaction: transactionDto(t), balance: wallet.balance(user.id, a.code) } };
-    }
     const address = db().addresses.find((x) => x.userId === user.id && x.asset === a.code)?.address ?? `sim-${a.code.toLowerCase()}-0000000000000000`;
     const t = newTransaction(user, {
       type: 'deposit', asset: a.code, amount: money.fixed(amount, a.decimals), fee: money.fixed('0', a.decimals),
       address, txHash: fakeHash(), status: 'completed',
     });
-    if (key) db().idempotency[key] = t.id;
     wallet.credit(user.id, a.code, amount, 'deposit', { refType: 'transaction', refId: t.id, time: t.createdAt });
     notify(user.id, 'deposit', 'Deposit completed', `${grouped(money.fixed(amount, a.code === 'USDT' ? 2 : a.decimals))} ${a.code} is in your wallet.`, '/wallet/history');
     persist();
@@ -114,18 +108,12 @@ export default [
       if (err.code === 'balance') throw new ApiError(422, 'INSUFFICIENT_BALANCE', `Not enough ${a.code} available.`, check.errors);
       throw badRequest(`Check the ${field}.`, check.errors);
     }
-    const key = ctx.headers['idempotency-key'] ? `${user.id}|${ctx.headers['idempotency-key']}` : null;
-    if (key && db().idempotency[key]) {
-      const t = db().transactions.find((x) => x.id === db().idempotency[key]);
-      if (t) return { status: 201, data: { transaction: transactionDto(t) } };
-    }
     const amount = money.fixed(ctx.body.amount, a.decimals);
     const t = newTransaction(user, {
       type: 'withdrawal', asset: a.code, amount, fee: money.fixed(a.withdrawFee, a.decimals),
       receiveAmount: money.fixed(money.sub(amount, a.withdrawFee), a.decimals),
       address: ctx.body.address, status: 'pending',
     });
-    if (key) db().idempotency[key] = t.id;
     wallet.lock(user.id, a.code, amount, 'withdrawal_lock', { refType: 'transaction', refId: t.id, time: t.createdAt });
     session.audit(ctx, user, 'wallet.withdrawal_requested', { targetType: 'transaction', targetId: t.id });
     persist();

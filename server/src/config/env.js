@@ -58,6 +58,14 @@ const schema = z.object({
   HTTPS_ORIGIN: z.enum(['true', 'false']).optional(),
   // Set by Render on every deploy: the commit that is running
   RENDER_GIT_COMMIT: z.string().optional(),
+  // Redis (F7): the caches, the rate limits and the idempotency keys. Unset, all
+  // three live in this process's memory instead, as on the laptop and in the checks
+  REDIS_URL: z.string().regex(/^rediss?:\/\//, 'must start with redis:// or rediss://').optional(),
+  // A prefix for every key this server writes, so servers sharing one Redis never
+  // read each other's keys (the checks give each file's server its own)
+  REDIS_PREFIX: z.string().max(60).default(''),
+  // The rate limits of section 4; the checks and Newman turn them off, except rate-limits
+  RATE_LIMITS: flag('true'),
 }).refine((e) => e.JWT_ACCESS_SECRET !== e.JWT_REFRESH_SECRET, {
   path: ['JWT_REFRESH_SECRET'],
   message: 'must be different from JWT_ACCESS_SECRET',

@@ -11,6 +11,7 @@ This guide explains the final phase, for a teammate getting ready for the final 
 5. [F4. Vite builds the client](#f4-vite-builds-the-client)
 6. [F5. The React shell](#f5-the-react-shell)
 7. [F6. React pages: sign-in, home, markets and information](#f6-react-pages-sign-in-home-markets-and-information)
+8. [F7. Redis: cache, rate limits and idempotency keys](#f7-redis-cache-rate-limits-and-idempotency-keys)
 
 ## F0. Close CE-2 and put the plan in the repo
 
@@ -777,3 +778,120 @@ At `/register`: every field's error, and the strength meter as you type.
 - **What do keys do, and what do index keys break?** They tell React which item is which between renders. Index keys follow positions, not items, so after a sort or an insert React updates the wrong elements, and their focus and state go with them.
 - **How does a sign-in reach the token?** The form's `submit` calls the presenter, which posts to `/api/v1/auth/login`, and the 2FA code if needed. The server answers with the access token and sets the `rt` refresh cookie (`HttpOnly`). `startUser` keeps the access token in memory (`http.js`), and the session store's change re-renders whatever reads `useSession()`.
 - **How does the Log in page fill the layout's left panel?** Through the outlet context: AuthLayout gives the page its aside element, and the page renders into it with `createPortal`.
+
+## F7. Redis: cache, rate limits and idempotency keys
+
+F7 gives the server a **Redis** store for three jobs: a cache for the market and asset lists, the counters behind the rate limits, and the idempotency keys that make a retried order safe. Redis is optional:
+- with `REDIS_URL` set (Docker, Render, one CI step), the three jobs use Redis;
+- without it (the laptop's `npm run dev`, the checks), each falls back to the server's memory, so nothing on the laptop needs Docker.
+
+### The words
+
+| Word | Meaning here |
+| --- | --- |
+| **Redis** | An in-memory key-value store: very fast reads and writes, keys that can expire on their own (a TTL), and atomic commands such as "set this key only if it doesn't exist" |
+| **TTL** | Time to live: after so many seconds Redis deletes the key by itself |
+| **Cache-aside** | The code asks the cache first; on a miss it reads the source, then stores a copy in the cache |
+| **Invalidation** | Deleting a cached copy when the source changes, so the next read is fresh |
+| **Rate limit** | At most N requests in a period for one IP, user or email; over it, `429 Too Many Requests` |
+| **Idempotency key** | A unique id the client sends with a request it may retry, so the server can recognise the retry |
+| **Valkey** | An open-source fork of Redis, made when Redis changed its licence in 2024. It speaks the same protocol, so ioredis can't tell the difference. Render's Key Value service is built on it |
+
+### One client: [`lib/redis.js`](../server/src/lib/redis.js)
+
+`connectRedis()` makes one ioredis client when `REDIS_URL` is set. The settings that matter:
+
+| Setting | What it does |
+| --- | --- |
+| `enableOfflineQueue: false` | While Redis is down, a command fails at once instead of waiting in a queue, so a request is never held up by Redis |
+| `retryStrategy` | Tries to connect again after 0.5 s, 1 s, 1.5 s, and then every 5 s, for as long as it takes |
+| `keyPrefix` (`REDIS_PREFIX`) | Puts a prefix on every key, so the checks' servers can share one Redis without reading each other's keys |
+
+- The log says "Redis is up" or "Redis is down: ECONNREFUSED" once per change, never the URL.
+- `/api/v1/health` adds `redis: up | down | off`.
+- `server.js` waits up to 3 s for Redis at start-up, then starts with it or without it.
+
+### The cache: [`model/cache.js`](../server/src/model/cache.js)
+
+```js
+const { value, hit } = await cached('cache:markets', 30, () => /* read the markets */);
+```
+
+- **Cache-aside:** read the key. On a hit, return the copy. On a miss, call `load()`, store the result with `SET … EX 30` (30 s), and return it. The handler returns `cache: 'HIT'` or `'MISS'`, and the adapter sets the `X-Cache` header: handlers never touch Express.
+- **What is cached:**
+  - `GET /assets`: `cache:assets` for 300 s.
+  - `GET /markets`: `cache:markets` for 30 s, holding each market's rules and status. The live ticker is added to every answer, so no price is ever 30 s old.
+- **Invalidation:** an admin's market change (`PATCH /admin/markets/:symbol`), the demo reset and every start-up delete both keys, so the next read is a miss with fresh data.
+- **When Redis fails:** an error counts as a miss. The request reads the source and still answers.
+
+**Cache-aside, write-through, write-behind:**
+- *Cache-aside* (ours): the code fills the cache on a miss, and the cache only ever holds copies. Simple, and the cache can disappear without losing anything.
+- *Write-through:* every write goes to the cache and to the database together. Reads are always fresh, but every write pays twice.
+- *Write-behind:* writes go to the cache first, and the cache writes to the database later. Fast writes, but a crash can lose them.
+
+### Rate limits: [`middleware/rateLimit.js`](../server/src/middleware/rateLimit.js)
+
+| Rule | Limit | Counted for |
+| --- | --- | --- |
+| `POST /auth/login` | 5 a minute | each IP and email together |
+| `POST /auth/login/2fa` | 5 a minute | each login ticket |
+| `POST /auth/register` | 10 an hour | each IP |
+| `POST /orders`, `DELETE /orders` | 10 a second | each user, placing and cancelling together |
+| `POST /wallet/deposits` | 5 a minute | each user |
+| anything else | 120 a minute, or 600 when nobody is signed in | each user, or each IP |
+
+- **How a limit refuses:** over a limit, the request gets `429 RATE_LIMITED` (through `ApiError`), and `Retry-After` says how many seconds to wait.
+- **Fixed windows:** `rate-limiter-flexible` counts with fixed windows. The first request starts a window as long as the rule's period, the key `rl:{rule}:{id}` counts the requests in it, and the key expires when the window ends.
+- **Why Redis:** with two or more API instances behind a load balancer, counters in each process's memory would let a client make N requests per instance. In Redis, every instance increments the same counter.
+- **The insurance limiter:** if Redis fails, an in-memory limiter counts instead, so the limits still hold, per process, until Redis is back.
+- **Switching them off:** `RATE_LIMITS=false` turns them off. The checks and Newman set it, because they sign in and trade faster than any person; `rate-limits.check.mjs` turns them on to test them.
+
+### Idempotency keys: [`model/idempotency.js`](../server/src/model/idempotency.js)
+
+A phone on a train sends "buy 0.001 BTC", and the answer is lost on the way back. The app sends the request again. Without a key, the user would own two orders. With the same `Idempotency-Key` on both:
+
+1. The first request **claims** `idem:{userId}:{key}` with `SET key running EX 60 NX`. `NX` sets the key only if it doesn't exist, in one atomic step. So of two requests with one key, however close together and on whichever instance, exactly one wins.
+2. When it is done, the server stores its answer, the status and the body, for 24 h.
+3. A retry finds the stored answer and gets it back word for word. No second order is made.
+4. A retry while the first is still running gets `409 CONFLICT`: try again in a moment.
+5. A request that fails gives its key back, so a retry runs it again.
+
+- **Where it applies:** the adapter does this for `POST /orders`, `POST /wallet/deposits` and `POST /wallet/withdrawals`. The keys used to live in the JSON store; now they're in Redis, or in memory without it.
+- **Why the "running" mark lasts only 60 s:** a request cut off by a crash doesn't block its key for a day.
+
+### Docker, CI and Render
+
+- **Docker:** a `redis` service (`redis:7-alpine`) runs with [`infra/redis/redis.conf`](../infra/redis/redis.conf):
+  - `appendonly yes`: every write also goes to a file, so a restart keeps the keys;
+  - `maxmemory 64mb` with `volatile-lru`: when full, Redis drops the least recently used key that has a TTL.
+
+  It has a volume and a `redis-cli ping` healthcheck. `api` waits for it and gets `REDIS_URL=redis://redis:6379`.
+- **CI:** the test job starts a Redis service. One more step runs `rate-limits` and `api` with `REDIS_URL` set, so the Redis path is tested on every push, not only the memory path.
+- **Render:** the owner made a free Key Value instance (`orichal-redis`, Singapore) and put its internal URL in `REDIS_URL`. A free instance keeps its data in memory only, so a restart empties it, and that costs nothing here:
+  - the caches fill again on the next miss;
+  - the counters start fresh windows;
+  - an idempotency key only needs to outlive a retry, which comes within seconds.
+- **The demo collection:** [`docs/postman/rate-limits.postman_collection.json`](postman/rate-limits.postman_collection.json) shows the three in Postman: `X-Cache: HIT` on the second read, a login refused with 429 on the sixth try, and an order sent twice with one key.
+
+### How to check F7
+
+```powershell
+npm run checks -- rate-limits                          # in memory: 20 checks
+docker compose up --build -d --wait
+curl.exe -i http://localhost:8080/api/v1/markets        # X-Cache: MISS
+curl.exe -i http://localhost:8080/api/v1/markets        # X-Cache: HIT
+docker compose exec redis redis-cli --scan             # cache:markets, rl:…, idem:…
+docker compose exec redis redis-cli ttl cache:markets  # at most 30
+docker compose stop redis                              # the app goes on; health: redis down
+docker compose start redis
+```
+
+### Be ready to answer
+
+- **Cache-aside, write-through, write-behind?** Cache-aside fills the cache on a miss and only ever holds copies. Write-through writes the cache and the database together. Write-behind writes the cache first and the database later. Ours is cache-aside, so losing the cache loses nothing.
+- **How does a cached copy stay right?** Each key has a TTL (30 s, 300 s), and every admin change deletes both keys, so the next read is fresh.
+- **Why not cache the ticker?** It changes several times a second. A 30-second copy would show an old price, so the live ticker is added to every answer.
+- **Why keep the counters in Redis?** With several API instances, counters in each process would multiply the limit by the number of instances. Redis is one counter all of them share.
+- **What is a fixed window, and what is the insurance limiter?** The first request starts a window as long as the rule's period, and the count resets when it ends. If Redis fails, the insurance limiter counts in memory instead.
+- **How does an idempotency key stop a double order?** The first request claims `idem:{userId}:{key}` with `SET NX`, which only one request can win. It then stores its answer, and a retry gets that answer back instead of placing a second order.
+- **What is Valkey, and what does a free Key Value instance lose on a restart?** Valkey is the open-source fork of Redis that Render's Key Value runs. A free instance holds its data in memory, so a restart loses the caches, the counters and the keys. All three rebuild themselves or only matter for seconds.

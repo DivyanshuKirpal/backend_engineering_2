@@ -27,6 +27,24 @@ services:
       # Compass on this laptop only: mongodb://localhost:27017/?directConnection=true
       - "127.0.0.1:27017:27017"
 
+  redis:
+    # The caches, the rate-limit counters and the idempotency keys (F7)
+    image: redis:7-alpine
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      # The append-only file: the keys survive a restart
+      - redis-data:/data
+      - ./infra/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    ports:
+      # redis-cli or RedisInsight on this laptop only: redis://localhost:6379
+      - "127.0.0.1:6379:6379"
+    restart: unless-stopped
+
   api:
     build: .
     # The two JWT secrets, from the same file as npm run dev; the values below win over it
@@ -34,6 +52,7 @@ services:
     environment:
       # The service name is the host name: Compose's DNS finds the mongo container
       MONGO_URI: mongodb://mongo:27017/orichal?replicaSet=rs0
+      REDIS_URL: redis://redis:6379
       NODE_ENV: production
       # Plain http on localhost: no upgrade-insecure-requests
       HTTPS_ORIGIN: "false"
@@ -44,6 +63,8 @@ services:
       TZ: Asia/Kolkata
     depends_on:
       mongo:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:4000/api/v1/health > /dev/null || exit 1"]
@@ -62,3 +83,4 @@ volumes:
   mongo-data:
   mongo-config:
   api-data:
+  redis-data:

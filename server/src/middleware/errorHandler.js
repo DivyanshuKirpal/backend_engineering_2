@@ -68,6 +68,8 @@ export function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
 
   const answer = answerTo(err);
+  // Over a rate limit: how many seconds to wait before trying again
+  if (err instanceof ApiError && err.retryAfter) res.set('Retry-After', String(err.retryAfter));
   if (answer) return fail(res, ...answer);
 
   // Anything else is a fault in the server. The stack goes to the server's

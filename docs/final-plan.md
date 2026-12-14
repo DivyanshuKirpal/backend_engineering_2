@@ -757,10 +757,10 @@ F6 · Sign-in, home, markets and information
 
 F7 · Redis
 
-- [ ] `redis.js`, `cache.js`; assets and markets cached and invalidated; `X-Cache`
-- [ ] Rate limits with fallback; `RATE_LIMITS`; `rate-limits` check
-- [ ] Idempotency keys in Redis
-- [ ] Compose `redis`; CI's Redis step; Render Key Value; demo collection
+- [x] `redis.js`, `cache.js`; assets and markets cached and invalidated; `X-Cache`
+- [x] Rate limits with fallback; `RATE_LIMITS`; `rate-limits` check
+- [x] Idempotency keys in Redis
+- [x] Compose `redis`; CI's Redis step; Render Key Value; demo collection
 
 F8 · Logging, probes and Nginx
 
@@ -1041,3 +1041,63 @@ F14 · Documents and the final tag
      - **Register:** each field and the tick box shows its error; the strength meter goes from "Too weak" to "Strong"; the tick box is controlled. The aside's "10,000" is drawn by the page through the outlet context. No page errors.
 
   The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 644 in 24 files, 0 failures. `npm run markup -- --compare`: 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.7 s; the 63 wallets equal their 127 ledger entries. No departures.
+
+- **14 Dec 2026 · F7, Redis for the caches, the rate limits and the idempotency keys.** What: Redis holds the market and asset caches, the rate-limit counters and the idempotency keys, under the keyspace of the declaration's section 3. Without `REDIS_URL`, the same three run in the server's memory. F6's CI run (`b52bba7`) was green (`lint` 14 s, `docker` 19 s, `test` 6 min 52 s), and Render ran `b52bba7`. Files and how:
+  - Dependencies: `ioredis` 6.2.0, `rate-limiter-flexible` 11.7.1.
+  - `lib/redis.js` (new): one ioredis client when `REDIS_URL` is set, with:
+    - the key prefix `REDIS_PREFIX`;
+    - no offline queue and one retry per command, so a command fails at once while Redis is down;
+    - reconnection every 0.5 s to 5 s, for as long as it takes.
+
+    It logs each change of state once, with only an error's code ("Redis is down: EAI_AGAIN", "Redis is up"), since a message may name the host. `server.js` connects it first and waits up to 3 s, then starts with Redis or without it; a stop quits it. `config/env.js`: `REDIS_URL` (`redis://` or `rediss://`), `REDIS_PREFIX`, and `RATE_LIMITS` (default `true`). `/api/v1/health` adds `redis: up | down | off`.
+  - `model/cache.js` (new): `cached(key, ttl, load)` is cache-aside, and a Redis error counts as a miss. Without Redis, a `Map` holds JSON copies with the same expiry. `invalidate(...keys)` deletes keys.
+
+    `handlers/markets.js`: `GET /assets` reads through `cache:assets` (300 s), and `GET /markets` through `cache:markets` (30 s), which holds each market's rules and status; the live ticker is added to every answer. Handlers return `cache: 'HIT' | 'MISS'`, and the adapter sets `X-Cache`. Both keys are deleted by `PATCH /admin/markets/:symbol` (`handlers/admin.js`), the demo reset and every start-up (`lifecycle.js`). No admin route edits an asset in this build.
+  - `middleware/rateLimit.js` (new): the plan's rules. Each request counts against one rule, its route's own or the global one:
+    - login, 5 a minute for each IP and email;
+    - 2FA codes, 5 a minute for each ticket;
+    - register, 10 an hour for each IP;
+    - placing and cancelling orders, 10 a second for each user;
+    - deposits, 5 a minute for each user;
+    - everything else, 120 a minute for each user, or 600 a minute for each IP when nobody is signed in.
+
+    The keys are `rl:{rule}:{id}`. `RateLimiterRedis` runs with `rejectIfRedisNotReady` and a `RateLimiterMemory` insurance limiter; without Redis, `RateLimiterMemory` alone. Over a limit, `lib/errors.js`'s `rateLimited(seconds)` gives `429 RATE_LIMITED` with `details.retryAfter`, and `errorHandler.js` sends `Retry-After`. The middleware is mounted after `authenticate` unless `RATE_LIMITS=false`.
+  - `model/idempotency.js` (new):
+    - `claim` takes `idem:{userId}:{key}` with `SET … EX 60 NX` (a "running" mark);
+    - `complete` stores `{ status, data }` for 24 h;
+    - `release` forgets the key after a failure;
+    - without Redis, or while it is down, a `Map` in this process does the same.
+
+    The adapter in `view/routes/index.js` runs `POST /orders`, `POST /wallet/deposits` and `POST /wallet/withdrawals` once per key and user: a retry gets the stored answer, and a retry while the first runs gets `409 CONFLICT`. `engine.place` and the two wallet handlers lost their JSON-store lookups, and `idempotency` left `FILE_KEYS` and the seed. An order's `clientOrderId` is still its key.
+  - `scripts/checks/harness.mjs`: the servers run with `RATE_LIMITS=false` and a `REDIS_PREFIX` of their own (`check:<file>:<random>:`); `start({ settings })` passes settings to the server. `scripts/checks/rate-limits.check.mjs` (new, 20 checks) runs with the limits on: the caches and their invalidation, every rule's 429 with `Retry-After`, and the idempotency keys.
+  - `docker-compose.yml`: a `redis` service (`redis:7-alpine`, `infra/redis/redis.conf`: `appendonly yes`, `maxmemory 64mb`, `volatile-lru`, `bind 0.0.0.0` and `protected-mode no` inside Docker's network). It has the `redis-data` volume, a `redis-cli ping` healthcheck, and the port on `127.0.0.1:6379`. `api` gets `REDIS_URL=redis://redis:6379` and waits for a healthy `redis`.
+  - `.github/workflows/ci.yml`: the test job gets a `redis:7-alpine` service, and one more step runs `rate-limits` and `api` with `REDIS_URL` set.
+  - `docs/postman/rate-limits.postman_collection.json` (new), outside `test:api`: `X-Cache` on the second read, a login refused on the sixth try, and an order sent twice with one key.
+  - `server/.env.example`: `REDIS_URL`, `REDIS_PREFIX` and `RATE_LIMITS`. `README.md`: the `redis` service. `server/README.md`: the new files. `docs/final-guide.md`: the F7 section. `render.yaml` has listed `REDIS_URL` since F2 closed, and the owner set it.
+
+  Decisions:
+  - **The rules are the plan's list as written.** The declaration also has forgot-password (not built) and verification emails (3 an hour per user), which here fall under the global 120 a minute.
+  - **The "running" mark lasts 60 s, a stored answer 24 h.** A request cut off by a crash then doesn't block its key for a day. A request that fails gives its key back.
+  - **A retry now gets the first answer word for word,** as the plan says. Before, it got the order's current state. The API check and the Postman collection look at the status and the order's id, which are the same either way.
+  - **Redis's port is published on `127.0.0.1`,** as Mongo's is, for `redis-cli` and for running the checks with Redis from the laptop.
+  - **Check 3 ran on the harness's server and Docker, not `npm run dev`.** `npm run dev` would have signed in against Atlas (`orichal`), and the owner asked that Atlas be left alone. The harness's server has its own in-memory database.
+
+  Checks:
+  1. **Without `REDIS_URL`:** `rate-limits` passes in memory, with `X-Cache` on both lists; the full run passes with the limits off.
+  2. **Docker, with `docker compose up --build`:**
+     - `GET /api/v1/markets` twice gives `MISS`, then `HIT`;
+     - `redis-cli --scan` lists `cache:markets`, with a TTL of 29;
+     - the admin halts ETH, and the next read is a `MISS` with `halted`; ETH then resumed.
+  3. **Six logins with one email inside a minute:** the sixth is `429 RATE_LIMITED` with `Retry-After`, on the harness's server and in Docker.
+  4. **`POST /orders` twice with one `Idempotency-Key`:** the same response and one order; `idem:<userId>:<key>` has a TTL of 86,400.
+  5. **`docker compose stop redis`:**
+     - health says `redis: down`;
+     - the markets load, each read a `MISS`;
+     - the login limit holds in memory (five 401s, then 429);
+     - an order goes through;
+     - the log says "Redis is down: EAI_AGAIN".
+
+     After `start`: "Redis is up", health `up`, and the cache hits again.
+  6. **With Redis on the laptop** (`REDIS_URL=redis://localhost:6379`), `rate-limits` (20) and `api` (148) pass. Their keys were in Redis under each file's prefix, then deleted. Newman on the demo collection: 15 requests, 13 assertions, 0 failed. CI's Redis step and Render's `HIT` follow from the push.
+
+  The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 664 in 25 files, 0 failures. `npm run markup -- --compare`: 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.9 s; the 63 wallets equal their 127 ledger entries. No departures.

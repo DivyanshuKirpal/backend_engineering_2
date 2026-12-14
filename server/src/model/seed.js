@@ -17,10 +17,13 @@ const SEED_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..',
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 export const VERSION = 1;
 
-/** The parts of the working set that live in STORE_FILE; the rest is in MongoDB (documents.js, MODELS). */
+/**
+ * The parts of the working set that live in STORE_FILE; the rest is in MongoDB
+ * (documents.js, MODELS). Idempotency keys left the file in F7: they live in
+ * Redis, or in the server's memory without it (model/idempotency.js).
+ */
 export const FILE_KEYS = [
   'meta', 'assets', 'markets', 'transactions', 'kyc', 'audit', 'notifications', 'addresses', 'stats', 'health',
-  'idempotency',
 ];
 
 const SEED_FILES = {
@@ -129,7 +132,6 @@ export async function buildSeed() {
     addresses: s.addresses.items,
     stats: s.stats,
     health: s.health,
-    idempotency: {},
   };
 }
 

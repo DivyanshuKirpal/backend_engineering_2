@@ -8,6 +8,7 @@
 // does the same over fresh seed data. Every API request first awaits
 // whenReady(), so none reaches an exchange halfway through a reset.
 
+import { MARKET_KEYS, invalidate } from '../cache.js';
 import * as store from '../store.js';
 import * as engine from './engine.js';
 import * as market from './market.js';
@@ -18,6 +19,8 @@ let ready = null;
 export function start() {
   ready ??= (async () => {
     await store.open();
+    // A cached market or asset list may be from before a restart that changed the data
+    await invalidate(...MARKET_KEYS);
     await market.init();
     market.start();
     engine.replayPending();
@@ -34,6 +37,7 @@ export async function reset() {
     market.clear();
     session.forgetTickets();
     await store.reset();
+    await invalidate(...MARKET_KEYS);
     await market.init();
     market.start();
     engine.replayPending();

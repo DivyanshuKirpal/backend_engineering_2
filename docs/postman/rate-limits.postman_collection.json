@@ -1,0 +1,166 @@
+{
+  "info": {
+    "name": "Orichal: caches, rate limits and idempotency keys (F7)",
+    "description": "A short demo of F7, outside npm run test:api: the X-Cache header on the market and asset lists, a login refused with 429 RATE_LIMITED and Retry-After, and an order sent twice with one Idempotency-Key. Run it with the local environment (docs/postman/local.postman_environment.json) against npm run dev or Docker (set baseUrl to http://localhost:8080), with the rate limits on (RATE_LIMITS isn't false). In Docker, docker compose exec redis redis-cli --scan shows the keys it leaves.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Markets, read once",
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/markets", "host": ["{{baseUrl}}"], "path": ["api", "v1", "markets"] } },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('200', () => pm.response.to.have.status(200));",
+          "pm.test('says whether the cache had it', () => pm.expect(['HIT', 'MISS']).to.include(pm.response.headers.get('X-Cache')));",
+          "pm.test('every market has its live ticker', () => pm.response.json().data.markets.forEach((m) => pm.expect(m.ticker.last).to.be.a('string')));"
+        ] }
+      }]
+    },
+    {
+      "name": "Markets, read again: from the cache",
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/markets", "host": ["{{baseUrl}}"], "path": ["api", "v1", "markets"] } },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('X-Cache: HIT (cache:markets keeps the list for 30 s)', () => pm.expect(pm.response.headers.get('X-Cache')).to.equal('HIT'));"
+        ] }
+      }]
+    },
+    {
+      "name": "Assets, twice: the second from the cache",
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/assets", "host": ["{{baseUrl}}"], "path": ["api", "v1", "assets"] } },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "const seen = Number(pm.collectionVariables.get('assetReads') || 0) + 1;",
+          "pm.collectionVariables.set('assetReads', seen);",
+          "if (seen === 1) postman.setNextRequest('Assets, twice: the second from the cache');",
+          "else pm.test('X-Cache: HIT (cache:assets keeps the list for 300 s)', () => pm.expect(pm.response.headers.get('X-Cache')).to.equal('HIT'));"
+        ] }
+      }]
+    },
+    {
+      "name": "A wrong password, until 429",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"email\": \"nobody@orichal.app\", \"password\": \"not-the-password\" }" },
+        "url": { "raw": "{{baseUrl}}/api/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "// Five a minute for one IP and email: tries 1 to 5 are answered (401), the sixth is refused",
+          "const tries = Number(pm.collectionVariables.get('loginTries') || 0) + 1;",
+          "pm.collectionVariables.set('loginTries', tries);",
+          "if (pm.response.code === 401 && tries < 10) {",
+          "  postman.setNextRequest('A wrong password, until 429');",
+          "} else {",
+          "  pm.test('429 RATE_LIMITED', () => {",
+          "    pm.response.to.have.status(429);",
+          "    pm.expect(pm.response.json().error.code).to.equal('RATE_LIMITED');",
+          "  });",
+          "  pm.test('Retry-After says how many seconds to wait', () => pm.expect(Number(pm.response.headers.get('Retry-After'))).to.be.within(1, 60));",
+          "  pm.test('on the sixth try', () => pm.expect(tries).to.equal(6));",
+          "}"
+        ] }
+      }]
+    },
+    {
+      "name": "Trader: log in",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"email\": \"{{traderEmail}}\", \"password\": \"{{demoPassword}}\" }" },
+        "url": { "raw": "{{baseUrl}}/api/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('asks for the code', () => pm.expect(pm.response.json().data.requires2fa).to.equal(true));",
+          "pm.collectionVariables.set('ticket', pm.response.json().data.loginTicket);"
+        ] }
+      }]
+    },
+    {
+      "name": "Trader: the code",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"loginTicket\": \"{{ticket}}\", \"code\": \"{{traderCode}}\" }" },
+        "url": { "raw": "{{baseUrl}}/api/v1/auth/login/2fa", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login", "2fa"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('200', () => pm.response.to.have.status(200));",
+          "pm.collectionVariables.set('token', pm.response.json().data.accessToken);",
+          "pm.collectionVariables.set('key', pm.variables.replaceIn('{{$guid}}'));"
+        ] }
+      }]
+    },
+    {
+      "name": "An order with an Idempotency-Key",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Idempotency-Key", "value": "{{key}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"market\": \"BTC-USDT\", \"side\": \"buy\", \"type\": \"limit\", \"price\": \"30000.00\", \"quantity\": \"0.00100\" }" },
+        "url": { "raw": "{{baseUrl}}/api/v1/orders", "host": ["{{baseUrl}}"], "path": ["api", "v1", "orders"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('202', () => pm.response.to.have.status(202));",
+          "pm.collectionVariables.set('firstAnswer', pm.response.text());"
+        ] }
+      }]
+    },
+    {
+      "name": "The same order again, with the same key",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Idempotency-Key", "value": "{{key}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"market\": \"BTC-USDT\", \"side\": \"buy\", \"type\": \"limit\", \"price\": \"30000.00\", \"quantity\": \"0.00100\" }" },
+        "url": { "raw": "{{baseUrl}}/api/v1/orders", "host": ["{{baseUrl}}"], "path": ["api", "v1", "orders"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('202, the first answer word for word: one order, not two', () => {",
+          "  pm.response.to.have.status(202);",
+          "  pm.expect(pm.response.text()).to.equal(pm.collectionVariables.get('firstAnswer'));",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "Cancel it",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "orders", "{{orderId}}"] }
+      },
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.variables.set('orderId', JSON.parse(pm.collectionVariables.get('firstAnswer')).data.order.id);"] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('accepted', () => pm.expect(pm.response.code).to.be.oneOf([200, 202]));"] } }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "assetReads", "value": "0" },
+    { "key": "loginTries", "value": "0" },
+    { "key": "ticket", "value": "" },
+    { "key": "token", "value": "" },
+    { "key": "key", "value": "" },
+    { "key": "firstAnswer", "value": "" }
+  ]
+}

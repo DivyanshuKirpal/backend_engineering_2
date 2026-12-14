@@ -59,12 +59,6 @@ export function place(userId, body, idempotencyKey) {
   if (!cfg || cfg.status === 'delisted') throw notFound('That market doesn\'t exist.');
   if (cfg.status === 'halted') throw new ApiError(409, 'MARKET_HALTED', `${cfg.symbol.replace('-', '/')} is halted. New orders are paused.`);
 
-  const key = idempotencyKey ? `${userId}|${idempotencyKey}` : null;
-  if (key && db().idempotency[key]) {
-    const existing = db().orders.find((o) => o.id === db().idempotency[key]);
-    if (existing) return toOrderDto(existing);
-  }
-
   const order = {
     market: cfg.symbol,
     side: body.side === 'sell' ? 'sell' : 'buy',
@@ -104,7 +98,6 @@ export function place(userId, body, idempotencyKey) {
   const lock = rules.lockFor(cfg, record);
   wallet.lock(userId, lock.asset, lock.amount, 'order_lock', { refType: 'order', refId: record.id, time: now });
   db().orders.push(record);
-  if (key) db().idempotency[key] = record.id;
   pushOrder(record);
   market.noteCommand(cfg.symbol, 'place');
   setTimeout(() => apply(record.id), wait(APPLY_DELAY));

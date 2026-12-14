@@ -1,4 +1,6 @@
-// Starts Orichal: reads the settings, connects to MongoDB and loads the store,
+// Starts Orichal: reads the settings, connects Redis when REDIS_URL is set (F7;
+// it waits up to 3 s for it, and starts without it if it's down), connects to
+// MongoDB and loads the store,
 // starts the exchange (the market simulator and the matching engine), then
 // serves the Express app
 // on PORT through Node's own HTTP module. The HTTP server is created here
@@ -9,8 +11,12 @@ import { createServer } from 'node:http';
 import { app } from './app.js';
 import { disconnectDb } from './config/db.js';
 import { env } from './config/env.js';
+import { connectRedis, disconnectRedis, readyWithin } from './lib/redis.js';
 import * as lifecycle from './model/exchange/lifecycle.js';
 import { attachGateway } from './view/sockets/gateway.js';
+
+connectRedis();
+await readyWithin(3000);
 
 try {
   await lifecycle.start();
@@ -40,6 +46,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, async () => {
     await lifecycle.stop();
     await disconnectDb();
+    await disconnectRedis();
     console.log(`${signal}: everything is saved.`);
     process.exit(0);
   });

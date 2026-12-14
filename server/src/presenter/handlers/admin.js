@@ -5,6 +5,7 @@
 
 import * as money from '../../../../client/src/models/domain/money.js';
 import { CONFIG_FIELDS, validateConfig, validateNewMarket } from '../../../../client/src/models/domain/market.rules.js';
+import { MARKET_KEYS, invalidate } from '../../model/cache.js';
 import { db, persist } from '../../model/store.js';
 import { badRequest, conflict, notFound } from '../../lib/errors.js';
 import { openImage } from '../../model/uploads.js';
@@ -214,7 +215,7 @@ export default [
     throw conflict('Adding a market isn\'t part of this build.');
   }],
 
-  ['PATCH', '/admin/markets/:symbol', (ctx) => {
+  ['PATCH', '/admin/markets/:symbol', async (ctx) => {
     const admin = session.requireAdmin(ctx);
     const config = db().markets.find((m) => m.symbol === ctx.params.symbol);
     if (!config) throw notFound('That market doesn\'t exist.');
@@ -250,6 +251,8 @@ export default [
       session.audit(ctx, admin, 'admin.market_updated', { targetType: 'market', targetId: config.symbol, metadata: { before, after: { ...config } } });
     }
     persist();
+    // The cached market and asset lists are out of date now
+    await invalidate(...MARKET_KEYS);
     return { data: { market: marketDto(config) } };
   }],
 
