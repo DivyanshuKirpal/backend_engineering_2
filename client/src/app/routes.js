@@ -34,17 +34,17 @@ export const routes = [
 
   // Logged in
   { path: '/convert', title: 'Convert', layout: 'public', access: 'user', load: notBuilt('Convert'), stretch: true },
-  { path: '/wallet', title: 'Wallet', layout: 'public', access: 'user', load: page('wallet/WalletPage.js') },
-  { path: '/wallet/deposit', title: 'Deposit', layout: 'public', access: 'user', load: page('wallet/DepositPage.js') },
-  { path: '/wallet/withdraw', title: 'Withdraw', layout: 'public', access: 'user', load: page('wallet/WithdrawPage.js') },
-  { path: '/wallet/history', title: 'History', layout: 'public', access: 'user', load: page('wallet/TransactionsPage.js') },
-  { path: '/orders', title: 'Orders', layout: 'public', access: 'user', load: page('orders/OrdersPage.js') },
+  { path: '/wallet', title: 'Wallet', layout: 'public', access: 'user', load: page('wallet/WalletPage.jsx') },
+  { path: '/wallet/deposit', title: 'Deposit', layout: 'public', access: 'user', load: page('wallet/DepositPage.jsx') },
+  { path: '/wallet/withdraw', title: 'Withdraw', layout: 'public', access: 'user', load: page('wallet/WithdrawPage.jsx') },
+  { path: '/wallet/history', title: 'History', layout: 'public', access: 'user', load: page('wallet/TransactionsPage.jsx') },
+  { path: '/orders', title: 'Orders', layout: 'public', access: 'user', load: page('orders/OrdersPage.jsx') },
   { path: '/alerts', title: 'Price alerts', layout: 'public', access: 'user', load: notBuilt('Price alerts'), stretch: true },
   { path: '/notifications', title: 'Notifications', layout: 'public', access: 'user', load: notBuilt('Notifications'), stretch: true },
   { path: '/account', redirect: '/account/profile', access: 'user' },
-  { path: '/account/profile', title: 'Profile', layout: 'account', access: 'user', load: page('account/ProfilePage.js') },
-  { path: '/account/security', title: 'Security', layout: 'account', access: 'user', load: page('account/SecurityPage.js') },
-  { path: '/account/verification', title: 'Verification', layout: 'account', access: 'user', load: page('account/VerificationPage.js') },
+  { path: '/account/profile', title: 'Profile', layout: 'account', access: 'user', load: page('account/ProfilePage.jsx') },
+  { path: '/account/security', title: 'Security', layout: 'account', access: 'user', load: page('account/SecurityPage.jsx') },
+  { path: '/account/verification', title: 'Verification', layout: 'account', access: 'user', load: page('account/VerificationPage.jsx') },
 
   // Admin
   { path: '/admin', title: 'Admin · Dashboard', layout: 'admin', access: 'admin', load: page('admin/AdminDashboardPage.js') },

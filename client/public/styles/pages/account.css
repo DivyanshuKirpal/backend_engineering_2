@@ -143,6 +143,19 @@
 .file-drop-invalid .file-drop-zone,
 .file-drop.field-invalid .file-drop-zone { border-color: var(--sell); }
 
+/* The KYC upload's progress (F9): a <progress> with its words above it */
+.upload-progress { display: grid; gap: 6px; }
+.upload-progress-label { color: var(--ink-2); font-size: 14px; }
+.upload-progress progress { appearance: none; width: 100%; height: 10px; border: 0; border-radius: 4px; overflow: hidden; background: var(--bg-muted); color: var(--brass); }
+.upload-progress progress::-webkit-progress-bar { background: var(--bg-muted); }
+.upload-progress progress::-webkit-progress-value { background: var(--brass); }
+.upload-progress progress::-moz-progress-bar { background: var(--brass); }
+.upload-progress-done progress::-webkit-progress-value { background: var(--buy); }
+.upload-progress-done progress::-moz-progress-bar { background: var(--buy); }
+.upload-progress-failed .upload-progress-label { color: var(--sell); font-weight: 700; }
+.upload-progress-failed progress::-webkit-progress-value { background: var(--sell); }
+.upload-progress-failed progress::-moz-progress-bar { background: var(--sell); }
+
 .kyc-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 16px; margin: 0; }
 .kyc-facts dd { margin: 6px 0 0; font-size: 16px; }
 .kyc-application .undesigned-note { margin-top: 16px; }

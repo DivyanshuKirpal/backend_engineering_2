@@ -37,7 +37,7 @@ export default [
     // React Compiler's checks, wherever hooks are written; and files that Fast
     // Refresh can swap in place: components only, beside the names listed here
     // (a page module's styles and title among them)
-    files: ['client/**/*.jsx', 'client/src/app/**/*.js', 'client/src/presenters/shared/usePresenter.js', 'client/src/views/layouts/LayoutContext.js', 'client/src/views/ShellContext.js'],
+    files: ['client/**/*.jsx', 'client/src/app/**/*.js', 'client/src/presenters/shared/usePresenter.js', 'client/src/views/layouts/LayoutContext.js', 'client/src/views/ShellContext.js', 'client/src/views/use*.js'],
     languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
     plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },
     rules: {

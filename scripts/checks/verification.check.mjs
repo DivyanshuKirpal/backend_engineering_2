@@ -43,6 +43,8 @@ try {
 
   // Files
   await page.setInputFiles('#kyc-document', { name: 'scan.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(100) });
+  // The empty form's "Add a photo" is still there until the page draws again (React: a task later)
+  await page.waitForSelector('.kyc-files .field-error:has-text("JPEG or PNG")', { timeout: 5000 }).catch(() => {});
   check('a PDF is refused', /JPEG or PNG/.test(await text('.kyc-files .field-error')));
   await page.click('.kyc-files .file-drop-chosen button:has-text("Remove")');
   await page.setInputFiles('#kyc-document', jpeg);

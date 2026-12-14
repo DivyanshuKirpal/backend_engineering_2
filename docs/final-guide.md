@@ -13,6 +13,7 @@ This guide explains the final phase, for a teammate getting ready for the final 
 7. [F6. React pages: sign-in, home, markets and information](#f6-react-pages-sign-in-home-markets-and-information)
 8. [F7. Redis: cache, rate limits and idempotency keys](#f7-redis-cache-rate-limits-and-idempotency-keys)
 9. [F8. Logging, health probes and the Nginx gateway](#f8-logging-health-probes-and-the-nginx-gateway)
+10. [F9. The signed-in pages in React, on Axios](#f9-the-signed-in-pages-in-react-on-axios)
 
 ## F0. Close CE-2 and put the plan in the repo
 
@@ -965,7 +966,7 @@ browser ──▶ nginx :80 (published as 8080)
 - **What it serves:** the client's build, which the `Dockerfile`'s `nginx` stage copies in. `try_files $uri /index.html` sends a page's address to `index.html`, as Express's fallback did.
 - **Headers:** the bundle gets the year-long `immutable` cache, everything else `no-cache`, and the same security headers Helmet sends (`security-headers.conf`).
 - **Gzip:** the CSS, the JavaScript and the JSON go out compressed.
-- **Uploads:** `client_max_body_size 6m` lets the identity form's two images (5 MB each at most) through, and stops anything larger with a 413.
+- **Uploads:** `client_max_body_size 11m` lets the identity form's two images (5 MB each at most) and its fields through, and stops anything larger with a 413. A single image over 5 MB still reaches the API, whose own 413 names the file. (F8 had `6m`, which stopped a form with both images near 5 MB; F9 raised it.)
 - **What Nginx passes to the API:** `X-Forwarded-For` (the client's address), `X-Forwarded-Proto` (http or https) and `X-Request-Id $request_id`.
 
   The API runs with `TRUST_PROXY=1`, so Express reads `req.ip` and `req.secure` from those headers. Without that, every request would seem to come from Nginx, and the rate limits would count everyone as one IP.
@@ -1002,3 +1003,111 @@ Then the live site: Render's health check is `/health/ready` from this milestone
 - **How does it find `api`?** Docker's DNS on the stack's network turns the service name into the container's address.
 - **What does a WebSocket need through a proxy?** HTTP/1.1, and the `Upgrade` and `Connection` headers passed on, which Nginx drops by default.
 - **Why one replica?** The engine lives in the API process. Two replicas would each run a separate engine on their own copy of the books.
+
+## F9. The signed-in pages in React, on Axios
+
+F9 converts the pages a signed-in trader uses, changes how every request is sent, and shows the identity upload's progress:
+- **eight pages in React:** Wallet, Deposit, Withdraw, History, Orders, Profile, Security and Verification, with their components (`components/wallet/`, `orders/`, `account/`, `charts/AllocationBar`) and the `ui/` parts they use;
+- **Axios** under `models/api/http.js`, with interceptors for the token and for one shared refresh;
+- **a progress bar** for the KYC upload, whose state is a `useReducer`.
+
+Only the trade page (F10) and the admin pages (F11) still run through `LegacyPage`.
+
+### The words
+
+| Word | Meaning here |
+| --- | --- |
+| **Axios** | An HTTP client library. Here one instance, made with `axios.create`, sends every API request |
+| **Interceptor** | A function Axios runs on every request before it goes, or on every answer before the caller gets it |
+| **Access token** | The short-lived JWT (15 minutes) a request carries in `Authorization: Bearer …` |
+| **Refresh token** | The long-lived one (7 days), in the `rt` cookie, that gets a new access token from `POST /auth/refresh` |
+| **`useReducer`** | React state that changes only through `dispatch({ type, … })`, with a pure function, the reducer, deciding the next state |
+| **Uncontrolled input** | An input whose value the DOM holds, not React state |
+| **Custom hook** | A function named `use…` that calls React's hooks, so components can share the logic |
+
+### Axios: [`models/api/http.js`](../client/src/models/api/http.js)
+
+One instance: `axios.create({ baseURL: VITE_API_URL or '/api/v1', withCredentials: true })`. `withCredentials` sends the `rt` cookie when the API is on another origin (Vercel, from F12).
+
+```text
+request(method, path)
+  └─ request interceptor: Authorization: Bearer <access token in memory>
+       └─ the API
+            └─ response interceptor
+                 ├─ no answer at all            → ApiError(0, NETWORK)
+                 ├─ 401, not an auth route,
+                 │   not repeated yet           → one shared refresh, then the same request once more
+                 └─ any other error             → ApiError(status, code, message, details) from the envelope
+  ← the envelope's data
+```
+
+- **The exports didn't change:** `request`, `get`, `post`, `patch`, `put`, `del`, `ApiError`, `refreshToken`, `setAccessToken`, `getAccessToken`, `onAccessTokenRefreshed` and `idempotencyKey`. So the `*.api.js` files, the presenters and the checks didn't change either.
+- **One refresh for many 401s:** `refreshing ??= client.post('/auth/refresh')…`. The first 401 starts the refresh; every other request that gets a 401 meanwhile waits for the same promise. Each request is then sent once more (`config.repeated` stops a loop). The `refresh` check proves it: with 5-second tokens, the withdraw page's four requests fail together, one refresh follows, and all four are answered.
+- **Where the tokens live:** the access token in a variable of this module (memory), the refresh token in the `rt` cookie, which is `HttpOnly`, `Secure`, `SameSite=Strict` and limited to `/api/v1/auth`. Script can't read an `HttpOnly` cookie. Anything in `localStorage` can be read by any script on the page, an injected one included. A reload loses the access token, and the page gets a new one with the cookie.
+- **An identity document** comes back as bytes: for `…/document` the answer is a `blob`, and an image is returned as `{ image }`.
+- **Uploads** report their progress through two events on `window`. The page shows them without importing a model:
+  - `app:upload-progress` with `{ path, loaded, total }`, from Axios's `onUploadProgress`;
+  - `app:upload-end` with `{ path, ok }`, once the answer is in.
+
+### Pages that follow the address
+
+Some old pages had an `update(ctx)` that told the presenter when the query changed without a new page: Deposit and Withdraw follow `?asset=`, History `?tab=`, Orders its whole query (`?tab=`, `?order=` for the drawer, `?trade=`).
+
+In React, the page reads the query with React Router's `useSearchParams` or `useLocation`, and gives:
+- the first value to the presenter when it's made: `usePresenter(depositFor, [first])`, with `first` kept in `useState`, so the presenter isn't made again;
+- each later value to the presenter's action (`syncAsset`, `syncTab`, `sync`), through [`useQueryChange`](../client/src/views/useQueryChange.js), a small custom hook that calls it when the value changes after the first render.
+
+### The KYC upload: [`views/useUpload.js`](../client/src/views/useUpload.js)
+
+```text
+  idle ──choose──▶ chosen ──progress──▶ uploading ──end ok──▶ done
+                                            └────────end fail──▶ failed ──choose──▶ chosen
+```
+
+- `useUpload('/kyc')` holds `{ phase, percent }` in a `useReducer`, and listens for the two upload events of its path.
+- `KycForm` dispatches `choose` when a file is picked or removed. Under the files, from `chosen` on, it shows a `<progress max="100">` with a `<label>` for its words: "Not uploaded yet", "Uploading… 42%", "Uploaded" or, in red, "The upload failed".
+- **Why `useReducer` and not `useState`:** four kinds of event move the state, and each move depends on the state it starts from. For example, a file chosen while one is on its way changes nothing. A reducer puts every rule in one pure function, which is easy to read and to test.
+- **Which files are chosen** stays the presenter's: the reducer holds only the phase and the percentage, which no presenter has.
+- **Why the file input is uncontrolled:** a file input's value can be read but never set by code, except to empty it. React can't hold it in state. `FileDrop`'s `onChange` hands the chosen `File` to the presenter and empties the input.
+- **Two limits:**
+  - the presenter refuses an image over 5 MB before anything is sent;
+  - sent anyway, straight to the API, it gets `413 PAYLOAD_TOO_LARGE`, from Multer's limit of 5 MB per file.
+
+  In Docker, Nginx's `client_max_body_size` is now `11m`: two images of 5 MB and the form's fields. The plan's `6m` would have stopped a form with both images near the limit, with Nginx's own HTML page instead of the API's answer.
+
+### Other parts that hold state
+
+- **`CopyButton`:** the "Copied" moment is `useState`. A `useEffect` sets the 1.6 s timer and clears it if the button goes away first. The old one edited its own DOM.
+- **`Overlay`** (drawer, modal, confirm): on opening, a `useLayoutEffect` moves focus into the dialog, to its `data-autofocus` button or its title. Its cleanup gives focus back to what had it.
+- **`FileDrop`:** whether a file is dragged over the box is view-only state, in `useState`.
+
+### "Load older" with cursors
+
+The History and Orders tables load 20 rows at a time, Security's activity 10, and "Load older" asks for the next ones.
+- The API answers with `nextCursor`, which marks where the page stopped. The next request sends it back, and the server starts after it.
+- `presenters/shared/cursorList.js` keeps the rows, the cursor and the loading flag. The button calls `actions.loadMore`.
+- **Why a cursor and not a page number:** new rows arrive at the top all the time. With page numbers, a new deposit would push a row from page 1 onto page 2, and it would show twice.
+
+### How to check F9
+
+```powershell
+npm run build
+npm run checks -- wallet deposit withdraw history orders profile security verification --no-build
+npm run checks -- refresh upload --no-build     # one refresh for many 401s; the progress bar and the 413
+npm run markup -- --compare
+```
+
+By hand, on `npm run dev`:
+- create an account (its identity check starts at "not started") and open Account · Verification;
+- in DevTools, Network, set the throttling to "Slow 4G";
+- fill in the form, choose a JPEG of 1 or 2 MB and send it: the bar climbs, then the status says Pending review.
+
+### Be ready to answer
+
+- **Axios next to `fetch`?** `fetch` is built in and enough for one call. Axios adds interceptors (one place for the token and the refresh), errors for 4xx and 5xx answers, JSON by default, and upload progress, which `fetch` can't report.
+- **What are interceptors?** Functions that run on every request (add the token) or every answer (unwrap errors, refresh and retry) before the caller sees it, so no API file repeats that code.
+- **One refresh for many 401s: how?** One shared promise: the first 401 starts the refresh, the others wait for it. Then each request is sent once more with the new token. Without it, four 401s would send four refreshes. Each one rotates the refresh token, and the server would have to forgive three of them as a race (it accepts a token one version old for 30 seconds, for two tabs refreshing at once).
+- **Where do the tokens live, and why not `localStorage`?** The access token in memory, the refresh token in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie. Any script on the page, an injected one too, can read `localStorage`, but no script can read an `HttpOnly` cookie.
+- **`useReducer` next to `useState`?** `useState` suits one value that is simply set. `useReducer` suits state that moves through named events, each depending on the current state, like the upload's five phases.
+- **Why is a file input uncontrolled?** Its value can't be set by code, so React can't control it. The page reads the chosen file in `onChange`.
+- **How does a page learn that `?tab=` changed?** `useSearchParams` gives the new value, and `useQueryChange` passes it to the presenter's `syncTab`.

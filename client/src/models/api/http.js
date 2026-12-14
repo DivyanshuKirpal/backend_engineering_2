@@ -1,15 +1,24 @@
-// Every API call goes through request(). It adds the access token (kept in
-// memory, never in storage), unwraps the { success, data } envelope, turns
-// { success: false, error } into an ApiError, and after a 401 refreshes once
-// and retries, as section 6 flow E describes.
-//
-// The transport is fetch() to the Express server's /api/v1 on the page's own
-// origin, so the httpOnly rt cookie travels with the auth requests by itself.
-// (In the static phase it was the mock server inside the page; nothing that
-// calls these clients changed when it moved.)
+// Every API call goes through request(), on Axios (F9). One Axios instance has
+// the API's base URL (VITE_API_URL; /api/v1 on the page's own origin by
+// default) and withCredentials, so the httpOnly rt cookie goes with the auth
+// requests by itself.
+// - A request interceptor adds the access token, which lives in memory here
+//   and never in storage.
+// - A response interceptor turns a failed answer into an ApiError, as before:
+//   an error envelope { success: false, error } gives its status and code, a
+//   network failure the code NETWORK. On a 401 for a call that needs a user
+//   (an expired access token), it first runs one refresh, shared by every call
+//   that got a 401 at the same time, and repeats each call once with the new
+//   token (section 6, flow E).
+// request() unwraps the { success, data } envelope. The exports are the same as
+// before Axios, so the *.api.js files and the presenters don't change.
 
-const API_BASE = '/api/v1';
+import axios from 'axios';
+
+const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
 const NO_REFRESH = new Set(['/auth/login', '/auth/login/2fa', '/auth/register', '/auth/refresh', '/auth/logout']);
+// The one route that answers with an image's bytes: an identity document, for an admin
+const BINARY = /\/document$/;
 
 export class ApiError extends Error {
   constructor(status, { code = 'INTERNAL', message = 'Something went wrong.', details } = {}) {
@@ -21,30 +30,45 @@ export class ApiError extends Error {
   }
 }
 
-/** The real backend: same request shape, sent with fetch(). */
-export async function fetchTransport({ method, path, query, body, headers }) {
-  const url = new URL(`${API_BASE}${path}`, location.origin);
-  for (const [k, v] of Object.entries(query ?? {})) if (v != null && v !== '') url.searchParams.set(k, v);
-  const isForm = body instanceof FormData;
-  const res = await fetch(url, {
-    method,
-    credentials: 'same-origin',
-    headers: { ...(body && !isForm ? { 'Content-Type': 'application/json' } : {}), ...headers },
-    body: body == null ? undefined : isForm ? body : JSON.stringify(body),
-  });
-  // An image (an identity document, for an admin) comes as its bytes, without the envelope
-  if (res.ok && res.headers.get('content-type')?.startsWith('image/')) {
-    return { status: res.status, body: { success: true, data: { image: await res.blob() } } };
-  }
-  const json = res.status === 204 ? null : await res.json().catch(() => null);
-  return { status: res.status, body: json };
-}
-
-const TRANSPORT = fetchTransport;
-
 let accessToken = null;
 let refreshing = null;
 const refreshListeners = new Set();
+
+const client = axios.create({ baseURL: API_BASE, withCredentials: true });
+
+client.interceptors.request.use((config) => {
+  if (accessToken) config.headers.set('Authorization', `Bearer ${accessToken}`);
+  return config;
+});
+
+/** An answer's envelope; a binary request's error comes as a Blob of JSON. */
+async function envelopeOf(response) {
+  const { data } = response;
+  if (typeof Blob !== 'undefined' && data instanceof Blob) return JSON.parse(await data.text());
+  return data;
+}
+
+client.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const { config, response } = error;
+    if (!response) {
+      throw new ApiError(0, { code: 'NETWORK', message: 'The connection failed. Check it and try again.', details: { cause: String(error.message ?? error) } });
+    }
+    // An expired access token: one shared refresh, then this call once more
+    if (response.status === 401 && config && !config.repeated && !NO_REFRESH.has(config.url)) {
+      config.repeated = true;
+      if (await refreshToken()) return client(config);
+    }
+    let envelope = null;
+    try {
+      envelope = await envelopeOf(response);
+    } catch {
+      // An answer that isn't JSON: the defaults below say what kind of error it was
+    }
+    throw new ApiError(response.status, envelope?.error);
+  },
+);
 
 /**
  * Calls fn(token) after a refresh inside request() replaces the access token,
@@ -63,13 +87,20 @@ export function getAccessToken() {
   return accessToken;
 }
 
-/** Asks for a new access token with the rt cookie; calls made together share one request. Null when the session has ended. */
+/**
+ * Asks for a new access token with the rt cookie; calls made together share one
+ * request. Null when the session has ended; a network failure still throws.
+ */
 export async function refreshToken() {
-  refreshing ??= TRANSPORT({ method: 'POST', path: '/auth/refresh', headers: {} })
-    .then((res) => {
-      accessToken = res.body?.success ? res.body.data.accessToken : null;
-      if (accessToken) for (const fn of refreshListeners) fn(accessToken);
-      return accessToken;
+  refreshing ??= client.post('/auth/refresh')
+    .then((res) => res.data?.data?.accessToken ?? null, (err) => {
+      if (err instanceof ApiError && err.code === 'NETWORK') throw err;
+      return null;
+    })
+    .then((token) => {
+      accessToken = token;
+      if (token) for (const fn of refreshListeners) fn(token);
+      return token;
     })
     .finally(() => {
       refreshing = null;
@@ -77,30 +108,45 @@ export async function refreshToken() {
   return refreshing;
 }
 
-/**
- * Sends one request and resolves with the envelope's `data`.
- * Throws ApiError for error envelopes and for network failures (code NETWORK).
- */
-export async function request(method, path, { query, body, headers = {} } = {}) {
-  const send = () => TRANSPORT({
+async function send(method, path, { query, body, headers = {} }, onUploadProgress) {
+  const binary = method === 'GET' && BINARY.test(path);
+  const response = await client.request({
     method,
-    path,
-    query: query ? Object.fromEntries(Object.entries(query).filter(([, v]) => v != null && v !== '')) : {},
-    body: body ?? null,
-    headers: { ...headers, ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
+    url: path,
+    params: query ? Object.fromEntries(Object.entries(query).filter(([, v]) => v != null && v !== '')) : undefined,
+    data: body ?? undefined,
+    headers,
+    responseType: binary ? 'blob' : 'json',
+    onUploadProgress,
   });
+  if (response.status === 204) return null;
+  if (binary && response.data?.type?.startsWith('image/')) return { image: response.data };
+  const envelope = await envelopeOf(response);
+  if (envelope?.success) return envelope.data;
+  throw new ApiError(response.status, envelope?.error);
+}
 
-  let res;
+const announce = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }));
+
+/**
+ * Sends one request and resolves with the envelope's `data`. Throws ApiError
+ * for error envelopes and for network failures (code NETWORK). An upload (a
+ * FormData body) tells the page how it goes with two events on window, which
+ * the page can show without importing this file: app:upload-progress with
+ * { path, loaded, total } from Axios's onUploadProgress, then app:upload-end
+ * with { path, ok } once the answer is in.
+ */
+export async function request(method, path, options = {}) {
+  const upload = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  if (!upload) return send(method, path, options);
   try {
-    res = await send();
-    if (res.status === 401 && !NO_REFRESH.has(path) && (await refreshToken())) res = await send();
+    const data = await send(method, path, options, (e) => announce('app:upload-progress', { path, loaded: e.loaded, total: e.total ?? null }));
+    announce('app:upload-end', { path, ok: true });
+    return data;
   } catch (err) {
-    throw new ApiError(0, { code: 'NETWORK', message: 'The connection failed. Check it and try again.', details: { cause: String(err) } });
+    announce('app:upload-end', { path, ok: false });
+    throw err;
   }
-
-  if (res.status === 204) return null;
-  if (res.body?.success) return res.body.data;
-  throw new ApiError(res.status, res.body?.error);
 }
 
 export const get = (path, query) => request('GET', path, { query });

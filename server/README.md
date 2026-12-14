@@ -120,4 +120,4 @@ server/
         └── sockets/gateway.js   Socket.IO: the handshake, public and private rooms, the bus relay
 ```
 
-The client reaches all of it through `client/src/models/api/http.js` (`fetch` to `/api/v1`) and `client/src/models/realtime/socket.js` (the `socket.io-client` package, bundled by Vite). The mock backend that used to run inside the browser is gone; its code is what moved into `src/model` and `src/presenter`.
+The client reaches all of it through `client/src/models/api/http.js` (Axios, to `/api/v1`) and `client/src/models/realtime/socket.js` (the `socket.io-client` package, bundled by Vite). The mock backend that used to run inside the browser is gone; its code is what moved into `src/model` and `src/presenter`.

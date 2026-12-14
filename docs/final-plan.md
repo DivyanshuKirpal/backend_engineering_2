@@ -771,9 +771,9 @@ F8 · Logging, probes and Nginx
 
 F9 · Wallet, orders and account
 
-- [ ] Wallet, Deposit, Withdraw, Transactions, Orders, Profile, Security, Verification in JSX
-- [ ] `http.js` on Axios with the shared refresh
-- [ ] KYC progress bar with `useReducer`
+- [x] Wallet, Deposit, Withdraw, Transactions, Orders, Profile, Security, Verification in JSX
+- [x] `http.js` on Axios with the shared refresh
+- [x] KYC progress bar with `useReducer`
 
 F10 · Trade
 
@@ -1160,3 +1160,64 @@ F14 · Documents and the final tag
   5. Render's next deploy, which must pass `/health/ready`, follows from the push.
 
   The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 664 in 25 files, 0 failures. `npm run markup -- --compare`: 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.8 s; the 63 wallets equal their 127 ledger entries.
+
+- **14 Dec 2026 · F9, the signed-in pages in React, on Axios.** What: Wallet, Deposit, Withdraw, History, Orders, Profile, Security and Verification are React components on their unchanged presenters; every request goes through Axios; the KYC upload shows its progress. Only the trade page (F10) and the admin pages (F11) still run in `LegacyPage`.
+
+  F8's CI run (`f7df439`) was green: `lint` 19 s, `docker` 25 s, `test` 20 min 43 s. Of the test job, 12 min 17 s went on installing Chromium's system libraries, the runner's apt being slow; the checks took 6 min 24 s, the Redis step 1 min 23 s and Newman 9 s, as in F7. Render ran `f7df439` after its deploy passed the new health check, `/health/ready`, with `redis: up`.
+
+  Files and how:
+  - `client/src/models/api/http.js`, the planned exception, on Axios:
+    - one instance, `axios.create({ baseURL: VITE_API_URL or '/api/v1', withCredentials: true })`;
+    - a request interceptor adds `Authorization: Bearer` with the access token, which stays in memory;
+    - a response interceptor turns a missing answer into `ApiError(0, NETWORK)` and an error envelope into `ApiError(status, error)`, as before. On a 401 outside the auth routes it runs one refresh, shared through `refreshing ??=`, and sends the request once more (`config.repeated`);
+    - `…/document` answers come as a `blob`;
+    - a `FormData` body announces `app:upload-progress { path, loaded, total }` (from `onUploadProgress`) and `app:upload-end { path, ok }` on `window`.
+
+    The exports are the same, so the `*.api.js` files, the presenters and the checks' fail-next and latency don't change. The unused `fetchTransport` is gone. `package.json`: `axios` 1.22.0.
+  - Eight pages, each a `.jsx` beside its old `.js` until F11:
+    - `pages/wallet/`: `WalletPage`, `DepositPage`, `WithdrawPage`, `TransactionsPage`;
+    - `pages/orders/OrdersPage`;
+    - `pages/account/`: `ProfilePage`, `SecurityPage`, `VerificationPage`.
+
+    `app/routes.js` loads them.
+  - Their components, as `.jsx`:
+    - `components/wallet/`: `BalanceOverviewCard`, `AssetBalanceTable`, `KycRequiredNotice`, `FundsParts` (AssetSelect, DepositAddressCard, SimulateDepositForm, RecentTransactions, LimitsTable, FeesTable), `LedgerTable` and `LedgerHistoryTable`, `TransactionTable` and `AccountTransactionTable`, `WithdrawForm` and `WithdrawalSummary`;
+    - `components/charts/AllocationBar`;
+    - `components/orders/`: `OrderFilters`, `OrderTables`, `OrderTimeline`, `OrderDetailDrawer`;
+    - `components/account/`: `ActivityTable`, `ChangePasswordForm`, `KycForm` and `KycApplication`, `KycStatusCard` and `KycStatusPanel`, `PreferencesForm`, `ProfileForm`, `SessionList`, `TwoFactorCard`, `TwoFactorSetupModal`;
+    - `components/ui/`: `Panel`, `CopyButton` (`useState` and a `useEffect` timer), `QrCode`, `Overlay` (Drawer, Modal, ConfirmDialog; focus in and back with `useLayoutEffect`), `FileDrop` (the input uncontrolled). `Field` gains `NumberField`, `Select` and `RadioCards`.
+  - `views/useQueryChange.js` (new): passes a query value to a presenter's action when it changes after the first render. It replaces the old pages' `update(ctx)`: Deposit and Withdraw follow `?asset=`, History `?tab=`, Orders its whole query.
+  - `views/useUpload.js` (new): the upload's `useReducer` (idle, chosen, uploading with a percentage, done, failed), moved by `choose` from the form and by the two upload events. `KycForm` shows its `<progress>` with a `<label>`; `styles/pages/account.css` draws it.
+  - `infra/nginx/nginx.conf`: `client_max_body_size 11m` (below).
+  - `eslint.config.js`: `client/src/views/use*.js` joins the React block.
+  - Checks:
+    - `scripts/checks/refresh.check.mjs` (new, 5 checks): with 5-second access tokens, the withdraw page's four requests fail together with 401, one refresh follows, and each is answered; with a fresh token, no refresh;
+    - `scripts/checks/upload.check.mjs` (new, 17 checks): below;
+    - `verification.check.mjs` waits for the PDF's error (below).
+  - Docs: the guide's F9 section, and its F8 line on Nginx's body limit.
+
+  Decisions and a change to the plan:
+  - **Nginx's `client_max_body_size` is `11m`, not F8's `6m`.** The declaration allows two images of 5 MB each (section 4, `POST /kyc`). With `6m`, a form with both images near the limit would have got Nginx's own HTML 413, and the client would have said "Something went wrong". Now Nginx stops only a body no form could make, and a single image over 5 MB still gets the API's JSON 413. The declaration doesn't name Nginx's limit, so this corrects the plan's F8 text, not the declaration.
+  - **The upload's end comes from `http.js`** (`app:upload-end`), rather than being guessed from the presenter's `busy`. Every move of the reducer then comes from an event, and the view imports no model.
+  - **The bar shows from `chosen` on, empty ("Not uploaded yet"),** so the form doesn't jump when the upload starts. With no file chosen, it goes.
+  - **A page gives its first query value to the presenter when it makes it,** kept in `useState` so the presenter isn't made again, and later values through the presenter's own `sync` actions.
+  - **React draws a presenter's change in its scheduler's next task,** where the old views drew in the same microtask. A check that reads the page straight after an action can still see the old text. `verification`'s PDF step now waits for the new error, as its next step already waited for the chosen file.
+  - **Chromium reports an upload's last bytes together with the answer,** so "Uploading… 100%" and "Uploaded" may come in one draw. The `upload` check asks for the climb and the 100%, not for that one label.
+
+  Checks:
+  1. `wallet` 13, `deposit` 17, `withdraw` 19, `history` 14, `orders` 36, `profile` 14, `security` 27 and `verification` 20 pass; the markup comparison shows no difference on their routes.
+  2. `refresh` (5 checks): four requests fail together with 401, one refresh answers 200, and each request is sent again and answered.
+  3. `upload` (17 checks), with `DEMO_LATENCY` on and the upload throttled to 1 MB/s:
+     - a 6 MB image sent straight to the API answers `413 PAYLOAD_TOO_LARGE` ("Images are at most 5 MB each.") and makes no application;
+     - the form refuses it without sending anything;
+     - the bar appears empty, named by its words, and goes when the file is removed;
+     - a file the server turns down shows "The upload failed";
+     - a 4 MB document climbs through 2, 10, 17 … 90 and 100% to "Uploaded", never backwards, and the status says Pending review.
+  4. Docker, through Nginx, on the rebuilt stack:
+     - a form with two images of 4.6 MB (9.2 MB) is accepted (201, pending);
+     - a 6 MB image gets the API's JSON 413;
+     - a 12 MB body stops at Nginx with its own 413.
+
+  The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 686 in 27 files, 0 failures. `npm run markup -- --compare`: 34 routes, 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.9 s; the 63 wallets of 56 people equal their 127 ledger entries.
+
+  Under Vite's dev server, as `npm run dev` runs it, the eight pages at 13 addresses (with the order drawer, the 2FA dialog and the copy button used) print no React warning or error.

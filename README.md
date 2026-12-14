@@ -100,12 +100,13 @@ client/
     ├── main.jsx         restores the session, then React renders <App /> into #app
     ├── app/             App, the router (React Router, from routes.js), Root, SessionContext
     │                    (the Auth Context), guards/ (GuestRoute, ProtectedRoute, AdminRoute)
-    ├── models/          api/ (one client per API group, over fetch), data/ (seed JSON),
+    ├── models/          api/ (one client per API group, over Axios), data/ (seed JSON),
     │                    realtime/ (the Socket.IO socket), domain/ (money and rules), stores/ (Zustand)
     ├── presenters/      one per page or widget: calls models, formats, returns { vm, actions };
     │                    shared/usePresenter.js connects one to a React component
-    └── views/           layouts/ and components/ as React components (.jsx); pages/ still in the
-                         old view functions, which LegacyPage.jsx runs inside the React shell
+    └── views/           layouts/, components/ and pages/ as React components (.jsx); the trade
+                         and admin pages still in the old view functions, which LegacyPage.jsx
+                         runs inside the React shell
 server/                  the Express server, built in the CE-2 phase (server/README.md, docs/server-plan.md)
 scripts/                 tooling: data check, board extraction, screenshots, fonts, markup outlines,
                          checks/ (behaviour checks), data/ (how the demo data was generated, and
