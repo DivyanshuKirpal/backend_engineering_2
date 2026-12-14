@@ -36,7 +36,7 @@ export function createOAuthCallbackPresenter({ error, hash = '', path = '/oauth/
         error: message,
         body: [
           'Signing in with Google isn\'t part of this build. Log in with an email and password, or with a demo account.',
-          ticket ? 'Google asked for this account\'s two-factor code. That step finishes on the server too.' : null,
+          ticket ? 'Google asked for this account\'s two-factor code. That step isn\'t part of this build either.' : null,
         ].filter(Boolean),
         note: user ? `You're signed in as ${user.displayName}.` : null,
         actions: user

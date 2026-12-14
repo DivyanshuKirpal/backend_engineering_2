@@ -97,7 +97,7 @@ export function createAdminMarketsPresenter() {
         value: form.values.baseAsset,
         options: options.length ? options : [{ value: '', label: 'None without a market', disabled: true }],
         error: form.errors.baseAsset ?? null,
-        hint: options.length ? null : `${assets.filter((a) => a.code !== QUOTE_ASSET).map((a) => a.code).join(', ')} each have one. Adding an asset comes with the Assets page.`,
+        hint: options.length ? null : `${assets.filter((a) => a.code !== QUOTE_ASSET).map((a) => a.code).join(', ')} each have one. Adding an asset isn't part of this build.`,
       },
       quote: m ? null : { value: QUOTE_ASSET, options: [{ value: QUOTE_ASSET, label: QUOTE_ASSET }], hint: `Every market is quoted in ${QUOTE_ASSET}.` },
       fees: [field('makerFeeRate', '%'), field('takerFeeRate', '%')],
@@ -138,7 +138,7 @@ export function createAdminMarketsPresenter() {
           : {
             possible: false,
             title: 'Nothing to create yet',
-            body: `A market pairs an asset with ${QUOTE_ASSET}, and every asset here (${assets.filter((a) => a.code !== QUOTE_ASSET).map((a) => a.code).join(', ')}) already has one. Adding an asset comes with the Assets page, a later step.`,
+            body: `A market pairs an asset with ${QUOTE_ASSET}, and every asset here (${assets.filter((a) => a.code !== QUOTE_ASSET).map((a) => a.code).join(', ')}) already has one. Adding an asset isn't part of this build.`,
           },
         form: formVm(),
         confirm,
