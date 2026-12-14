@@ -1,0 +1,485 @@
+{
+  "route": "/admin/users",
+  "url": "/admin/users",
+  "access": "admin",
+  "title": "Users · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app app-admin",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/admin/users",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "admin-layout",
+        "children": [
+          {
+            "tag": "div",
+            "class": "admin-side",
+            "children": [
+              {
+                "tag": "aside",
+                "class": "admin-sidebar",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-sidebar-head",
+                    "children": [
+                      {
+                        "tag": "a",
+                        "class": "brand brand-on-ink",
+                        "aria-label": "Orichal admin home",
+                        "href": "/admin",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "brand-mark icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "class": "wordmark",
+                            "aria-hidden": "true",
+                            "text": "ORICHAL"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "brand-tag",
+                            "aria-hidden": "true",
+                            "text": "Admin"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "button",
+                        "class": "admin-menu-btn icon-btn",
+                        "aria-controls": "admin-nav",
+                        "aria-expanded": "false",
+                        "aria-label": "Admin menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "nav",
+                    "class": "admin-nav",
+                    "aria-label": "Admin",
+                    "children": [
+                      {
+                        "tag": "ul",
+                        "class": "plain",
+                        "children": [
+                          {
+                            "tag": "li",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "href": "/admin",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "text": "Dashboard"
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "a",
+                        "class": "admin-back",
+                        "href": "/markets",
+                        "text": "Back to the exchange",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "class": "admin-body",
+            "children": [
+              {
+                "tag": "header",
+                "class": "admin-topbar",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-topbar-title",
+                    "children": [
+                      {
+                        "tag": "h1",
+                        "class": "admin-title",
+                        "text": "Users"
+                      },
+                      {
+                        "tag": "p",
+                        "class": "admin-subtitle",
+                        "text": "# people · the two bot accounts are hidden"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "admin-topbar-right",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "admin-topbar-tools",
+                        "children": [
+                          {
+                            "tag": "button",
+                            "class": "icon-btn theme-btn",
+                            "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "popover-anchor",
+                            "children": [
+                              {
+                                "tag": "button",
+                                "class": "user-chip",
+                                "aria-expanded": "false",
+                                "aria-haspopup": "true",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "avatar avatar-admin",
+                                    "aria-hidden": "true",
+                                    "text": "RS"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "class": "user-name",
+                                    "text": "Rohan Sethi"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "main",
+                "class": "admin-main",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-page users-page",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "users-filters",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "search",
+                            "children": [
+                              {
+                                "tag": "label",
+                                "class": "sr-only",
+                                "for": "users-search",
+                                "text": "Search by name or email"
+                              },
+                              {
+                                "tag": "svg",
+                                "class": "icon search-icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "input",
+                                "class": "search-input",
+                                "type": "search"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "select-inline",
+                            "children": [
+                              {
+                                "tag": "label",
+                                "class": "select-inline-label",
+                                "for": "users-role",
+                                "text": "Role"
+                              },
+                              {
+                                "tag": "select",
+                                "class": "select",
+                                "children": [
+                                  {
+                                    "tag": "option",
+                                    "text": "All roles",
+                                    "list": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "svg",
+                                "class": "icon select-chevron",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "section",
+                        "class": "panel users-panel",
+                        "aria-label": "People",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "table-wrap",
+                            "children": [
+                              {
+                                "tag": "table",
+                                "class": "table users-table",
+                                "children": [
+                                  {
+                                    "tag": "caption",
+                                    "class": "sr-only",
+                                    "text": "People, newest first"
+                                  },
+                                  {
+                                    "tag": "thead",
+                                    "children": [
+                                      {
+                                        "tag": "tr",
+                                        "children": [
+                                          {
+                                            "tag": "th",
+                                            "class": "col-name",
+                                            "text": "Name"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-email",
+                                            "text": "Email"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-role",
+                                            "text": "Role"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-status",
+                                            "text": "Status"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-kyc",
+                                            "text": "KYC"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-joined",
+                                            "text": "Joined"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-login",
+                                            "text": "Last login"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-open",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "class": "sr-only",
+                                                "text": "Open"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "tbody",
+                                    "children": [
+                                      {
+                                        "tag": "tr",
+                                        "children": [
+                                          {
+                                            "tag": "th",
+                                            "class": "col-name",
+                                            "text": "Demo trader",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "class": "user-tile",
+                                                "aria-hidden": "true",
+                                                "text": "DT"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "text": "demo@orichal.app",
+                                            "list": true
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "t-mono",
+                                            "text": "# Dec",
+                                            "list": true
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "num",
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "class": "link",
+                                                "aria-label": "Open Demo trader",
+                                                "href": "/admin/users/:id",
+                                                "text": "Open"
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "list": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "list-foot",
+                            "children": [
+                              {
+                                "tag": "p",
+                                "text": "Showing #–# of #, newest first"
+                              },
+                              {
+                                "tag": "nav",
+                                "class": "pagination",
+                                "aria-label": "Pages of people",
+                                "children": [
+                                  {
+                                    "tag": "button",
+                                    "class": "page-btn page-step",
+                                    "text": "Previous"
+                                  },
+                                  {
+                                    "tag": "ul",
+                                    "class": "plain",
+                                    "children": [
+                                      {
+                                        "tag": "li",
+                                        "children": [
+                                          {
+                                            "tag": "button",
+                                            "class": "current page-btn",
+                                            "aria-current": "page",
+                                            "aria-label": "Page #",
+                                            "text": "#"
+                                          }
+                                        ],
+                                        "list": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "class": "page-of",
+                                    "aria-hidden": "true",
+                                    "text": "# of #"
+                                  },
+                                  {
+                                    "tag": "button",
+                                    "class": "page-btn page-next page-step",
+                                    "text": "Next"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

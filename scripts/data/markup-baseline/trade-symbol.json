@@ -1,0 +1,1407 @@
+{
+  "route": "/trade/:symbol",
+  "url": "/trade/BTC-USDT",
+  "access": "public",
+  "title": "BTC/USDT · Trade · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app app-trade",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/trade/BTC-USDT",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "layout-top",
+        "children": [
+          {
+            "tag": "header",
+            "class": "app-header",
+            "children": [
+              {
+                "tag": "a",
+                "class": "brand",
+                "aria-label": "Orichal home",
+                "href": "/",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "brand-mark icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "span",
+                    "class": "wordmark",
+                    "aria-hidden": "true",
+                    "text": "ORICHAL"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "header-center",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "header-market"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "demo-anchor popover-anchor",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "demo-badge",
+                    "aria-expanded": "false",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-long",
+                        "text": "Simulator · demo funds"
+                      },
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-short",
+                        "text": "Demo"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "nav",
+                "class": "header-nav",
+                "aria-label": "Main",
+                "children": [
+                  {
+                    "tag": "ul",
+                    "class": "plain",
+                    "children": [
+                      {
+                        "tag": "li",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "nav-link",
+                            "href": "/markets",
+                            "text": "Markets"
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "header-tools",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "icon-btn theme-btn",
+                    "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                    "children": [
+                      {
+                        "tag": "svg",
+                        "class": "icon",
+                        "aria-hidden": "true",
+                        "children": [
+                          {
+                            "tag": "use",
+                            "href": "/assets/icons/sprite.svg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "a",
+                    "class": "btn btn-quiet-flat btn-sm header-login",
+                    "href": "/login",
+                    "text": "Log in"
+                  },
+                  {
+                    "tag": "a",
+                    "class": "btn btn-primary btn-sm header-register",
+                    "href": "/register",
+                    "text": "Create account"
+                  },
+                  {
+                    "tag": "div",
+                    "class": "menu-anchor popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "icon-btn menu-btn",
+                        "aria-controls": "phone-menu",
+                        "aria-expanded": "false",
+                        "aria-label": "Menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "main",
+        "class": "layout-main layout-trade",
+        "children": [
+          {
+            "tag": "div",
+            "class": "trade-page",
+            "children": [
+              {
+                "tag": "section",
+                "class": "market-bar",
+                "aria-labelledby": "market-title",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "market-id",
+                    "children": [
+                      {
+                        "tag": "h1",
+                        "class": "market-pair",
+                        "text": "BTC/USDT"
+                      },
+                      {
+                        "tag": "div",
+                        "class": "market-switch-desk popover-anchor",
+                        "children": [
+                          {
+                            "tag": "button",
+                            "class": "market-switch",
+                            "aria-expanded": "false",
+                            "aria-haspopup": "dialog",
+                            "text": "Bitcoin",
+                            "children": [
+                              {
+                                "tag": "span",
+                                "class": "market-caret",
+                                "aria-hidden": "true",
+                                "text": "▾"
+                              },
+                              {
+                                "tag": "span",
+                                "class": "sr-only",
+                                "text": ", switch market"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "p",
+                    "class": "market-price",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "market-last t-mono",
+                        "text": "#,#.#",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "class": "sr-only",
+                            "text": "Last price"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "span",
+                        "class": "change t-mono",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "class": "change-arrow",
+                            "aria-hidden": "true",
+                            "text": "△"
+                          },
+                          {
+                            "tag": "span",
+                            "aria-hidden": "true",
+                            "text": "±#.#%"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "sr-only",
+                            "text": "up #.#%"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "p",
+                    "class": "market-summary t-mono",
+                    "text": "H #,#.# · L #,#.# · Vol #.# BTC"
+                  },
+                  {
+                    "tag": "dl",
+                    "class": "market-stats",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "market-stat",
+                        "children": [
+                          {
+                            "tag": "dt",
+                            "text": "#h high"
+                          },
+                          {
+                            "tag": "dd",
+                            "class": "t-mono",
+                            "text": "#,#.#"
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "dl",
+                    "class": "market-specs",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "market-spec market-spec-words",
+                        "children": [
+                          {
+                            "tag": "dt",
+                            "text": "Matching"
+                          },
+                          {
+                            "tag": "dd",
+                            "text": "Price, then time"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "class": "market-spec",
+                        "children": [
+                          {
+                            "tag": "dt",
+                            "text": "Tick"
+                          },
+                          {
+                            "tag": "dd",
+                            "class": "t-mono",
+                            "text": "#.#"
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "trade-grid",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "trade-col trade-col-main",
+                    "children": [
+                      {
+                        "tag": "section",
+                        "class": "chart-panel panel",
+                        "aria-labelledby": "chart-title",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "chart-head panel-head",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "panel-label",
+                                "text": "Price"
+                              },
+                              {
+                                "tag": "div",
+                                "class": "interval-group",
+                                "aria-label": "Candle interval",
+                                "role": "group",
+                                "children": [
+                                  {
+                                    "tag": "button",
+                                    "class": "interval-btn t-mono",
+                                    "aria-label": "#-minute candles",
+                                    "aria-pressed": "false",
+                                    "text": "#m",
+                                    "list": true
+                                  },
+                                  {
+                                    "tag": "button",
+                                    "class": "current interval-btn t-mono",
+                                    "aria-label": "#-minute candles",
+                                    "aria-pressed": "true",
+                                    "text": "#m"
+                                  },
+                                  {
+                                    "tag": "button",
+                                    "class": "interval-btn t-mono",
+                                    "aria-label": "hourly candles",
+                                    "aria-pressed": "false",
+                                    "text": "#h",
+                                    "list": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "p",
+                                "class": "chart-ohlc t-mono",
+                                "aria-live": "off",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "sr-only",
+                                    "text": "Candle at # Dec #:#:"
+                                  },
+                                  {
+                                    "tag": "abbr",
+                                    "text": "O"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "text": "#,#.#"
+                                  },
+                                  {
+                                    "tag": "abbr",
+                                    "text": "H"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "text": "#,#.#"
+                                  },
+                                  {
+                                    "tag": "abbr",
+                                    "text": "L"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "text": "#,#.#"
+                                  },
+                                  {
+                                    "tag": "abbr",
+                                    "text": "C"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "text": "#,#.#"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "chart",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "chart-svg",
+                                "aria-label": "BTC/USDT price chart, #-minute candles since # Dec #:#: high #,#.#, low #,#.#, last #,#.#.",
+                                "role": "img",
+                                "children": [
+                                  {
+                                    "tag": "g",
+                                    "class": "chart-grid",
+                                    "aria-hidden": "true",
+                                    "children": [
+                                      {
+                                        "tag": "line",
+                                        "list": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "g",
+                                    "class": "chart-volume",
+                                    "aria-hidden": "true",
+                                    "children": [
+                                      {
+                                        "tag": "rect",
+                                        "list": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "line",
+                                    "class": "chart-last-line",
+                                    "aria-hidden": "true"
+                                  },
+                                  {
+                                    "tag": "g",
+                                    "class": "chart-candles",
+                                    "aria-hidden": "true",
+                                    "children": [
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ],
+                                        "list": true
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ],
+                                        "list": true
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ],
+                                        "list": true
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ],
+                                        "list": true
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ],
+                                        "list": true
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ],
+                                        "list": true
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ],
+                                        "list": true
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ],
+                                        "list": true
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ],
+                                        "list": true
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ],
+                                        "list": true
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ],
+                                        "list": true
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ],
+                                        "list": true
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ],
+                                        "list": true
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-down",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "g",
+                                        "class": "candle-up",
+                                        "children": [
+                                          {
+                                            "tag": "line"
+                                          },
+                                          {
+                                            "tag": "rect"
+                                          }
+                                        ],
+                                        "list": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "g",
+                                    "class": "chart-axis",
+                                    "aria-hidden": "true",
+                                    "children": [
+                                      {
+                                        "tag": "text",
+                                        "text": "#,#",
+                                        "list": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "g",
+                                    "class": "chart-last-tag",
+                                    "aria-hidden": "true",
+                                    "children": [
+                                      {
+                                        "tag": "rect"
+                                      },
+                                      {
+                                        "tag": "text",
+                                        "text": "#,#.#"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "g",
+                                    "class": "chart-times",
+                                    "aria-hidden": "true",
+                                    "children": [
+                                      {
+                                        "tag": "text",
+                                        "text": "# Dec",
+                                        "list": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "section",
+                        "class": "orders-panel panel",
+                        "aria-labelledby": "my-orders-title",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "panel-head",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "panel-label",
+                                "text": "Your orders"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "orders-state",
+                            "children": [
+                              {
+                                "tag": "p",
+                                "text": "Log in to see your orders, each one's lifecycle and the ledger lines it wrote."
+                              },
+                              {
+                                "tag": "a",
+                                "class": "btn btn-secondary btn-sm",
+                                "href": "/login",
+                                "text": "Log in"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "section",
+                    "class": "ladder-panel panel",
+                    "aria-labelledby": "ladder-title",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "panel-head",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "panel-label",
+                            "text": "Price ladder"
+                          },
+                          {
+                            "tag": "div",
+                            "class": "ladder-group",
+                            "children": [
+                              {
+                                "tag": "label",
+                                "class": "ladder-group-label",
+                                "for": "ladder-group",
+                                "text": "Group"
+                              },
+                              {
+                                "tag": "div",
+                                "class": "ladder-group-wrap select-wrap",
+                                "children": [
+                                  {
+                                    "tag": "select",
+                                    "class": "ladder-group-select select t-mono",
+                                    "children": [
+                                      {
+                                        "tag": "option",
+                                        "text": "#.#",
+                                        "list": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "svg",
+                                    "class": "icon select-chevron",
+                                    "aria-hidden": "true",
+                                    "children": [
+                                      {
+                                        "tag": "use",
+                                        "href": "/assets/icons/sprite.svg"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "table",
+                        "class": "ladder ladder-full",
+                        "role": "table",
+                        "children": [
+                          {
+                            "tag": "caption",
+                            "class": "sr-only",
+                            "text": "BTC/USDT order book: asks above, bids below"
+                          },
+                          {
+                            "tag": "thead",
+                            "role": "rowgroup",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "role": "row",
+                                "children": [
+                                  {
+                                    "tag": "th",
+                                    "class": "ladder-bid",
+                                    "role": "columnheader",
+                                    "text": "Bid size"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "ladder-price",
+                                    "role": "columnheader",
+                                    "text": "Price"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "ladder-ask",
+                                    "role": "columnheader",
+                                    "text": "Ask size"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "tbody",
+                            "class": "ladder-asks",
+                            "role": "rowgroup",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "class": "ladder-row ladder-row-ask",
+                                "role": "row",
+                                "children": [
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-bid",
+                                    "role": "cell"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-price",
+                                    "role": "cell",
+                                    "children": [
+                                      {
+                                        "tag": "button",
+                                        "class": "ladder-pick t-mono",
+                                        "aria-label": "Ask #,#.#, #.# available. Use this price.",
+                                        "text": "#,#.#"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-ask",
+                                    "role": "cell",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "ladder-size",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "ladder-bar",
+                                            "aria-hidden": "true"
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "class": "ladder-size-text t-mono",
+                                            "text": "#.#"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "tbody",
+                            "class": "ladder-middle",
+                            "role": "rowgroup",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "role": "row",
+                                "children": [
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-bid ladder-last-label",
+                                    "role": "cell",
+                                    "text": "Last",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "ladder-arrow",
+                                        "aria-label": "up",
+                                        "text": "△"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-last ladder-price t-mono",
+                                    "role": "cell",
+                                    "text": "#,#.#"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-ask ladder-spread",
+                                    "role": "cell",
+                                    "text": "Spread · # ticks",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "ladder-spread-value t-mono",
+                                        "text": "#.#"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "tbody",
+                            "class": "ladder-bids",
+                            "role": "rowgroup",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "class": "ladder-row ladder-row-bid",
+                                "role": "row",
+                                "children": [
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-bid",
+                                    "role": "cell",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "ladder-size",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "ladder-bar",
+                                            "aria-hidden": "true"
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "class": "ladder-size-text t-mono",
+                                            "text": "#.#"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-price",
+                                    "role": "cell",
+                                    "children": [
+                                      {
+                                        "tag": "button",
+                                        "class": "ladder-pick t-mono",
+                                        "aria-label": "Bid #,#.#, #.# available. Use this price.",
+                                        "text": "#,#.#"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-ask",
+                                    "role": "cell"
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "trade-col trade-col-side",
+                    "children": [
+                      {
+                        "tag": "section",
+                        "class": "panel ticket-panel",
+                        "aria-labelledby": "ticket-title",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "panel-label ticket-title",
+                            "text": "Order ticket"
+                          },
+                          {
+                            "tag": "div",
+                            "class": "login-cta",
+                            "children": [
+                              {
+                                "tag": "p",
+                                "class": "login-cta-title",
+                                "text": "Log in to trade BTC/USDT"
+                              },
+                              {
+                                "tag": "p",
+                                "class": "login-cta-body",
+                                "text": "Demo accounts start with #,# USDT of simulated money. Nothing here is real."
+                              },
+                              {
+                                "tag": "a",
+                                "class": "btn btn-block btn-primary",
+                                "href": "/login",
+                                "text": "Log in"
+                              },
+                              {
+                                "tag": "a",
+                                "class": "btn btn-block btn-secondary",
+                                "href": "/register",
+                                "text": "Create account"
+                              },
+                              {
+                                "tag": "p",
+                                "class": "undesigned-note",
+                                "text": "Not drawn yet: the ticket for a visitor who isn't logged in."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "section",
+                        "class": "panel tape-panel",
+                        "aria-labelledby": "tape-title",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "panel-head",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "panel-label",
+                                "text": "Tape"
+                              },
+                              {
+                                "tag": "p",
+                                "class": "tape-hint",
+                                "text": "colour = taker side"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "tape-body",
+                            "children": [
+                              {
+                                "tag": "table",
+                                "class": "tape",
+                                "children": [
+                                  {
+                                    "tag": "caption",
+                                    "class": "sr-only",
+                                    "text": "Recent trades, newest first"
+                                  },
+                                  {
+                                    "tag": "colgroup",
+                                    "children": [
+                                      {
+                                        "tag": "col"
+                                      },
+                                      {
+                                        "tag": "col",
+                                        "class": "tape-col-qty"
+                                      },
+                                      {
+                                        "tag": "col",
+                                        "class": "tape-col-time"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "thead",
+                                    "class": "sr-only",
+                                    "children": [
+                                      {
+                                        "tag": "tr",
+                                        "children": [
+                                          {
+                                            "tag": "th",
+                                            "text": "Price",
+                                            "list": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "tbody",
+                                    "children": [
+                                      {
+                                        "tag": "tr",
+                                        "children": [
+                                          {
+                                            "tag": "td",
+                                            "class": "t-mono tape-price tone-buy",
+                                            "text": "#,#.#",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "class": "sr-only",
+                                                "text": "Buyer took:"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "t-mono tape-qty",
+                                            "text": "#.#"
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "t-mono tape-time",
+                                            "text": "#:#:#"
+                                          }
+                                        ],
+                                        "list": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

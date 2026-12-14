@@ -44,7 +44,7 @@ export default [
   {
     // These drive a browser with Playwright: the functions they pass to
     // page.evaluate() and page.waitForFunction() run in the page
-    files: ['scripts/checks/**/*.mjs', 'scripts/screenshots.mjs', 'scripts/compare.mjs'],
+    files: ['scripts/checks/**/*.mjs', 'scripts/screenshots.mjs', 'scripts/compare.mjs', 'scripts/markup.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 ];

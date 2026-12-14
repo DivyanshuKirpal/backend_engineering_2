@@ -1,0 +1,759 @@
+{
+  "route": "/wallet",
+  "url": "/wallet",
+  "access": "user",
+  "title": "Wallet · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/wallet",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "layout-top",
+        "children": [
+          {
+            "tag": "header",
+            "class": "app-header",
+            "children": [
+              {
+                "tag": "a",
+                "class": "brand",
+                "aria-label": "Orichal home",
+                "href": "/",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "brand-mark icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "span",
+                    "class": "wordmark",
+                    "aria-hidden": "true",
+                    "text": "ORICHAL"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "demo-anchor popover-anchor",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "demo-badge",
+                    "aria-expanded": "false",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-long",
+                        "text": "Simulator · demo funds"
+                      },
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-short",
+                        "text": "Demo"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "nav",
+                "class": "header-nav",
+                "aria-label": "Main",
+                "children": [
+                  {
+                    "tag": "ul",
+                    "class": "plain",
+                    "children": [
+                      {
+                        "tag": "li",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "nav-link",
+                            "href": "/markets",
+                            "text": "Markets"
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "header-tools",
+                "children": [
+                  {
+                    "tag": "p",
+                    "class": "conn conn-live",
+                    "role": "status",
+                    "text": "Matching engine live",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "conn-dot",
+                        "aria-hidden": "true"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "bell-btn icon-btn",
+                        "aria-expanded": "false",
+                        "aria-haspopup": "true",
+                        "aria-label": "Notifications, # unread",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "class": "bell-count",
+                            "aria-hidden": "true",
+                            "text": "#"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "button",
+                    "class": "icon-btn theme-btn",
+                    "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                    "children": [
+                      {
+                        "tag": "svg",
+                        "class": "icon",
+                        "aria-hidden": "true",
+                        "children": [
+                          {
+                            "tag": "use",
+                            "href": "/assets/icons/sprite.svg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "user-chip",
+                        "aria-expanded": "false",
+                        "aria-haspopup": "true",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "class": "avatar",
+                            "aria-hidden": "true",
+                            "text": "DT"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "user-name",
+                            "text": "Demo trader"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "menu-anchor popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "icon-btn menu-btn",
+                        "aria-controls": "phone-menu",
+                        "aria-expanded": "false",
+                        "aria-label": "Menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "class": "notice-bar",
+            "aria-label": "Email confirmation",
+            "role": "region",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container notice-bar-inner",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "icon notice-bar-icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "p",
+                    "text": "We sent a link to demo@orichal.app. It works for # hours.",
+                    "children": [
+                      {
+                        "tag": "strong",
+                        "text": "Confirm your email."
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "button",
+                    "class": "btn btn-secondary btn-sm",
+                    "text": "Resend link"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "main",
+        "class": "layout-main",
+        "children": [
+          {
+            "tag": "div",
+            "class": "container page wallet-page",
+            "children": [
+              {
+                "tag": "div",
+                "class": "page-head wallet-head",
+                "children": [
+                  {
+                    "tag": "div",
+                    "children": [
+                      {
+                        "tag": "h1",
+                        "class": "t-title",
+                        "text": "Wallet"
+                      },
+                      {
+                        "tag": "p",
+                        "text": "Every balance, valued at live prices."
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "wallet-head-actions",
+                    "children": [
+                      {
+                        "tag": "a",
+                        "class": "btn btn-md btn-primary",
+                        "href": "/wallet/deposit",
+                        "text": "Deposit"
+                      },
+                      {
+                        "tag": "a",
+                        "class": "btn btn-md btn-secondary",
+                        "href": "/wallet/withdraw",
+                        "text": "Withdraw"
+                      },
+                      {
+                        "tag": "a",
+                        "class": "btn btn-quiet-flat history-btn",
+                        "href": "/wallet/history",
+                        "text": "History"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "wallet-top",
+                "children": [
+                  {
+                    "tag": "section",
+                    "class": "panel wallet-total",
+                    "aria-labelledby": "wallet-total-title",
+                    "children": [
+                      {
+                        "tag": "h2",
+                        "class": "panel-label",
+                        "text": "Total value"
+                      },
+                      {
+                        "tag": "p",
+                        "class": "wallet-total-value",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "class": "wallet-total-amount",
+                            "text": "#,#.#"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "wallet-total-unit",
+                            "text": "USDT"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "dl",
+                        "class": "wallet-split",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "children": [
+                              {
+                                "tag": "dt",
+                                "text": "Free to use"
+                              },
+                              {
+                                "tag": "dd",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "wallet-split-amount",
+                                    "text": "#,#.#"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "class": "wallet-split-unit",
+                                    "text": "USDT"
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "p",
+                        "class": "wallet-note",
+                        "text": "Held amounts are locked by your open orders and pending withdrawals, and come back when those close."
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "section",
+                    "class": "panel wallet-allocation",
+                    "aria-labelledby": "allocation-title",
+                    "children": [
+                      {
+                        "tag": "h2",
+                        "class": "panel-label",
+                        "text": "Allocation by value"
+                      },
+                      {
+                        "tag": "div",
+                        "class": "allocation-bar",
+                        "aria-hidden": "true",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "class": "allocation-segment asset-usdt"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "allocation-segment asset-btc"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "allocation-segment asset-eth"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "allocation-segment asset-sol"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "ul",
+                        "class": "allocation-legend plain",
+                        "children": [
+                          {
+                            "tag": "li",
+                            "class": "allocation-item",
+                            "children": [
+                              {
+                                "tag": "span",
+                                "class": "allocation-swatch asset-usdt",
+                                "aria-hidden": "true"
+                              },
+                              {
+                                "tag": "strong",
+                                "class": "allocation-code",
+                                "text": "USDT"
+                              },
+                              {
+                                "tag": "span",
+                                "class": "allocation-share",
+                                "text": "#.#%"
+                              },
+                              {
+                                "tag": "span",
+                                "class": "allocation-value t-mono",
+                                "text": "#,#.#",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "sr-only",
+                                    "text": ", worth",
+                                    "list": true
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "p",
+                        "class": "wallet-note",
+                        "text": "Values in USDT. The table below has every figure."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "section",
+                "class": "panel wallet-balances",
+                "aria-labelledby": "balances-title",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "panel-head",
+                    "children": [
+                      {
+                        "tag": "h2",
+                        "class": "panel-label",
+                        "text": "Balances"
+                      },
+                      {
+                        "tag": "div",
+                        "class": "check",
+                        "children": [
+                          {
+                            "tag": "input",
+                            "class": "check-input",
+                            "type": "checkbox"
+                          },
+                          {
+                            "tag": "label",
+                            "class": "check-label",
+                            "for": "hide-small",
+                            "text": "Hide small balances"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "table-wrap",
+                    "children": [
+                      {
+                        "tag": "table",
+                        "class": "balances-table table",
+                        "children": [
+                          {
+                            "tag": "caption",
+                            "class": "sr-only",
+                            "text": "Your balances, valued in USDT"
+                          },
+                          {
+                            "tag": "thead",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "children": [
+                                  {
+                                    "tag": "th",
+                                    "class": "col-asset",
+                                    "text": "Asset"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-total num",
+                                    "text": "Total"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-free num",
+                                    "text": "Free"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-held num",
+                                    "text": "In orders"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-value num",
+                                    "text": "Value · USDT"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-actions",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "sr-only",
+                                        "text": "Actions"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "tbody",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "children": [
+                                  {
+                                    "tag": "th",
+                                    "class": "col-asset",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "balance-asset",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "asset-tile asset-tile-md asset-usdt",
+                                            "aria-hidden": "true",
+                                            "text": "T"
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "class": "balance-name",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "class": "balance-code",
+                                                "text": "USDT"
+                                              },
+                                              {
+                                                "tag": "span",
+                                                "class": "balance-full",
+                                                "text": "Tether USD"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-total num t-mono",
+                                    "text": "#,#.#"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-free num t-mono",
+                                    "text": "#,#.#"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-held num t-mono",
+                                    "text": "#,#.#"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-value num t-mono",
+                                    "text": "#,#.#"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-actions",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "balance-actions",
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "class": "link",
+                                            "href": "/wallet/deposit",
+                                            "text": "Deposit",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "class": "sr-only",
+                                                "text": "USDT"
+                                              }
+                                            ],
+                                            "list": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "div",
+        "class": "layout-bottom",
+        "children": [
+          {
+            "tag": "footer",
+            "class": "app-footer",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "footer-grid",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "footer-about",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "brand brand-on-ink",
+                            "aria-label": "Orichal home",
+                            "href": "/",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "brand-mark icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "class": "wordmark",
+                                "aria-hidden": "true",
+                                "text": "ORICHAL"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "p",
+                            "text": "A simulated spot exchange for BTC, ETH, SOL and BNB against USDT. Demo funds only: no real money and no blockchain."
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "nav",
+                        "class": "footer-col",
+                        "aria-label": "Exchange",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "footer-title",
+                            "text": "Exchange"
+                          },
+                          {
+                            "tag": "ul",
+                            "class": "plain",
+                            "children": [
+                              {
+                                "tag": "li",
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "href": "/markets",
+                                    "text": "Markets"
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "footer-bottom",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "text": "© # Orichal",
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

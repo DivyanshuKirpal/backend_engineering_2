@@ -1,0 +1,502 @@
+{
+  "route": "/admin",
+  "url": "/admin",
+  "access": "admin",
+  "title": "Dashboard · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app app-admin",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/admin",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "admin-layout",
+        "children": [
+          {
+            "tag": "div",
+            "class": "admin-side",
+            "children": [
+              {
+                "tag": "aside",
+                "class": "admin-sidebar",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-sidebar-head",
+                    "children": [
+                      {
+                        "tag": "a",
+                        "class": "brand brand-on-ink",
+                        "aria-label": "Orichal admin home",
+                        "href": "/admin",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "brand-mark icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "class": "wordmark",
+                            "aria-hidden": "true",
+                            "text": "ORICHAL"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "brand-tag",
+                            "aria-hidden": "true",
+                            "text": "Admin"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "button",
+                        "class": "admin-menu-btn icon-btn",
+                        "aria-controls": "admin-nav",
+                        "aria-expanded": "false",
+                        "aria-label": "Admin menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "nav",
+                    "class": "admin-nav",
+                    "aria-label": "Admin",
+                    "children": [
+                      {
+                        "tag": "ul",
+                        "class": "plain",
+                        "children": [
+                          {
+                            "tag": "li",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "aria-current": "page",
+                                "href": "/admin",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "text": "Dashboard"
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "a",
+                        "class": "admin-back",
+                        "href": "/markets",
+                        "text": "Back to the exchange",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "class": "admin-body",
+            "children": [
+              {
+                "tag": "header",
+                "class": "admin-topbar",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-topbar-title",
+                    "children": [
+                      {
+                        "tag": "h1",
+                        "class": "admin-title",
+                        "text": "Dashboard"
+                      },
+                      {
+                        "tag": "p",
+                        "class": "admin-subtitle",
+                        "text": "Updated #:#:# · bot accounts left out of user numbers"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "admin-topbar-right",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "admin-topbar-tools",
+                        "children": [
+                          {
+                            "tag": "button",
+                            "class": "icon-btn theme-btn",
+                            "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "popover-anchor",
+                            "children": [
+                              {
+                                "tag": "button",
+                                "class": "user-chip",
+                                "aria-expanded": "false",
+                                "aria-haspopup": "true",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "avatar avatar-admin",
+                                    "aria-hidden": "true",
+                                    "text": "RS"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "class": "user-name",
+                                    "text": "Rohan Sethi"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "main",
+                "class": "admin-main",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-page dashboard-page",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "stat-grid",
+                        "children": [
+                          {
+                            "tag": "section",
+                            "class": "panel stat-card",
+                            "aria-labelledby": "stat-users",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "stat-label",
+                                "text": "Users"
+                              },
+                              {
+                                "tag": "p",
+                                "class": "stat-value",
+                                "text": "#"
+                              },
+                              {
+                                "tag": "p",
+                                "class": "stat-note",
+                                "text": "this week",
+                                "children": [
+                                  {
+                                    "tag": "strong",
+                                    "class": "stat-delta",
+                                    "text": "±#"
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          },
+                          {
+                            "tag": "section",
+                            "class": "panel stat-card stat-card-alert",
+                            "aria-labelledby": "stat-kyc",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "stat-label",
+                                "text": "KYC waiting"
+                              },
+                              {
+                                "tag": "p",
+                                "class": "stat-value",
+                                "text": "#"
+                              },
+                              {
+                                "tag": "p",
+                                "class": "stat-note stat-wait",
+                                "text": "Oldest waited # h # m",
+                                "children": [
+                                  {
+                                    "tag": "svg",
+                                    "class": "icon",
+                                    "aria-hidden": "true",
+                                    "children": [
+                                      {
+                                        "tag": "use",
+                                        "href": "/assets/icons/sprite.svg"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "section",
+                        "class": "panel volume-panel",
+                        "aria-labelledby": "volume-title",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "volume-head",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "children": [
+                                  {
+                                    "tag": "h2",
+                                    "class": "volume-title",
+                                    "text": "Traded volume, last # days"
+                                  },
+                                  {
+                                    "tag": "p",
+                                    "class": "volume-sub",
+                                    "text": "USDT, all four markets, full days only"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "class": "tabs tabs-segment volume-tabs",
+                                "aria-label": "Show the volume as",
+                                "role": "tablist",
+                                "children": [
+                                  {
+                                    "tag": "button",
+                                    "class": "current tab",
+                                    "aria-controls": "volume-view",
+                                    "aria-selected": "true",
+                                    "role": "tab",
+                                    "text": "Chart"
+                                  },
+                                  {
+                                    "tag": "button",
+                                    "class": "tab",
+                                    "aria-controls": "volume-view",
+                                    "aria-selected": "false",
+                                    "role": "tab",
+                                    "text": "Table"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "volume-view",
+                            "aria-label": "Chart",
+                            "role": "tabpanel",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "class": "vbars",
+                                "aria-label": "Daily traded volume from # Nov to # Dec: highest #.#M on # Dec, latest #.#M.",
+                                "role": "img",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "class": "vbars-plot",
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "class": "vbars-grid",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "t-mono vbars-tick",
+                                            "text": "#"
+                                          }
+                                        ],
+                                        "list": true
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "class": "vbars-row",
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "class": "vbars-col",
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "class": "vbars-bar"
+                                              }
+                                            ],
+                                            "list": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "vbars-axis",
+                                    "aria-hidden": "true",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "t-mono",
+                                        "text": "# Nov",
+                                        "list": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "class": "queue-grid",
+                        "children": [
+                          {
+                            "tag": "section",
+                            "class": "panel queue-card",
+                            "aria-labelledby": "kyc-queue-title",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "class": "queue-head",
+                                "children": [
+                                  {
+                                    "tag": "h2",
+                                    "class": "queue-title",
+                                    "text": "KYC queue"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "class": "queue-count",
+                                    "text": "# waiting, oldest first"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "ul",
+                                "class": "plain queue-list",
+                                "children": [
+                                  {
+                                    "tag": "li",
+                                    "class": "queue-row",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "queue-name",
+                                        "text": "Aarav Mehta"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "queue-detail",
+                                        "text": "India · passport"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "queue-wait queue-wait-oldest t-mono",
+                                        "text": "# h # m",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "sr-only",
+                                            "text": "waited"
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "list": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "class": "queue-foot",
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "class": "btn btn-primary",
+                                    "href": "/admin/kyc",
+                                    "text": "Review the queue"
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

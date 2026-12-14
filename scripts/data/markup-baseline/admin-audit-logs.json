@@ -1,0 +1,273 @@
+{
+  "route": "/admin/audit-logs",
+  "url": "/admin/audit-logs",
+  "access": "admin",
+  "title": "Admin audit logs · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app app-admin",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/admin/audit-logs",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "admin-layout",
+        "children": [
+          {
+            "tag": "div",
+            "class": "admin-side",
+            "children": [
+              {
+                "tag": "aside",
+                "class": "admin-sidebar",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-sidebar-head",
+                    "children": [
+                      {
+                        "tag": "a",
+                        "class": "brand brand-on-ink",
+                        "aria-label": "Orichal admin home",
+                        "href": "/admin",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "brand-mark icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "class": "wordmark",
+                            "aria-hidden": "true",
+                            "text": "ORICHAL"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "brand-tag",
+                            "aria-hidden": "true",
+                            "text": "Admin"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "button",
+                        "class": "admin-menu-btn icon-btn",
+                        "aria-controls": "admin-nav",
+                        "aria-expanded": "false",
+                        "aria-label": "Admin menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "nav",
+                    "class": "admin-nav",
+                    "aria-label": "Admin",
+                    "children": [
+                      {
+                        "tag": "ul",
+                        "class": "plain",
+                        "children": [
+                          {
+                            "tag": "li",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "href": "/admin",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "text": "Dashboard"
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "a",
+                        "class": "admin-back",
+                        "href": "/markets",
+                        "text": "Back to the exchange",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "class": "admin-body",
+            "children": [
+              {
+                "tag": "header",
+                "class": "admin-topbar",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-topbar-title"
+                  },
+                  {
+                    "tag": "div",
+                    "class": "admin-topbar-right",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "admin-topbar-tools",
+                        "children": [
+                          {
+                            "tag": "button",
+                            "class": "icon-btn theme-btn",
+                            "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "popover-anchor",
+                            "children": [
+                              {
+                                "tag": "button",
+                                "class": "user-chip",
+                                "aria-expanded": "false",
+                                "aria-haspopup": "true",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "avatar avatar-admin",
+                                    "aria-hidden": "true",
+                                    "text": "RS"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "class": "user-name",
+                                    "text": "Rohan Sethi"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "main",
+                "class": "admin-main",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "container page",
+                    "children": [
+                      {
+                        "tag": "section",
+                        "class": "empty-state empty-state-page",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "empty-state-icon icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "h1",
+                            "class": "empty-state-title",
+                            "text": "Admin audit logs isn't built yet"
+                          },
+                          {
+                            "tag": "p",
+                            "text": "It is a Stretch page in the plan, so it comes after every Core page works end to end."
+                          },
+                          {
+                            "tag": "div",
+                            "class": "empty-state-actions",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "class": "btn btn-primary",
+                                "href": "/markets",
+                                "text": "Go to markets"
+                              },
+                              {
+                                "tag": "a",
+                                "class": "btn btn-secondary",
+                                "href": "/",
+                                "text": "Home"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "p",
+                            "class": "undesigned-note",
+                            "text": "Not drawn yet: placeholder for a Stretch page."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

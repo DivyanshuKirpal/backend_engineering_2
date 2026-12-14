@@ -1,0 +1,947 @@
+{
+  "route": "/",
+  "url": "/",
+  "access": "public",
+  "title": "Simulated spot exchange · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "layout-top",
+        "children": [
+          {
+            "tag": "header",
+            "class": "app-header",
+            "children": [
+              {
+                "tag": "a",
+                "class": "brand",
+                "aria-label": "Orichal home",
+                "href": "/",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "brand-mark icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "span",
+                    "class": "wordmark",
+                    "aria-hidden": "true",
+                    "text": "ORICHAL"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "demo-anchor popover-anchor",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "demo-badge",
+                    "aria-expanded": "false",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-long",
+                        "text": "Simulator · demo funds"
+                      },
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-short",
+                        "text": "Demo"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "nav",
+                "class": "header-nav",
+                "aria-label": "Main",
+                "children": [
+                  {
+                    "tag": "ul",
+                    "class": "plain",
+                    "children": [
+                      {
+                        "tag": "li",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "nav-link",
+                            "href": "/markets",
+                            "text": "Markets"
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "header-tools",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "icon-btn theme-btn",
+                    "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                    "children": [
+                      {
+                        "tag": "svg",
+                        "class": "icon",
+                        "aria-hidden": "true",
+                        "children": [
+                          {
+                            "tag": "use",
+                            "href": "/assets/icons/sprite.svg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "a",
+                    "class": "btn btn-quiet-flat btn-sm header-login",
+                    "href": "/login",
+                    "text": "Log in"
+                  },
+                  {
+                    "tag": "a",
+                    "class": "btn btn-primary btn-sm header-register",
+                    "href": "/register",
+                    "text": "Create account"
+                  },
+                  {
+                    "tag": "div",
+                    "class": "menu-anchor popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "icon-btn menu-btn",
+                        "aria-controls": "phone-menu",
+                        "aria-expanded": "false",
+                        "aria-label": "Menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "main",
+        "class": "layout-main",
+        "children": [
+          {
+            "tag": "div",
+            "class": "home",
+            "children": [
+              {
+                "tag": "section",
+                "class": "container hero",
+                "aria-labelledby": "hero-title",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "hero-copy",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "class": "eyebrow",
+                        "text": "Simulated spot exchange · demo funds"
+                      },
+                      {
+                        "tag": "h1",
+                        "class": "hero-title",
+                        "text": "Trade on an engine you can see into."
+                      },
+                      {
+                        "tag": "p",
+                        "class": "hero-lede",
+                        "text": "Practise buying and selling BTC, ETH, SOL and BNB against USDT with #,# demo USDT. Every order shows its place in the book, its fills and the ledger entries it writes."
+                      },
+                      {
+                        "tag": "div",
+                        "class": "hero-actions",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "btn btn-lg btn-primary",
+                            "href": "/register",
+                            "text": "Create a demo account"
+                          },
+                          {
+                            "tag": "a",
+                            "class": "btn btn-lg btn-secondary",
+                            "href": "/markets",
+                            "text": "Browse markets"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "p",
+                        "class": "hero-note",
+                        "text": "No card and no real money. New accounts start with #,# USDT."
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "section",
+                    "class": "hero-card",
+                    "aria-labelledby": "hero-ladder-title",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "hero-card-head",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "panel-label",
+                            "text": "BTC/USDT · Price ladder"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "change hero-card-change t-mono",
+                            "children": [
+                              {
+                                "tag": "span",
+                                "class": "change-arrow",
+                                "aria-hidden": "true",
+                                "text": "△"
+                              },
+                              {
+                                "tag": "span",
+                                "aria-hidden": "true",
+                                "text": "±#.#%"
+                              },
+                              {
+                                "tag": "span",
+                                "class": "sr-only",
+                                "text": "up #.#%"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "table",
+                        "class": "ladder",
+                        "role": "table",
+                        "children": [
+                          {
+                            "tag": "caption",
+                            "class": "sr-only",
+                            "text": "BTC/USDT order book, live, with a sample buy order marked as yours"
+                          },
+                          {
+                            "tag": "thead",
+                            "role": "rowgroup",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "role": "row",
+                                "children": [
+                                  {
+                                    "tag": "th",
+                                    "class": "ladder-bid",
+                                    "role": "columnheader",
+                                    "text": "Bid size"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "ladder-price",
+                                    "role": "columnheader",
+                                    "text": "Price"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "ladder-ask",
+                                    "role": "columnheader",
+                                    "text": "Ask size"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "tbody",
+                            "class": "ladder-asks",
+                            "role": "rowgroup",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "class": "ladder-row ladder-row-ask",
+                                "role": "row",
+                                "children": [
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-bid",
+                                    "role": "cell"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-price",
+                                    "role": "cell",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "ladder-price-text t-mono",
+                                        "text": "#,#.#"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-ask",
+                                    "role": "cell",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "ladder-size",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "ladder-bar",
+                                            "aria-hidden": "true"
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "class": "ladder-size-text t-mono",
+                                            "text": "#.#"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "tbody",
+                            "class": "ladder-middle",
+                            "role": "rowgroup",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "role": "row",
+                                "children": [
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-bid ladder-last-label",
+                                    "role": "cell",
+                                    "text": "Last",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "ladder-arrow",
+                                        "aria-label": "up",
+                                        "text": "△"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-last ladder-price t-mono",
+                                    "role": "cell",
+                                    "text": "#,#.#"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-ask ladder-spread",
+                                    "role": "cell",
+                                    "text": "Spread",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "ladder-spread-value t-mono",
+                                        "text": "#.#"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "tbody",
+                            "class": "ladder-bids",
+                            "role": "rowgroup",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "class": "ladder-mine ladder-row ladder-row-bid",
+                                "role": "row",
+                                "children": [
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-bid",
+                                    "role": "cell",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "ladder-size",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "ladder-bar",
+                                            "aria-hidden": "true"
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "class": "ladder-size-text t-mono",
+                                            "text": "#.#"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-price",
+                                    "role": "cell",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "ladder-price-text t-mono",
+                                        "text": "#,#.#"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-ask",
+                                    "role": "cell",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "ladder-tag",
+                                        "text": "You · #st in queue"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "tr",
+                                "class": "ladder-row ladder-row-bid",
+                                "role": "row",
+                                "children": [
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-bid",
+                                    "role": "cell",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "ladder-size",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "ladder-bar",
+                                            "aria-hidden": "true"
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "class": "ladder-size-text t-mono",
+                                            "text": "#.#"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-price",
+                                    "role": "cell",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "ladder-price-text t-mono",
+                                        "text": "#,#.#"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "ladder-ask",
+                                    "role": "cell"
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "ol",
+                        "class": "hero-timeline",
+                        "aria-label": "The sample order so far",
+                        "children": [
+                          {
+                            "tag": "li",
+                            "class": "hero-step hero-step-done",
+                            "children": [
+                              {
+                                "tag": "span",
+                                "class": "hero-step-dot",
+                                "aria-hidden": "true"
+                              },
+                              {
+                                "tag": "span",
+                                "class": "hero-step-label",
+                                "text": "Placed"
+                              },
+                              {
+                                "tag": "span",
+                                "class": "hero-step-time t-mono",
+                                "text": "#:#:#.#"
+                              }
+                            ],
+                            "list": true
+                          },
+                          {
+                            "tag": "li",
+                            "class": "hero-step hero-step-waiting",
+                            "children": [
+                              {
+                                "tag": "span",
+                                "class": "hero-step-dot",
+                                "aria-hidden": "true"
+                              },
+                              {
+                                "tag": "span",
+                                "class": "hero-step-label",
+                                "text": "Filled"
+                              },
+                              {
+                                "tag": "span",
+                                "class": "hero-step-wait",
+                                "text": "waiting for a seller"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "p",
+                        "class": "hero-ledger t-mono",
+                        "text": "ledger · order_lock · USDT free, locked",
+                        "children": [
+                          {
+                            "tag": "strong",
+                            "text": "±#,#.#",
+                            "list": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "section",
+                "class": "ticker-strip",
+                "aria-label": "Live prices",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "container",
+                    "children": [
+                      {
+                        "tag": "ul",
+                        "class": "plain ticker-strip-list",
+                        "children": [
+                          {
+                            "tag": "li",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "class": "ticker-cell",
+                                "aria-label": "BTC/USDT, Bitcoin, #,#.#, up #.#%. Trade it.",
+                                "href": "/trade/BTC-USDT",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "asset-btc asset-tile asset-tile-md",
+                                    "aria-hidden": "true",
+                                    "text": "B"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "class": "ticker-names",
+                                    "aria-hidden": "true",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "ticker-pair",
+                                        "text": "BTC/USDT"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "ticker-name",
+                                        "text": "Bitcoin"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "class": "ticker-figures",
+                                    "aria-hidden": "true",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "t-mono ticker-price",
+                                        "text": "#,#.#"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "change t-mono ticker-change",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "change-arrow",
+                                            "aria-hidden": "true",
+                                            "text": "△"
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "aria-hidden": "true",
+                                            "text": "±#.#%"
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "class": "sr-only",
+                                            "text": "up #.#%"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "section",
+                "class": "container movers",
+                "aria-labelledby": "movers-title",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "home-heading-row",
+                    "children": [
+                      {
+                        "tag": "h2",
+                        "class": "home-heading",
+                        "text": "The last # hours"
+                      },
+                      {
+                        "tag": "a",
+                        "class": "link",
+                        "href": "/markets",
+                        "text": "All markets"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "movers-grid",
+                    "children": [
+                      {
+                        "tag": "section",
+                        "class": "movers-card panel",
+                        "aria-labelledby": "gainers",
+                        "children": [
+                          {
+                            "tag": "h3",
+                            "class": "movers-label panel-label",
+                            "text": "Gainers"
+                          },
+                          {
+                            "tag": "ul",
+                            "class": "movers-list plain",
+                            "children": [
+                              {
+                                "tag": "li",
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "class": "movers-row",
+                                    "href": "/trade/BTC-USDT",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "asset-btc asset-tile asset-tile-sm",
+                                        "aria-hidden": "true",
+                                        "text": "B"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "movers-pair",
+                                        "text": "BTC/USDT"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "movers-figure t-mono",
+                                        "text": "#,#.#"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "change movers-change t-mono",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "change-arrow",
+                                            "aria-hidden": "true",
+                                            "text": "△"
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "aria-hidden": "true",
+                                            "text": "±#.#%"
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "class": "sr-only",
+                                            "text": "up #.#%"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "section",
+                "class": "container features",
+                "aria-labelledby": "features-title",
+                "children": [
+                  {
+                    "tag": "h2",
+                    "class": "home-heading",
+                    "text": "How the exchange works"
+                  },
+                  {
+                    "tag": "ol",
+                    "class": "feature-grid plain",
+                    "children": [
+                      {
+                        "tag": "li",
+                        "class": "feature",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "class": "feature-number t-mono",
+                            "aria-hidden": "true",
+                            "text": "#"
+                          },
+                          {
+                            "tag": "h3",
+                            "class": "feature-title",
+                            "text": "Price first, then time"
+                          },
+                          {
+                            "tag": "p",
+                            "class": "feature-body",
+                            "text": "Orders at the same price fill in the order they arrived. The ladder shows each price as a queue, with your orders marked."
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "section",
+                "class": "container cta",
+                "aria-labelledby": "cta-title",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "cta-box",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "cta-title",
+                            "text": "Start with #,# demo USDT."
+                          },
+                          {
+                            "tag": "p",
+                            "class": "cta-body",
+                            "text": "Make an account, place your first order, then watch it move from the queue to the ledger."
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "a",
+                        "class": "btn btn-lg btn-primary",
+                        "href": "/register",
+                        "text": "Create a demo account"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "div",
+        "class": "layout-bottom",
+        "children": [
+          {
+            "tag": "footer",
+            "class": "app-footer",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "footer-grid",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "footer-about",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "brand brand-on-ink",
+                            "aria-label": "Orichal home",
+                            "href": "/",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "brand-mark icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "class": "wordmark",
+                                "aria-hidden": "true",
+                                "text": "ORICHAL"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "p",
+                            "text": "A simulated spot exchange for BTC, ETH, SOL and BNB against USDT. Demo funds only: no real money and no blockchain."
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "nav",
+                        "class": "footer-col",
+                        "aria-label": "Exchange",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "footer-title",
+                            "text": "Exchange"
+                          },
+                          {
+                            "tag": "ul",
+                            "class": "plain",
+                            "children": [
+                              {
+                                "tag": "li",
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "href": "/markets",
+                                    "text": "Markets"
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "footer-bottom",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "text": "© # Orichal",
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

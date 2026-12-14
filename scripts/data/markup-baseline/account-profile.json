@@ -1,0 +1,629 @@
+{
+  "route": "/account/profile",
+  "url": "/account/profile",
+  "access": "user",
+  "title": "Profile · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/account/profile",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "layout-top",
+        "children": [
+          {
+            "tag": "header",
+            "class": "app-header",
+            "children": [
+              {
+                "tag": "a",
+                "class": "brand",
+                "aria-label": "Orichal home",
+                "href": "/",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "brand-mark icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "span",
+                    "class": "wordmark",
+                    "aria-hidden": "true",
+                    "text": "ORICHAL"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "demo-anchor popover-anchor",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "demo-badge",
+                    "aria-expanded": "false",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-long",
+                        "text": "Simulator · demo funds"
+                      },
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-short",
+                        "text": "Demo"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "nav",
+                "class": "header-nav",
+                "aria-label": "Main",
+                "children": [
+                  {
+                    "tag": "ul",
+                    "class": "plain",
+                    "children": [
+                      {
+                        "tag": "li",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "nav-link",
+                            "href": "/markets",
+                            "text": "Markets"
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "header-tools",
+                "children": [
+                  {
+                    "tag": "p",
+                    "class": "conn conn-live",
+                    "role": "status",
+                    "text": "Matching engine live",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "conn-dot",
+                        "aria-hidden": "true"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "bell-btn icon-btn",
+                        "aria-expanded": "false",
+                        "aria-haspopup": "true",
+                        "aria-label": "Notifications, # unread",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "class": "bell-count",
+                            "aria-hidden": "true",
+                            "text": "#"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "button",
+                    "class": "icon-btn theme-btn",
+                    "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                    "children": [
+                      {
+                        "tag": "svg",
+                        "class": "icon",
+                        "aria-hidden": "true",
+                        "children": [
+                          {
+                            "tag": "use",
+                            "href": "/assets/icons/sprite.svg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "user-chip",
+                        "aria-expanded": "false",
+                        "aria-haspopup": "true",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "class": "avatar",
+                            "aria-hidden": "true",
+                            "text": "DT"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "user-name",
+                            "text": "Demo trader"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "menu-anchor popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "icon-btn menu-btn",
+                        "aria-controls": "phone-menu",
+                        "aria-expanded": "false",
+                        "aria-label": "Menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "class": "notice-bar",
+            "aria-label": "Email confirmation",
+            "role": "region",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container notice-bar-inner",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "icon notice-bar-icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "p",
+                    "text": "We sent a link to demo@orichal.app. It works for # hours.",
+                    "children": [
+                      {
+                        "tag": "strong",
+                        "text": "Confirm your email."
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "button",
+                    "class": "btn btn-secondary btn-sm",
+                    "text": "Resend link"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "div",
+        "class": "layout-main",
+        "children": [
+          {
+            "tag": "div",
+            "class": "account-layout container",
+            "children": [
+              {
+                "tag": "div",
+                "class": "account-side",
+                "children": [
+                  {
+                    "tag": "nav",
+                    "class": "account-nav",
+                    "aria-label": "Account",
+                    "children": [
+                      {
+                        "tag": "ul",
+                        "class": "plain",
+                        "children": [
+                          {
+                            "tag": "li",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "aria-current": "page",
+                                "href": "/account/profile",
+                                "text": "Profile"
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "main",
+                "class": "account-main",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "account-page profile-page",
+                    "children": [
+                      {
+                        "tag": "h1",
+                        "class": "t-title",
+                        "text": "Profile"
+                      },
+                      {
+                        "tag": "form",
+                        "class": "panel profile-panel",
+                        "aria-labelledby": "profile-you-label",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "panel-head",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "panel-label",
+                                "text": "You"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "panel-body",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "class": "field",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "class": "field-label-row",
+                                    "children": [
+                                      {
+                                        "tag": "label",
+                                        "class": "field-label",
+                                        "for": "profile-name",
+                                        "text": "Display name"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "input-wrap",
+                                    "children": [
+                                      {
+                                        "tag": "input",
+                                        "class": "input",
+                                        "aria-describedby": "profile-name-hint",
+                                        "type": "text"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "p",
+                                    "class": "field-hint",
+                                    "text": "Shown in the header and in notifications. Not visible to other traders."
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "dl",
+                                "class": "profile-facts",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "class": "profile-fact",
+                                    "children": [
+                                      {
+                                        "tag": "dt",
+                                        "class": "field-label",
+                                        "text": "Email"
+                                      },
+                                      {
+                                        "tag": "dd",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "profile-email",
+                                            "text": "demo@orichal.app"
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "class": "status-tag status-tag-wait",
+                                            "text": "Not confirmed"
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "list": true
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "panel-foot",
+                            "children": [
+                              {
+                                "tag": "button",
+                                "class": "btn btn-quiet",
+                                "text": "Discard"
+                              },
+                              {
+                                "tag": "button",
+                                "class": "btn btn-primary",
+                                "text": "Save changes"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "form",
+                        "class": "panel prefs-panel",
+                        "aria-labelledby": "profile-prefs-label",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "panel-head",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "panel-label",
+                                "text": "Preferences"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "panel-body",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "class": "field",
+                                "children": [
+                                  {
+                                    "tag": "label",
+                                    "class": "field-label",
+                                    "for": "prefs-theme",
+                                    "text": "Theme"
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "select-wrap",
+                                    "children": [
+                                      {
+                                        "tag": "select",
+                                        "class": "select",
+                                        "children": [
+                                          {
+                                            "tag": "option",
+                                            "text": "Light",
+                                            "list": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "svg",
+                                        "class": "icon select-chevron",
+                                        "aria-hidden": "true",
+                                        "children": [
+                                          {
+                                            "tag": "use",
+                                            "href": "/assets/icons/sprite.svg"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "class": "check",
+                                "children": [
+                                  {
+                                    "tag": "input",
+                                    "class": "check-input",
+                                    "aria-describedby": "prefs-hide-small-hint",
+                                    "type": "checkbox"
+                                  },
+                                  {
+                                    "tag": "label",
+                                    "class": "check-label",
+                                    "for": "prefs-hide-small",
+                                    "text": "Hide small balances"
+                                  },
+                                  {
+                                    "tag": "p",
+                                    "class": "field-hint",
+                                    "text": "Assets worth less than # USDT drop out of the wallet table."
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "panel-foot",
+                            "children": [
+                              {
+                                "tag": "button",
+                                "class": "btn btn-primary",
+                                "text": "Save preferences"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "div",
+        "class": "layout-bottom",
+        "children": [
+          {
+            "tag": "footer",
+            "class": "app-footer",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "footer-grid",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "footer-about",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "brand brand-on-ink",
+                            "aria-label": "Orichal home",
+                            "href": "/",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "brand-mark icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "class": "wordmark",
+                                "aria-hidden": "true",
+                                "text": "ORICHAL"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "p",
+                            "text": "A simulated spot exchange for BTC, ETH, SOL and BNB against USDT. Demo funds only: no real money and no blockchain."
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "nav",
+                        "class": "footer-col",
+                        "aria-label": "Exchange",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "footer-title",
+                            "text": "Exchange"
+                          },
+                          {
+                            "tag": "ul",
+                            "class": "plain",
+                            "children": [
+                              {
+                                "tag": "li",
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "href": "/markets",
+                                    "text": "Markets"
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "footer-bottom",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "text": "© # Orichal",
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,470 @@
+{
+  "route": "/admin/system",
+  "url": "/admin/system",
+  "access": "admin",
+  "title": "System · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app app-admin",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/admin/system",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "admin-layout",
+        "children": [
+          {
+            "tag": "div",
+            "class": "admin-side",
+            "children": [
+              {
+                "tag": "aside",
+                "class": "admin-sidebar",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-sidebar-head",
+                    "children": [
+                      {
+                        "tag": "a",
+                        "class": "brand brand-on-ink",
+                        "aria-label": "Orichal admin home",
+                        "href": "/admin",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "brand-mark icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "class": "wordmark",
+                            "aria-hidden": "true",
+                            "text": "ORICHAL"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "brand-tag",
+                            "aria-hidden": "true",
+                            "text": "Admin"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "button",
+                        "class": "admin-menu-btn icon-btn",
+                        "aria-controls": "admin-nav",
+                        "aria-expanded": "false",
+                        "aria-label": "Admin menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "nav",
+                    "class": "admin-nav",
+                    "aria-label": "Admin",
+                    "children": [
+                      {
+                        "tag": "ul",
+                        "class": "plain",
+                        "children": [
+                          {
+                            "tag": "li",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "href": "/admin",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "text": "Dashboard"
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "a",
+                        "class": "admin-back",
+                        "href": "/markets",
+                        "text": "Back to the exchange",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "class": "admin-body",
+            "children": [
+              {
+                "tag": "header",
+                "class": "admin-topbar",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-topbar-title",
+                    "children": [
+                      {
+                        "tag": "h1",
+                        "class": "admin-title",
+                        "text": "System"
+                      },
+                      {
+                        "tag": "p",
+                        "class": "admin-subtitle",
+                        "aria-live": "off",
+                        "text": "Checked #:#:# · refreshes every # s"
+                      },
+                      {
+                        "tag": "button",
+                        "class": "admin-topbar-action btn btn-secondary btn-sm",
+                        "text": "Open Grafana",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "admin-topbar-right",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "admin-topbar-tools",
+                        "children": [
+                          {
+                            "tag": "button",
+                            "class": "icon-btn theme-btn",
+                            "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "popover-anchor",
+                            "children": [
+                              {
+                                "tag": "button",
+                                "class": "user-chip",
+                                "aria-expanded": "false",
+                                "aria-haspopup": "true",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "avatar avatar-admin",
+                                    "aria-hidden": "true",
+                                    "text": "RS"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "class": "user-name",
+                                    "text": "Rohan Sethi"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "main",
+                "class": "admin-main",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-page system-page",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "health-grid",
+                        "children": [
+                          {
+                            "tag": "section",
+                            "class": "health-card panel",
+                            "aria-labelledby": "health-mongo",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "class": "health-head",
+                                "children": [
+                                  {
+                                    "tag": "h2",
+                                    "text": "MongoDB"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "class": "status status-buy status-sm",
+                                    "children": [
+                                      {
+                                        "tag": "svg",
+                                        "class": "status-mark status-mark-tick",
+                                        "aria-hidden": "true",
+                                        "children": [
+                                          {
+                                            "tag": "path"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "status-label",
+                                        "text": "Healthy"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "p",
+                                "class": "health-body",
+                                "text": "Replica set rs#: a primary and two secondaries."
+                              },
+                              {
+                                "tag": "p",
+                                "class": "health-mono t-mono",
+                                "text": "ping # ms"
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "section",
+                        "class": "engine-card panel",
+                        "aria-labelledby": "engine-title",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "engine-head",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "text": "Engine, market by market"
+                              },
+                              {
+                                "tag": "p",
+                                "text": "One writer per market, one command at a time"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "table-wrap",
+                            "children": [
+                              {
+                                "tag": "table",
+                                "class": "engine-table table",
+                                "children": [
+                                  {
+                                    "tag": "caption",
+                                    "class": "sr-only",
+                                    "text": "The matching engine, market by market"
+                                  },
+                                  {
+                                    "tag": "thead",
+                                    "children": [
+                                      {
+                                        "tag": "tr",
+                                        "children": [
+                                          {
+                                            "tag": "th",
+                                            "class": "col-market",
+                                            "text": "Market"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-status",
+                                            "text": "Status"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-waiting num",
+                                            "text": "Waiting"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-last",
+                                            "text": "Last command"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-levels num",
+                                            "text": "Book levels"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-trade",
+                                            "text": "Last trade"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "text": "Market maker"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "tbody",
+                                    "children": [
+                                      {
+                                        "tag": "tr",
+                                        "children": [
+                                          {
+                                            "tag": "th",
+                                            "class": "col-market",
+                                            "text": "BTC/USDT"
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "class": "status status-buy status-md",
+                                                "children": [
+                                                  {
+                                                    "tag": "svg",
+                                                    "class": "status-mark status-mark-square",
+                                                    "aria-hidden": "true",
+                                                    "children": [
+                                                      {
+                                                        "tag": "rect"
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "span",
+                                                    "class": "status-label",
+                                                    "text": "Open"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "num t-mono",
+                                            "text": "#"
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "t-mono",
+                                            "text": "place · #:#:#.#"
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "num t-mono",
+                                            "text": "# bids · # asks"
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "t-mono",
+                                            "text": "#:#:#"
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "text": "Quoting # a side"
+                                          }
+                                        ],
+                                        "list": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "p",
+                            "class": "engine-note",
+                            "text": "Prometheus scrapes on both API instances and the engine. If the engine stops renewing its lock, a standby rebuilds the books and takes over.",
+                            "children": [
+                              {
+                                "tag": "code",
+                                "class": "t-mono",
+                                "text": "/metrics"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,327 @@
+{
+  "route": "/coins/:code",
+  "url": "/coins/BTC",
+  "access": "public",
+  "title": "Coin detail · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/coins/BTC",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "layout-top",
+        "children": [
+          {
+            "tag": "header",
+            "class": "app-header",
+            "children": [
+              {
+                "tag": "a",
+                "class": "brand",
+                "aria-label": "Orichal home",
+                "href": "/",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "brand-mark icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "span",
+                    "class": "wordmark",
+                    "aria-hidden": "true",
+                    "text": "ORICHAL"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "demo-anchor popover-anchor",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "demo-badge",
+                    "aria-expanded": "false",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-long",
+                        "text": "Simulator · demo funds"
+                      },
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-short",
+                        "text": "Demo"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "nav",
+                "class": "header-nav",
+                "aria-label": "Main",
+                "children": [
+                  {
+                    "tag": "ul",
+                    "class": "plain",
+                    "children": [
+                      {
+                        "tag": "li",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "nav-link",
+                            "aria-current": "page",
+                            "href": "/markets",
+                            "text": "Markets"
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "header-tools",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "icon-btn theme-btn",
+                    "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                    "children": [
+                      {
+                        "tag": "svg",
+                        "class": "icon",
+                        "aria-hidden": "true",
+                        "children": [
+                          {
+                            "tag": "use",
+                            "href": "/assets/icons/sprite.svg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "a",
+                    "class": "btn btn-quiet-flat btn-sm header-login",
+                    "href": "/login",
+                    "text": "Log in"
+                  },
+                  {
+                    "tag": "a",
+                    "class": "btn btn-primary btn-sm header-register",
+                    "href": "/register",
+                    "text": "Create account"
+                  },
+                  {
+                    "tag": "div",
+                    "class": "menu-anchor popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "icon-btn menu-btn",
+                        "aria-controls": "phone-menu",
+                        "aria-expanded": "false",
+                        "aria-label": "Menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "main",
+        "class": "layout-main",
+        "children": [
+          {
+            "tag": "div",
+            "class": "container page",
+            "children": [
+              {
+                "tag": "section",
+                "class": "empty-state empty-state-page",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "empty-state-icon icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "h1",
+                    "class": "empty-state-title",
+                    "text": "Coin detail isn't built yet"
+                  },
+                  {
+                    "tag": "p",
+                    "text": "It is a Stretch page in the plan, so it comes after every Core page works end to end."
+                  },
+                  {
+                    "tag": "div",
+                    "class": "empty-state-actions",
+                    "children": [
+                      {
+                        "tag": "a",
+                        "class": "btn btn-primary",
+                        "href": "/markets",
+                        "text": "Go to markets"
+                      },
+                      {
+                        "tag": "a",
+                        "class": "btn btn-secondary",
+                        "href": "/",
+                        "text": "Home"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "p",
+                    "class": "undesigned-note",
+                    "text": "Not drawn yet: placeholder for a Stretch page."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "div",
+        "class": "layout-bottom",
+        "children": [
+          {
+            "tag": "footer",
+            "class": "app-footer",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "footer-grid",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "footer-about",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "brand brand-on-ink",
+                            "aria-label": "Orichal home",
+                            "href": "/",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "brand-mark icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "class": "wordmark",
+                                "aria-hidden": "true",
+                                "text": "ORICHAL"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "p",
+                            "text": "A simulated spot exchange for BTC, ETH, SOL and BNB against USDT. Demo funds only: no real money and no blockchain."
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "nav",
+                        "class": "footer-col",
+                        "aria-label": "Exchange",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "footer-title",
+                            "text": "Exchange"
+                          },
+                          {
+                            "tag": "ul",
+                            "class": "plain",
+                            "children": [
+                              {
+                                "tag": "li",
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "href": "/markets",
+                                    "text": "Markets"
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "footer-bottom",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "text": "© # Orichal",
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

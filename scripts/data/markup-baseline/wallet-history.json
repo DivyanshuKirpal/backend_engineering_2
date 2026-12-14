@@ -1,0 +1,634 @@
+{
+  "route": "/wallet/history",
+  "url": "/wallet/history",
+  "access": "user",
+  "title": "History · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/wallet/history",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "layout-top",
+        "children": [
+          {
+            "tag": "header",
+            "class": "app-header",
+            "children": [
+              {
+                "tag": "a",
+                "class": "brand",
+                "aria-label": "Orichal home",
+                "href": "/",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "brand-mark icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "span",
+                    "class": "wordmark",
+                    "aria-hidden": "true",
+                    "text": "ORICHAL"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "demo-anchor popover-anchor",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "demo-badge",
+                    "aria-expanded": "false",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-long",
+                        "text": "Simulator · demo funds"
+                      },
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-short",
+                        "text": "Demo"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "nav",
+                "class": "header-nav",
+                "aria-label": "Main",
+                "children": [
+                  {
+                    "tag": "ul",
+                    "class": "plain",
+                    "children": [
+                      {
+                        "tag": "li",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "nav-link",
+                            "href": "/markets",
+                            "text": "Markets"
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "header-tools",
+                "children": [
+                  {
+                    "tag": "p",
+                    "class": "conn conn-live",
+                    "role": "status",
+                    "text": "Matching engine live",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "conn-dot",
+                        "aria-hidden": "true"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "bell-btn icon-btn",
+                        "aria-expanded": "false",
+                        "aria-haspopup": "true",
+                        "aria-label": "Notifications, # unread",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "class": "bell-count",
+                            "aria-hidden": "true",
+                            "text": "#"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "button",
+                    "class": "icon-btn theme-btn",
+                    "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                    "children": [
+                      {
+                        "tag": "svg",
+                        "class": "icon",
+                        "aria-hidden": "true",
+                        "children": [
+                          {
+                            "tag": "use",
+                            "href": "/assets/icons/sprite.svg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "user-chip",
+                        "aria-expanded": "false",
+                        "aria-haspopup": "true",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "class": "avatar",
+                            "aria-hidden": "true",
+                            "text": "DT"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "user-name",
+                            "text": "Demo trader"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "menu-anchor popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "icon-btn menu-btn",
+                        "aria-controls": "phone-menu",
+                        "aria-expanded": "false",
+                        "aria-label": "Menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "class": "notice-bar",
+            "aria-label": "Email confirmation",
+            "role": "region",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container notice-bar-inner",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "icon notice-bar-icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "p",
+                    "text": "We sent a link to demo@orichal.app. It works for # hours.",
+                    "children": [
+                      {
+                        "tag": "strong",
+                        "text": "Confirm your email."
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "button",
+                    "class": "btn btn-secondary btn-sm",
+                    "text": "Resend link"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "main",
+        "class": "layout-main",
+        "children": [
+          {
+            "tag": "div",
+            "class": "container history-page page",
+            "children": [
+              {
+                "tag": "nav",
+                "class": "crumbs",
+                "aria-label": "Breadcrumb",
+                "children": [
+                  {
+                    "tag": "a",
+                    "class": "link",
+                    "href": "/wallet",
+                    "text": "Wallet"
+                  },
+                  {
+                    "tag": "span",
+                    "class": "crumbs-sep",
+                    "aria-hidden": "true",
+                    "text": "/"
+                  },
+                  {
+                    "tag": "span",
+                    "aria-current": "page",
+                    "text": "History"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "page-head",
+                "children": [
+                  {
+                    "tag": "h1",
+                    "class": "t-title",
+                    "text": "History"
+                  },
+                  {
+                    "tag": "p",
+                    "text": "Deposits, withdrawals, and every ledger entry behind your balances."
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "history-tools",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "tabs tabs-segment",
+                    "aria-label": "History",
+                    "role": "tablist",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "tab",
+                        "aria-controls": "history-panel",
+                        "aria-selected": "false",
+                        "role": "tab",
+                        "text": "Deposits",
+                        "list": true
+                      },
+                      {
+                        "tag": "button",
+                        "class": "current tab",
+                        "aria-controls": "history-panel",
+                        "aria-selected": "true",
+                        "role": "tab",
+                        "text": "Ledger"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "history-filters",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "select-inline",
+                        "children": [
+                          {
+                            "tag": "label",
+                            "class": "select-inline-label",
+                            "for": "ledger-asset",
+                            "text": "Asset"
+                          },
+                          {
+                            "tag": "select",
+                            "class": "select",
+                            "children": [
+                              {
+                                "tag": "option",
+                                "text": "All assets",
+                                "list": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "svg",
+                            "class": "icon select-chevron",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "section",
+                "class": "history-panel panel",
+                "aria-label": "Ledger",
+                "role": "tabpanel",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "table-wrap",
+                    "children": [
+                      {
+                        "tag": "table",
+                        "class": "ledger-history table",
+                        "children": [
+                          {
+                            "tag": "caption",
+                            "class": "sr-only",
+                            "text": "Ledger entries, newest first"
+                          },
+                          {
+                            "tag": "thead",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "children": [
+                                  {
+                                    "tag": "th",
+                                    "class": "col-time",
+                                    "text": "Time"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-type",
+                                    "text": "Entry"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-asset",
+                                    "text": "Asset"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-free-change num",
+                                    "text": "Free change"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-locked-change num",
+                                    "text": "Locked change"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-free-after num",
+                                    "text": "Free after"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-locked-after num",
+                                    "text": "Locked after"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-source",
+                                    "text": "Source"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "tbody",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "children": [
+                                  {
+                                    "tag": "td",
+                                    "class": "col-time t-mono",
+                                    "text": "# Dec #:#:#"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-type t-mono",
+                                    "text": "order_lock"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-asset",
+                                    "text": "USDT"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-free-change num t-mono",
+                                    "text": "±#.#"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-locked-change num t-mono",
+                                    "text": "±#.#"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-free-after num t-mono",
+                                    "text": "#,#.#"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-locked-after num t-mono",
+                                    "text": "#,#.#"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-source",
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "class": "link",
+                                        "href": "/orders",
+                                        "text": "Order #F#·A#C"
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "history-foot",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "text": "Each row shows your balance right after the change, so any number in your wallet can be traced back to the entries that made it. Newest first, # of # shown."
+                      },
+                      {
+                        "tag": "button",
+                        "class": "btn btn-md btn-secondary",
+                        "text": "Load older entries"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "div",
+        "class": "layout-bottom",
+        "children": [
+          {
+            "tag": "footer",
+            "class": "app-footer",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "footer-grid",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "footer-about",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "brand brand-on-ink",
+                            "aria-label": "Orichal home",
+                            "href": "/",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "brand-mark icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "class": "wordmark",
+                                "aria-hidden": "true",
+                                "text": "ORICHAL"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "p",
+                            "text": "A simulated spot exchange for BTC, ETH, SOL and BNB against USDT. Demo funds only: no real money and no blockchain."
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "nav",
+                        "class": "footer-col",
+                        "aria-label": "Exchange",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "footer-title",
+                            "text": "Exchange"
+                          },
+                          {
+                            "tag": "ul",
+                            "class": "plain",
+                            "children": [
+                              {
+                                "tag": "li",
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "href": "/markets",
+                                    "text": "Markets"
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "footer-bottom",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "text": "© # Orichal",
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

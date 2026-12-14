@@ -1,0 +1,510 @@
+{
+  "route": "/admin/withdrawals",
+  "url": "/admin/withdrawals",
+  "access": "admin",
+  "title": "Withdrawals · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app app-admin",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/admin/withdrawals",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "admin-layout",
+        "children": [
+          {
+            "tag": "div",
+            "class": "admin-side",
+            "children": [
+              {
+                "tag": "aside",
+                "class": "admin-sidebar",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-sidebar-head",
+                    "children": [
+                      {
+                        "tag": "a",
+                        "class": "brand brand-on-ink",
+                        "aria-label": "Orichal admin home",
+                        "href": "/admin",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "brand-mark icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "class": "wordmark",
+                            "aria-hidden": "true",
+                            "text": "ORICHAL"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "brand-tag",
+                            "aria-hidden": "true",
+                            "text": "Admin"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "button",
+                        "class": "admin-menu-btn icon-btn",
+                        "aria-controls": "admin-nav",
+                        "aria-expanded": "false",
+                        "aria-label": "Admin menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "nav",
+                    "class": "admin-nav",
+                    "aria-label": "Admin",
+                    "children": [
+                      {
+                        "tag": "ul",
+                        "class": "plain",
+                        "children": [
+                          {
+                            "tag": "li",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "href": "/admin",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "text": "Dashboard"
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "a",
+                        "class": "admin-back",
+                        "href": "/markets",
+                        "text": "Back to the exchange",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "class": "admin-body",
+            "children": [
+              {
+                "tag": "header",
+                "class": "admin-topbar",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-topbar-title",
+                    "children": [
+                      {
+                        "tag": "h1",
+                        "class": "admin-title",
+                        "text": "Withdrawals"
+                      },
+                      {
+                        "tag": "div",
+                        "class": "admin-tabs tabs tabs-segment",
+                        "aria-label": "Withdrawals",
+                        "role": "tablist",
+                        "children": [
+                          {
+                            "tag": "button",
+                            "class": "current tab",
+                            "aria-controls": "withdrawals-list",
+                            "aria-selected": "true",
+                            "role": "tab",
+                            "text": "Pending",
+                            "children": [
+                              {
+                                "tag": "span",
+                                "class": "tab-count",
+                                "text": "#"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "button",
+                            "class": "tab",
+                            "aria-controls": "withdrawals-list",
+                            "aria-selected": "false",
+                            "role": "tab",
+                            "text": "Completed",
+                            "list": true
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "admin-topbar-right",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "admin-topbar-tools",
+                        "children": [
+                          {
+                            "tag": "button",
+                            "class": "icon-btn theme-btn",
+                            "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "popover-anchor",
+                            "children": [
+                              {
+                                "tag": "button",
+                                "class": "user-chip",
+                                "aria-expanded": "false",
+                                "aria-haspopup": "true",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "avatar avatar-admin",
+                                    "aria-hidden": "true",
+                                    "text": "RS"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "class": "user-name",
+                                    "text": "Rohan Sethi"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "main",
+                "class": "admin-main",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-page withdrawals-page",
+                    "children": [
+                      {
+                        "tag": "section",
+                        "class": "panel withdrawals-panel",
+                        "aria-label": "Pending",
+                        "role": "tabpanel",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "table-wrap",
+                            "children": [
+                              {
+                                "tag": "table",
+                                "class": "table withdrawals-table",
+                                "children": [
+                                  {
+                                    "tag": "caption",
+                                    "class": "sr-only",
+                                    "text": "Withdrawals waiting, oldest first"
+                                  },
+                                  {
+                                    "tag": "thead",
+                                    "children": [
+                                      {
+                                        "tag": "tr",
+                                        "children": [
+                                          {
+                                            "tag": "th",
+                                            "class": "col-requested",
+                                            "text": "Requested"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-user",
+                                            "text": "User"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-asset",
+                                            "text": "Asset"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-amount num",
+                                            "text": "Amount"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-fee num",
+                                            "text": "Fee"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-receive num",
+                                            "text": "They receive"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-address",
+                                            "text": "To address"
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-decision num",
+                                            "text": "Decision"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "tbody",
+                                    "children": [
+                                      {
+                                        "tag": "tr",
+                                        "children": [
+                                          {
+                                            "tag": "td",
+                                            "class": "col-requested",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "class": "t-mono",
+                                                "text": "# Dec #:#"
+                                              },
+                                              {
+                                                "tag": "span",
+                                                "class": "queue-wait-oldest wd-sub",
+                                                "text": "waiting # h # m"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "col-user",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "text": "Isha Kapoor"
+                                              },
+                                              {
+                                                "tag": "span",
+                                                "class": "status status-buy status-sm wd-kyc",
+                                                "children": [
+                                                  {
+                                                    "tag": "svg",
+                                                    "class": "status-mark status-mark-tick",
+                                                    "aria-hidden": "true",
+                                                    "children": [
+                                                      {
+                                                        "tag": "path"
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "span",
+                                                    "class": "status-label",
+                                                    "text": "KYC approved"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "wd-asset",
+                                            "text": "USDT"
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "num t-mono",
+                                            "text": "#,#.#",
+                                            "list": true
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "num t-mono wd-receive",
+                                            "text": "#,#.#"
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "col-address",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "class": "t-mono",
+                                                "text": "sim-usdt±#be#…a#c#"
+                                              },
+                                              {
+                                                "tag": "button",
+                                                "class": "copy-btn copy-icon-only",
+                                                "aria-label": "Copy the address sim-usdt±#be#f#c#d#a#c#",
+                                                "children": [
+                                                  {
+                                                    "tag": "svg",
+                                                    "class": "icon",
+                                                    "aria-hidden": "true",
+                                                    "children": [
+                                                      {
+                                                        "tag": "use",
+                                                        "href": "/assets/icons/sprite.svg"
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "span",
+                                                    "class": "copy-text sr-only",
+                                                    "text": "Copy the address"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "col-decision num",
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "class": "wd-actions",
+                                                "children": [
+                                                  {
+                                                    "tag": "button",
+                                                    "class": "btn btn-buy btn-sm",
+                                                    "aria-label": "Approve Isha Kapoor's withdrawal",
+                                                    "text": "Approve"
+                                                  },
+                                                  {
+                                                    "tag": "button",
+                                                    "class": "btn btn-danger-outline btn-sm",
+                                                    "aria-label": "Reject Isha Kapoor's withdrawal",
+                                                    "text": "Reject"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "list": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "list-foot",
+                            "children": [
+                              {
+                                "tag": "p",
+                                "text": "# of #, oldest first"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "class": "wd-explain",
+                        "children": [
+                          {
+                            "tag": "section",
+                            "class": "panel wd-card",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "tone-buy",
+                                "text": "Approve"
+                              },
+                              {
+                                "tag": "p",
+                                "text": "Completes the transfer, sets a transaction hash and writes and entries to the user's ledger.",
+                                "children": [
+                                  {
+                                    "tag": "code",
+                                    "class": "t-mono",
+                                    "text": "withdrawal",
+                                    "list": true
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,539 @@
+{
+  "route": "/fees",
+  "url": "/fees",
+  "access": "public",
+  "title": "Fees · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/fees",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "layout-top",
+        "children": [
+          {
+            "tag": "header",
+            "class": "app-header",
+            "children": [
+              {
+                "tag": "a",
+                "class": "brand",
+                "aria-label": "Orichal home",
+                "href": "/",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "brand-mark icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "span",
+                    "class": "wordmark",
+                    "aria-hidden": "true",
+                    "text": "ORICHAL"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "demo-anchor popover-anchor",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "demo-badge",
+                    "aria-expanded": "false",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-long",
+                        "text": "Simulator · demo funds"
+                      },
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-short",
+                        "text": "Demo"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "nav",
+                "class": "header-nav",
+                "aria-label": "Main",
+                "children": [
+                  {
+                    "tag": "ul",
+                    "class": "plain",
+                    "children": [
+                      {
+                        "tag": "li",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "nav-link",
+                            "href": "/markets",
+                            "text": "Markets"
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "header-tools",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "icon-btn theme-btn",
+                    "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                    "children": [
+                      {
+                        "tag": "svg",
+                        "class": "icon",
+                        "aria-hidden": "true",
+                        "children": [
+                          {
+                            "tag": "use",
+                            "href": "/assets/icons/sprite.svg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "a",
+                    "class": "btn btn-quiet-flat btn-sm header-login",
+                    "href": "/login",
+                    "text": "Log in"
+                  },
+                  {
+                    "tag": "a",
+                    "class": "btn btn-primary btn-sm header-register",
+                    "href": "/register",
+                    "text": "Create account"
+                  },
+                  {
+                    "tag": "div",
+                    "class": "menu-anchor popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "icon-btn menu-btn",
+                        "aria-controls": "phone-menu",
+                        "aria-expanded": "false",
+                        "aria-label": "Menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "main",
+        "class": "layout-main",
+        "children": [
+          {
+            "tag": "div",
+            "class": "container fees-page info-page page",
+            "children": [
+              {
+                "tag": "div",
+                "class": "page-head",
+                "children": [
+                  {
+                    "tag": "h1",
+                    "class": "t-title",
+                    "text": "Fees"
+                  },
+                  {
+                    "tag": "p",
+                    "text": "What each trade and each withdrawal costs. Deposits are free."
+                  }
+                ]
+              },
+              {
+                "tag": "section",
+                "class": "info-panel panel",
+                "aria-labelledby": "trading-fees",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "panel-head",
+                    "children": [
+                      {
+                        "tag": "h2",
+                        "class": "panel-label",
+                        "text": "Trading"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "table-wrap",
+                    "children": [
+                      {
+                        "tag": "table",
+                        "class": "info-table table",
+                        "children": [
+                          {
+                            "tag": "caption",
+                            "class": "sr-only",
+                            "text": "Fees and limits per market"
+                          },
+                          {
+                            "tag": "thead",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "children": [
+                                  {
+                                    "tag": "th",
+                                    "text": "Market"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "num",
+                                    "text": "Maker",
+                                    "list": true
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "text": "Status"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "tbody",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "children": [
+                                  {
+                                    "tag": "th",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "info-asset",
+                                        "text": "BTC/USDT",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "asset-btc asset-tile asset-tile-sm",
+                                            "aria-hidden": "true",
+                                            "text": "B"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "num t-mono",
+                                    "text": "#.#%",
+                                    "list": true
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "status status-buy status-sm",
+                                        "children": [
+                                          {
+                                            "tag": "svg",
+                                            "class": "status-mark status-mark-square",
+                                            "aria-hidden": "true",
+                                            "children": [
+                                              {
+                                                "tag": "rect"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "class": "status-label",
+                                            "text": "Open"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "info-notes",
+                "children": [
+                  {
+                    "tag": "p",
+                    "text": "An order that waits on the book pays the maker rate when something fills it; an order that fills against the book on arrival pays the taker rate. A market order is always the taker.",
+                    "children": [
+                      {
+                        "tag": "strong",
+                        "text": "Maker or taker."
+                      }
+                    ],
+                    "list": true
+                  }
+                ]
+              },
+              {
+                "tag": "section",
+                "class": "info-panel panel",
+                "aria-labelledby": "funding-fees",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "panel-head",
+                    "children": [
+                      {
+                        "tag": "h2",
+                        "class": "panel-label",
+                        "text": "Deposits and withdrawals"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "table-wrap",
+                    "children": [
+                      {
+                        "tag": "table",
+                        "class": "info-table table",
+                        "children": [
+                          {
+                            "tag": "caption",
+                            "class": "sr-only",
+                            "text": "Deposit and withdrawal fees per asset"
+                          },
+                          {
+                            "tag": "thead",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "children": [
+                                  {
+                                    "tag": "th",
+                                    "text": "Asset",
+                                    "list": true
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "num",
+                                    "text": "Withdrawal fee",
+                                    "list": true
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "tbody",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "children": [
+                                  {
+                                    "tag": "th",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "info-asset",
+                                        "text": "USDT",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "asset-tile asset-tile-sm asset-usdt",
+                                            "aria-hidden": "true",
+                                            "text": "U"
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "class": "info-name",
+                                            "text": "Tether USD"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "text": "Free"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "num t-mono",
+                                    "text": "# USDT",
+                                    "list": true
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "p",
+                "class": "info-foot",
+                "text": "All of it is demo money: no fee here is ever paid in anything real. A fee change applies to new trades only."
+              },
+              {
+                "tag": "p",
+                "class": "undesigned-note",
+                "text": "Not drawn yet: built from the wallet's fee tables."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "div",
+        "class": "layout-bottom",
+        "children": [
+          {
+            "tag": "footer",
+            "class": "app-footer",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "footer-grid",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "footer-about",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "brand brand-on-ink",
+                            "aria-label": "Orichal home",
+                            "href": "/",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "brand-mark icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "class": "wordmark",
+                                "aria-hidden": "true",
+                                "text": "ORICHAL"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "p",
+                            "text": "A simulated spot exchange for BTC, ETH, SOL and BNB against USDT. Demo funds only: no real money and no blockchain."
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "nav",
+                        "class": "footer-col",
+                        "aria-label": "Exchange",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "footer-title",
+                            "text": "Exchange"
+                          },
+                          {
+                            "tag": "ul",
+                            "class": "plain",
+                            "children": [
+                              {
+                                "tag": "li",
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "href": "/markets",
+                                    "text": "Markets"
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "footer-bottom",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "text": "© # Orichal",
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

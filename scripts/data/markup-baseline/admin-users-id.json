@@ -1,0 +1,724 @@
+{
+  "route": "/admin/users/:id",
+  "url": "/admin/users/66f19a3c5e7b2d4f8a1c0e01",
+  "access": "admin",
+  "title": "Demo trader · Users · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app app-admin",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/admin/users/:id",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "admin-layout",
+        "children": [
+          {
+            "tag": "div",
+            "class": "admin-side",
+            "children": [
+              {
+                "tag": "aside",
+                "class": "admin-sidebar",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-sidebar-head",
+                    "children": [
+                      {
+                        "tag": "a",
+                        "class": "brand brand-on-ink",
+                        "aria-label": "Orichal admin home",
+                        "href": "/admin",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "brand-mark icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "class": "wordmark",
+                            "aria-hidden": "true",
+                            "text": "ORICHAL"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "brand-tag",
+                            "aria-hidden": "true",
+                            "text": "Admin"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "button",
+                        "class": "admin-menu-btn icon-btn",
+                        "aria-controls": "admin-nav",
+                        "aria-expanded": "false",
+                        "aria-label": "Admin menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "nav",
+                    "class": "admin-nav",
+                    "aria-label": "Admin",
+                    "children": [
+                      {
+                        "tag": "ul",
+                        "class": "plain",
+                        "children": [
+                          {
+                            "tag": "li",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "href": "/admin",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "text": "Dashboard"
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "a",
+                        "class": "admin-back",
+                        "href": "/markets",
+                        "text": "Back to the exchange",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "class": "admin-body",
+            "children": [
+              {
+                "tag": "header",
+                "class": "admin-topbar",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-topbar-title",
+                    "children": [
+                      {
+                        "tag": "h1",
+                        "class": "admin-title",
+                        "text": "Demo trader"
+                      },
+                      {
+                        "tag": "p",
+                        "class": "admin-subtitle",
+                        "text": "demo@orichal.app · joined # Dec"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "admin-topbar-right",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "admin-topbar-tools",
+                        "children": [
+                          {
+                            "tag": "button",
+                            "class": "icon-btn theme-btn",
+                            "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "popover-anchor",
+                            "children": [
+                              {
+                                "tag": "button",
+                                "class": "user-chip",
+                                "aria-expanded": "false",
+                                "aria-haspopup": "true",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "avatar avatar-admin",
+                                    "aria-hidden": "true",
+                                    "text": "RS"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "class": "user-name",
+                                    "text": "Rohan Sethi"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "main",
+                "class": "admin-main",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-page user-detail",
+                    "children": [
+                      {
+                        "tag": "a",
+                        "class": "link user-back",
+                        "href": "/admin/users",
+                        "text": "All users",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "class": "user-detail-top",
+                        "children": [
+                          {
+                            "tag": "section",
+                            "class": "panel user-profile",
+                            "aria-labelledby": "user-profile-name",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "class": "user-profile-head",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "user-tile",
+                                    "aria-hidden": "true",
+                                    "text": "DT"
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "children": [
+                                      {
+                                        "tag": "h2",
+                                        "class": "user-profile-name",
+                                        "text": "Demo trader"
+                                      },
+                                      {
+                                        "tag": "p",
+                                        "class": "user-profile-email",
+                                        "text": "demo@orichal.app"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "dl",
+                                "class": "user-facts",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "class": "user-fact user-fact-role",
+                                    "children": [
+                                      {
+                                        "tag": "dt",
+                                        "text": "Role"
+                                      },
+                                      {
+                                        "tag": "dd",
+                                        "text": "User"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "user-fact user-fact-status",
+                                    "children": [
+                                      {
+                                        "tag": "dt",
+                                        "text": "Account"
+                                      },
+                                      {
+                                        "tag": "dd",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "status status-buy status-md",
+                                            "children": [
+                                              {
+                                                "tag": "svg",
+                                                "class": "status-mark status-mark-square",
+                                                "aria-hidden": "true",
+                                                "children": [
+                                                  {
+                                                    "tag": "rect"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "span",
+                                                "class": "status-label",
+                                                "text": "Active"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "user-fact user-fact-email",
+                                    "children": [
+                                      {
+                                        "tag": "dt",
+                                        "text": "Email"
+                                      },
+                                      {
+                                        "tag": "dd",
+                                        "text": "Not confirmed"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "user-fact user-fact-kyc",
+                                    "children": [
+                                      {
+                                        "tag": "dt",
+                                        "text": "Identity check"
+                                      },
+                                      {
+                                        "tag": "dd",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "status status-buy status-md",
+                                            "children": [
+                                              {
+                                                "tag": "svg",
+                                                "class": "status-mark status-mark-tick",
+                                                "aria-hidden": "true",
+                                                "children": [
+                                                  {
+                                                    "tag": "path"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "span",
+                                                "class": "status-label",
+                                                "text": "Approved"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "user-fact user-fact-twofa",
+                                    "children": [
+                                      {
+                                        "tag": "dt",
+                                        "text": "Two-factor"
+                                      },
+                                      {
+                                        "tag": "dd",
+                                        "text": "On"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "user-fact user-fact-signin",
+                                    "children": [
+                                      {
+                                        "tag": "dt",
+                                        "text": "Signs in with"
+                                      },
+                                      {
+                                        "tag": "dd",
+                                        "text": "Password"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "user-fact user-fact-joined",
+                                    "children": [
+                                      {
+                                        "tag": "dt",
+                                        "text": "Joined"
+                                      },
+                                      {
+                                        "tag": "dd",
+                                        "text": "# Dec #"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "user-fact user-fact-login",
+                                    "children": [
+                                      {
+                                        "tag": "dt",
+                                        "text": "Last login"
+                                      },
+                                      {
+                                        "tag": "dd",
+                                        "text": "# Dec #:#"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "user-fact user-fact-failed",
+                                    "children": [
+                                      {
+                                        "tag": "dt",
+                                        "text": "Wrong passwords in a row"
+                                      },
+                                      {
+                                        "tag": "dd",
+                                        "text": "#"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "user-fact user-fact-holdings",
+                                    "children": [
+                                      {
+                                        "tag": "dt",
+                                        "text": "Holdings"
+                                      },
+                                      {
+                                        "tag": "dd",
+                                        "class": "t-mono",
+                                        "text": "≈ #,#.# USDT"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "section",
+                            "class": "panel user-actions",
+                            "aria-label": "What you can do",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "class": "user-action",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "class": "user-action-head",
+                                    "children": [
+                                      {
+                                        "tag": "h2",
+                                        "text": "Account"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "status status-buy status-md",
+                                        "children": [
+                                          {
+                                            "tag": "svg",
+                                            "class": "status-mark status-mark-square",
+                                            "aria-hidden": "true",
+                                            "children": [
+                                              {
+                                                "tag": "rect"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "class": "status-label",
+                                            "text": "Active"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "p",
+                                    "class": "user-action-note",
+                                    "text": "Freezing cancels their # open orders and stops them trading, depositing and withdrawing. They can still log in and look."
+                                  },
+                                  {
+                                    "tag": "button",
+                                    "class": "btn btn-danger-outline",
+                                    "text": "Freeze account"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "form",
+                                "class": "user-action",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "class": "user-action-head",
+                                    "children": [
+                                      {
+                                        "tag": "h2",
+                                        "text": "Role"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "user-role-now",
+                                        "text": "User"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "user-role-row",
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "class": "field",
+                                        "children": [
+                                          {
+                                            "tag": "label",
+                                            "class": "field-label",
+                                            "for": "user-role",
+                                            "text": "Change to"
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "class": "select-wrap",
+                                            "children": [
+                                              {
+                                                "tag": "select",
+                                                "class": "select",
+                                                "children": [
+                                                  {
+                                                    "tag": "option",
+                                                    "text": "User",
+                                                    "list": true
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "svg",
+                                                "class": "icon select-chevron",
+                                                "aria-hidden": "true",
+                                                "children": [
+                                                  {
+                                                    "tag": "use",
+                                                    "href": "/assets/icons/sprite.svg"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "button",
+                                        "class": "btn btn-primary",
+                                        "text": "Change role"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "section",
+                        "class": "panel user-section",
+                        "aria-labelledby": "user-balances-title",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "panel-head",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "panel-label",
+                                "text": "Balances"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "panel-body panel-flush",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "class": "table-wrap",
+                                "children": [
+                                  {
+                                    "tag": "table",
+                                    "class": "table user-balances",
+                                    "children": [
+                                      {
+                                        "tag": "caption",
+                                        "class": "sr-only",
+                                        "text": "Their balances, valued in USDT"
+                                      },
+                                      {
+                                        "tag": "thead",
+                                        "children": [
+                                          {
+                                            "tag": "tr",
+                                            "children": [
+                                              {
+                                                "tag": "th",
+                                                "text": "Asset"
+                                              },
+                                              {
+                                                "tag": "th",
+                                                "class": "num",
+                                                "text": "Total",
+                                                "list": true
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "tbody",
+                                        "children": [
+                                          {
+                                            "tag": "tr",
+                                            "children": [
+                                              {
+                                                "tag": "th",
+                                                "children": [
+                                                  {
+                                                    "tag": "span",
+                                                    "class": "user-asset",
+                                                    "text": "USDT",
+                                                    "children": [
+                                                      {
+                                                        "tag": "span",
+                                                        "class": "asset-tile asset-tile-sm asset-usdt",
+                                                        "aria-hidden": "true",
+                                                        "text": "T"
+                                                      },
+                                                      {
+                                                        "tag": "span",
+                                                        "class": "user-asset-name",
+                                                        "text": "Tether USD"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "td",
+                                                "class": "num t-mono",
+                                                "text": "#,#.#",
+                                                "list": true
+                                              },
+                                              {
+                                                "tag": "td",
+                                                "class": "num t-mono user-value",
+                                                "text": "#,#.#"
+                                              }
+                                            ],
+                                            "list": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "list": true
+                      },
+                      {
+                        "tag": "p",
+                        "class": "undesigned-note",
+                        "text": "Not drawn yet: built from the admin pages' panels and the shared tables."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,370 @@
+{
+  "route": "/legal/:slug",
+  "url": "/legal/terms",
+  "access": "public",
+  "title": "Terms of use · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/legal/terms",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "layout-top",
+        "children": [
+          {
+            "tag": "header",
+            "class": "app-header",
+            "children": [
+              {
+                "tag": "a",
+                "class": "brand",
+                "aria-label": "Orichal home",
+                "href": "/",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "brand-mark icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "span",
+                    "class": "wordmark",
+                    "aria-hidden": "true",
+                    "text": "ORICHAL"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "demo-anchor popover-anchor",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "demo-badge",
+                    "aria-expanded": "false",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-long",
+                        "text": "Simulator · demo funds"
+                      },
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-short",
+                        "text": "Demo"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "nav",
+                "class": "header-nav",
+                "aria-label": "Main",
+                "children": [
+                  {
+                    "tag": "ul",
+                    "class": "plain",
+                    "children": [
+                      {
+                        "tag": "li",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "nav-link",
+                            "href": "/markets",
+                            "text": "Markets"
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "header-tools",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "icon-btn theme-btn",
+                    "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                    "children": [
+                      {
+                        "tag": "svg",
+                        "class": "icon",
+                        "aria-hidden": "true",
+                        "children": [
+                          {
+                            "tag": "use",
+                            "href": "/assets/icons/sprite.svg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "a",
+                    "class": "btn btn-quiet-flat btn-sm header-login",
+                    "href": "/login",
+                    "text": "Log in"
+                  },
+                  {
+                    "tag": "a",
+                    "class": "btn btn-primary btn-sm header-register",
+                    "href": "/register",
+                    "text": "Create account"
+                  },
+                  {
+                    "tag": "div",
+                    "class": "menu-anchor popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "icon-btn menu-btn",
+                        "aria-controls": "phone-menu",
+                        "aria-expanded": "false",
+                        "aria-label": "Menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "main",
+        "class": "layout-main",
+        "children": [
+          {
+            "tag": "div",
+            "class": "container info-page legal-page page",
+            "children": [
+              {
+                "tag": "div",
+                "class": "page-head",
+                "children": [
+                  {
+                    "tag": "h1",
+                    "class": "t-title",
+                    "text": "Terms of use"
+                  },
+                  {
+                    "tag": "p",
+                    "text": "Last changed # Oct #"
+                  }
+                ]
+              },
+              {
+                "tag": "nav",
+                "class": "legal-nav tabs tabs-segment",
+                "aria-label": "Legal pages",
+                "children": [
+                  {
+                    "tag": "a",
+                    "class": "current tab",
+                    "aria-current": "page",
+                    "href": "/legal/terms",
+                    "text": "Terms of use"
+                  },
+                  {
+                    "tag": "a",
+                    "class": "tab",
+                    "href": "/legal/privacy",
+                    "text": "Privacy",
+                    "list": true
+                  }
+                ]
+              },
+              {
+                "tag": "article",
+                "class": "legal-doc panel",
+                "aria-labelledby": "legal-title",
+                "children": [
+                  {
+                    "tag": "p",
+                    "class": "legal-banner",
+                    "text": "Orichal is a simulator built for a course project. Nothing on it is real money, and nothing here is an offer of financial services."
+                  },
+                  {
+                    "tag": "h2",
+                    "text": "What Orichal is"
+                  },
+                  {
+                    "tag": "p",
+                    "text": "A simulated spot exchange for BTC, ETH, SOL and BNB against USDT. Every new account starts with #,# demo USDT. Prices follow a public market feed, or a random walk when the feed is offline, and orders match in a simulated engine."
+                  },
+                  {
+                    "tag": "h2",
+                    "text": "Your account"
+                  },
+                  {
+                    "tag": "p",
+                    "text": "Keep your password and your authenticator to yourself, and use one account each. An admin may freeze an account that abuses the simulator, for example by flooding it with orders; a frozen account can still log in and look."
+                  },
+                  {
+                    "tag": "h2",
+                    "text": "Demo funds"
+                  },
+                  {
+                    "tag": "p",
+                    "text": "Demo USDT and demo coins have no value. They can't be bought, sold or sent anywhere real: deposits and withdrawals only move numbers inside Orichal, and every address is simulated."
+                  },
+                  {
+                    "tag": "h2",
+                    "text": "Identity checks"
+                  },
+                  {
+                    "tag": "p",
+                    "text": "Send a sample document, never your real ID. An admin reviews it so the withdrawal flow can be shown from start to finish."
+                  },
+                  {
+                    "tag": "h2",
+                    "text": "Resets and changes"
+                  },
+                  {
+                    "tag": "p",
+                    "text": "The demo data can be reset, which puts every balance, order and identity check back to where it started. These terms can change as the project does; the date above says when they last did."
+                  }
+                ]
+              },
+              {
+                "tag": "p",
+                "class": "undesigned-note",
+                "text": "Not drawn yet: set in the account pages' panels."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "div",
+        "class": "layout-bottom",
+        "children": [
+          {
+            "tag": "footer",
+            "class": "app-footer",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "footer-grid",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "footer-about",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "brand brand-on-ink",
+                            "aria-label": "Orichal home",
+                            "href": "/",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "brand-mark icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "class": "wordmark",
+                                "aria-hidden": "true",
+                                "text": "ORICHAL"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "p",
+                            "text": "A simulated spot exchange for BTC, ETH, SOL and BNB against USDT. Demo funds only: no real money and no blockchain."
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "nav",
+                        "class": "footer-col",
+                        "aria-label": "Exchange",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "footer-title",
+                            "text": "Exchange"
+                          },
+                          {
+                            "tag": "ul",
+                            "class": "plain",
+                            "children": [
+                              {
+                                "tag": "li",
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "href": "/markets",
+                                    "text": "Markets"
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "footer-bottom",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "text": "© # Orichal",
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,295 @@
+{
+  "route": "/register",
+  "url": "/register",
+  "access": "guest",
+  "title": "Create a demo account · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app app-auth",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/register",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "auth-layout",
+        "children": [
+          {
+            "tag": "aside",
+            "class": "auth-aside",
+            "children": [
+              {
+                "tag": "a",
+                "class": "brand brand-on-ink",
+                "aria-label": "Orichal home",
+                "href": "/",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "brand-mark icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "span",
+                    "class": "wordmark",
+                    "aria-hidden": "true",
+                    "text": "ORICHAL"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "auth-aside-body",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "auth-pitch auth-pitch-register",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "class": "auth-credit",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "class": "auth-credit-amount",
+                            "text": "#,#"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "auth-credit-asset",
+                            "text": "USDT"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "p",
+                        "class": "auth-credit-line",
+                        "text": "of demo money, ready when your account is."
+                      },
+                      {
+                        "tag": "ol",
+                        "class": "auth-steps",
+                        "children": [
+                          {
+                            "tag": "li",
+                            "text": "Create the account and confirm your email.",
+                            "children": [
+                              {
+                                "tag": "span",
+                                "class": "auth-step-no t-mono",
+                                "text": "#"
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "p",
+                "class": "auth-aside-foot",
+                "text": "Simulated exchange. No real money and no blockchain."
+              }
+            ]
+          },
+          {
+            "tag": "main",
+            "class": "auth-main",
+            "children": [
+              {
+                "tag": "section",
+                "class": "auth-card auth-card-wide",
+                "aria-labelledby": "auth-title",
+                "children": [
+                  {
+                    "tag": "h1",
+                    "class": "auth-title",
+                    "text": "Create a demo account"
+                  },
+                  {
+                    "tag": "p",
+                    "class": "auth-sub",
+                    "text": "Already have one?",
+                    "children": [
+                      {
+                        "tag": "a",
+                        "class": "link",
+                        "href": "/login",
+                        "text": "Log in"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "form",
+                    "class": "auth-form",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "field",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "field-label-row",
+                            "children": [
+                              {
+                                "tag": "label",
+                                "class": "field-label",
+                                "for": "register-name",
+                                "text": "Display name"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "input-wrap",
+                            "children": [
+                              {
+                                "tag": "input",
+                                "class": "input",
+                                "type": "text"
+                              }
+                            ]
+                          }
+                        ],
+                        "list": true
+                      },
+                      {
+                        "tag": "div",
+                        "class": "auth-password",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "field",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "class": "field-label-row",
+                                "children": [
+                                  {
+                                    "tag": "label",
+                                    "class": "field-label",
+                                    "for": "register-password",
+                                    "text": "Password"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "class": "has-trailing input-wrap",
+                                "children": [
+                                  {
+                                    "tag": "input",
+                                    "class": "input",
+                                    "aria-describedby": "register-password-strength",
+                                    "type": "password"
+                                  },
+                                  {
+                                    "tag": "button",
+                                    "class": "input-trailing",
+                                    "aria-controls": "register-password",
+                                    "aria-label": "Show the password",
+                                    "aria-pressed": "false",
+                                    "text": "Show"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "strength strength-none",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "class": "strength-bars",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "strength-bar",
+                                    "list": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "p",
+                                "class": "strength-text",
+                                "aria-live": "polite",
+                                "text": "At least # characters."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "class": "check",
+                        "children": [
+                          {
+                            "tag": "input",
+                            "class": "check-input",
+                            "type": "checkbox"
+                          },
+                          {
+                            "tag": "label",
+                            "class": "check-label",
+                            "for": "register-agree",
+                            "text": "I've read the and the , and I understand Orichal is a simulated exchange.",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "class": "link",
+                                "href": "/legal/terms",
+                                "text": "Terms",
+                                "list": true
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "button",
+                        "class": "auth-submit btn btn-block btn-lg btn-primary",
+                        "text": "Create account"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "auth-or",
+                    "aria-label": "or",
+                    "role": "separator",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "aria-hidden": "true",
+                        "text": "or"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "button",
+                    "class": "btn btn-block btn-lg btn-secondary google-btn",
+                    "text": "Sign up with Google"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,265 @@
+{
+  "route": "/login",
+  "url": "/login",
+  "access": "guest",
+  "title": "Log in · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app app-auth",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/login",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "auth-layout",
+        "children": [
+          {
+            "tag": "aside",
+            "class": "auth-aside",
+            "children": [
+              {
+                "tag": "a",
+                "class": "brand brand-on-ink",
+                "aria-label": "Orichal home",
+                "href": "/",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "brand-mark icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "span",
+                    "class": "wordmark",
+                    "aria-hidden": "true",
+                    "text": "ORICHAL"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "auth-aside-body",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "auth-pitch",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "class": "auth-pitch-title",
+                        "text": "A real matching engine. Practice money.",
+                        "children": [
+                          {
+                            "tag": "br"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "p",
+                        "class": "auth-pitch-lede",
+                        "text": "Trade BTC, ETH, SOL and BNB against USDT on a price-time order book, starting with #,# demo USDT."
+                      },
+                      {
+                        "tag": "dl",
+                        "class": "auth-facts",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "auth-fact",
+                            "children": [
+                              {
+                                "tag": "dt",
+                                "text": "Markets"
+                              },
+                              {
+                                "tag": "dd",
+                                "text": "BTC · ETH · SOL · BNB, in USDT"
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "p",
+                "class": "auth-aside-foot",
+                "text": "Simulated exchange. No real money and no blockchain."
+              }
+            ]
+          },
+          {
+            "tag": "main",
+            "class": "auth-main",
+            "children": [
+              {
+                "tag": "div",
+                "class": "auth-stack",
+                "children": [
+                  {
+                    "tag": "section",
+                    "class": "auth-card",
+                    "aria-labelledby": "auth-title",
+                    "children": [
+                      {
+                        "tag": "h1",
+                        "class": "auth-title",
+                        "text": "Log in"
+                      },
+                      {
+                        "tag": "p",
+                        "class": "auth-sub",
+                        "text": "New here?",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "link",
+                            "href": "/register",
+                            "text": "Create a demo account"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "form",
+                        "class": "auth-form",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "field",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "class": "field-label-row",
+                                "children": [
+                                  {
+                                    "tag": "label",
+                                    "class": "field-label",
+                                    "for": "login-email",
+                                    "text": "Email"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "class": "input-wrap",
+                                "children": [
+                                  {
+                                    "tag": "input",
+                                    "class": "input",
+                                    "type": "email"
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          },
+                          {
+                            "tag": "button",
+                            "class": "auth-submit btn btn-block btn-lg btn-primary",
+                            "text": "Log in"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "class": "auth-or",
+                        "aria-label": "or",
+                        "role": "separator",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "aria-hidden": "true",
+                            "text": "or"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "button",
+                        "class": "btn btn-block btn-lg btn-secondary google-btn",
+                        "text": "Continue with Google"
+                      },
+                      {
+                        "tag": "p",
+                        "class": "auth-note",
+                        "text": "After # wrong passwords in a row, sign-in pauses for # minutes."
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "aside",
+                    "class": "demo-signin",
+                    "aria-labelledby": "demo-signin-title",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "demo-signin-head",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "demo-signin-title",
+                            "text": "Demo sign-in"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "undesigned-note",
+                            "text": "Not drawn: demo only"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "p",
+                        "class": "demo-signin-body",
+                        "text": "This sign-in is a mock: nothing leaves your browser."
+                      },
+                      {
+                        "tag": "ul",
+                        "class": "demo-signin-list plain",
+                        "children": [
+                          {
+                            "tag": "li",
+                            "class": "demo-signin-row",
+                            "children": [
+                              {
+                                "tag": "strong",
+                                "text": "Demo trader"
+                              },
+                              {
+                                "tag": "span",
+                                "class": "demo-signin-detail t-mono",
+                                "text": "demo@orichal.app · orichal-demo · code #"
+                              },
+                              {
+                                "tag": "button",
+                                "class": "link",
+                                "aria-label": "Fill in the Demo trader account",
+                                "text": "Fill in"
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

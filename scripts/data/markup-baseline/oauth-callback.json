@@ -1,0 +1,134 @@
+{
+  "route": "/oauth/callback",
+  "url": "/oauth/callback",
+  "access": "public",
+  "title": "Signing in with Google · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app app-auth",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/oauth/callback",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "auth-layout",
+        "children": [
+          {
+            "tag": "aside",
+            "class": "auth-aside",
+            "children": [
+              {
+                "tag": "a",
+                "class": "brand brand-on-ink",
+                "aria-label": "Orichal home",
+                "href": "/",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "brand-mark icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "span",
+                    "class": "wordmark",
+                    "aria-hidden": "true",
+                    "text": "ORICHAL"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "auth-aside-body",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "auth-pitch",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "class": "auth-pitch-title",
+                        "text": "Back from Google."
+                      },
+                      {
+                        "tag": "p",
+                        "class": "auth-pitch-lede",
+                        "text": "Google sign-in isn't part of this build. With it, Google would send you here to finish signing in, or to ask for your two-factor code first."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "p",
+                "class": "auth-aside-foot",
+                "text": "Simulated exchange. No real money and no blockchain."
+              }
+            ]
+          },
+          {
+            "tag": "main",
+            "class": "auth-main",
+            "children": [
+              {
+                "tag": "div",
+                "class": "auth-stack auth-stack-plain",
+                "children": [
+                  {
+                    "tag": "section",
+                    "class": "auth-card auth-message",
+                    "aria-labelledby": "auth-title",
+                    "children": [
+                      {
+                        "tag": "h1",
+                        "class": "auth-title",
+                        "text": "Google sign-in isn't ready yet"
+                      },
+                      {
+                        "tag": "p",
+                        "class": "auth-message-text",
+                        "text": "Signing in with Google isn't part of this build. Log in with an email and password, or with a demo account."
+                      },
+                      {
+                        "tag": "div",
+                        "class": "auth-message-actions",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "btn btn-lg btn-primary",
+                            "href": "/login",
+                            "text": "Log in with email"
+                          },
+                          {
+                            "tag": "a",
+                            "class": "btn btn-lg btn-secondary",
+                            "href": "/register",
+                            "text": "Create a demo account"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "p",
+                    "class": "undesigned-note",
+                    "text": "Not drawn yet: built from the sign-in cards."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

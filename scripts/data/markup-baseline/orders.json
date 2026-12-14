@@ -1,0 +1,667 @@
+{
+  "route": "/orders",
+  "url": "/orders",
+  "access": "user",
+  "title": "Orders · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/orders",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "layout-top",
+        "children": [
+          {
+            "tag": "header",
+            "class": "app-header",
+            "children": [
+              {
+                "tag": "a",
+                "class": "brand",
+                "aria-label": "Orichal home",
+                "href": "/",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "brand-mark icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "span",
+                    "class": "wordmark",
+                    "aria-hidden": "true",
+                    "text": "ORICHAL"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "demo-anchor popover-anchor",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "demo-badge",
+                    "aria-expanded": "false",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-long",
+                        "text": "Simulator · demo funds"
+                      },
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-short",
+                        "text": "Demo"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "nav",
+                "class": "header-nav",
+                "aria-label": "Main",
+                "children": [
+                  {
+                    "tag": "ul",
+                    "class": "plain",
+                    "children": [
+                      {
+                        "tag": "li",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "nav-link",
+                            "href": "/markets",
+                            "text": "Markets"
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "header-tools",
+                "children": [
+                  {
+                    "tag": "p",
+                    "class": "conn conn-live",
+                    "role": "status",
+                    "text": "Matching engine live",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "conn-dot",
+                        "aria-hidden": "true"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "bell-btn icon-btn",
+                        "aria-expanded": "false",
+                        "aria-haspopup": "true",
+                        "aria-label": "Notifications, # unread",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "class": "bell-count",
+                            "aria-hidden": "true",
+                            "text": "#"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "button",
+                    "class": "icon-btn theme-btn",
+                    "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                    "children": [
+                      {
+                        "tag": "svg",
+                        "class": "icon",
+                        "aria-hidden": "true",
+                        "children": [
+                          {
+                            "tag": "use",
+                            "href": "/assets/icons/sprite.svg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "user-chip",
+                        "aria-expanded": "false",
+                        "aria-haspopup": "true",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "class": "avatar",
+                            "aria-hidden": "true",
+                            "text": "DT"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "user-name",
+                            "text": "Demo trader"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "menu-anchor popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "icon-btn menu-btn",
+                        "aria-controls": "phone-menu",
+                        "aria-expanded": "false",
+                        "aria-label": "Menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "class": "notice-bar",
+            "aria-label": "Email confirmation",
+            "role": "region",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container notice-bar-inner",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "icon notice-bar-icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "p",
+                    "text": "We sent a link to demo@orichal.app. It works for # hours.",
+                    "children": [
+                      {
+                        "tag": "strong",
+                        "text": "Confirm your email."
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "button",
+                    "class": "btn btn-secondary btn-sm",
+                    "text": "Resend link"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "main",
+        "class": "layout-main",
+        "children": [
+          {
+            "tag": "div",
+            "class": "container orders-page page",
+            "children": [
+              {
+                "tag": "div",
+                "class": "page-head",
+                "children": [
+                  {
+                    "tag": "h1",
+                    "class": "t-title",
+                    "text": "Orders"
+                  },
+                  {
+                    "tag": "p",
+                    "text": "Every order you've placed, across all four markets."
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "orders-tools",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "tabs tabs-segment",
+                    "aria-label": "Orders",
+                    "role": "tablist",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "current tab",
+                        "aria-controls": "orders-panel",
+                        "aria-selected": "true",
+                        "role": "tab",
+                        "text": "Open",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "class": "tab-count",
+                            "text": "#"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "button",
+                        "class": "tab",
+                        "aria-controls": "orders-panel",
+                        "aria-selected": "false",
+                        "role": "tab",
+                        "text": "History",
+                        "list": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "orders-actions",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "orders-filters",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "select-inline",
+                            "children": [
+                              {
+                                "tag": "label",
+                                "class": "select-inline-label",
+                                "for": "orders-market",
+                                "text": "Market"
+                              },
+                              {
+                                "tag": "select",
+                                "class": "select",
+                                "children": [
+                                  {
+                                    "tag": "option",
+                                    "text": "All",
+                                    "list": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "svg",
+                                "class": "icon select-chevron",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "button",
+                        "class": "btn btn-quiet cancel-all",
+                        "text": "Cancel all"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "section",
+                "class": "orders-panel panel",
+                "aria-label": "Open",
+                "role": "tabpanel",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "table-wrap",
+                    "children": [
+                      {
+                        "tag": "table",
+                        "class": "orders-open orders-table table",
+                        "children": [
+                          {
+                            "tag": "caption",
+                            "class": "sr-only",
+                            "text": "Your open orders, newest first"
+                          },
+                          {
+                            "tag": "thead",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "children": [
+                                  {
+                                    "tag": "th",
+                                    "class": "col-placed",
+                                    "text": "Placed"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-order",
+                                    "text": "Order"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-market",
+                                    "text": "Market"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-side",
+                                    "text": "Side · type"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-price num",
+                                    "text": "Price"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-amount num",
+                                    "text": "Amount"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-filled num",
+                                    "text": "Filled"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-total num",
+                                    "text": "Total · USDT"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-status",
+                                    "text": "Status"
+                                  },
+                                  {
+                                    "tag": "th",
+                                    "class": "col-actions",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "sr-only",
+                                        "text": "Actions"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "tbody",
+                            "children": [
+                              {
+                                "tag": "tr",
+                                "children": [
+                                  {
+                                    "tag": "td",
+                                    "class": "col-placed t-mono",
+                                    "text": "# Dec #:#"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-order",
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "class": "link order-link t-mono",
+                                        "aria-label": "Open order #F#·A#C",
+                                        "href": "/orders",
+                                        "text": "#F#·A#C"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-market",
+                                    "text": "BTC/USDT"
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-side",
+                                    "text": "· limit",
+                                    "children": [
+                                      {
+                                        "tag": "strong",
+                                        "class": "side-word tone-buy",
+                                        "text": "Buy"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "num t-mono",
+                                    "text": "#,#.#",
+                                    "list": true
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-status",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "class": "status status-md status-neutral",
+                                        "children": [
+                                          {
+                                            "tag": "svg",
+                                            "class": "status-mark status-mark-solid",
+                                            "aria-hidden": "true",
+                                            "children": [
+                                              {
+                                                "tag": "rect"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "class": "status-label",
+                                            "text": "Open"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "td",
+                                    "class": "col-actions num",
+                                    "children": [
+                                      {
+                                        "tag": "button",
+                                        "class": "btn btn-quiet btn-sm",
+                                        "aria-label": "Cancel order #F#·A#C",
+                                        "text": "Cancel"
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "p",
+                "class": "orders-note",
+                "text": "Pending means the API has accepted the order and the matching engine hasn't queued it yet. It usually takes a fraction of a second."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "div",
+        "class": "layout-bottom",
+        "children": [
+          {
+            "tag": "footer",
+            "class": "app-footer",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "footer-grid",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "footer-about",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "brand brand-on-ink",
+                            "aria-label": "Orichal home",
+                            "href": "/",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "brand-mark icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "class": "wordmark",
+                                "aria-hidden": "true",
+                                "text": "ORICHAL"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "p",
+                            "text": "A simulated spot exchange for BTC, ETH, SOL and BNB against USDT. Demo funds only: no real money and no blockchain."
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "nav",
+                        "class": "footer-col",
+                        "aria-label": "Exchange",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "footer-title",
+                            "text": "Exchange"
+                          },
+                          {
+                            "tag": "ul",
+                            "class": "plain",
+                            "children": [
+                              {
+                                "tag": "li",
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "href": "/markets",
+                                    "text": "Markets"
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "footer-bottom",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "text": "© # Orichal",
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,798 @@
+{
+  "route": "/wallet/deposit",
+  "url": "/wallet/deposit",
+  "access": "user",
+  "title": "Deposit · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/wallet/deposit",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "layout-top",
+        "children": [
+          {
+            "tag": "header",
+            "class": "app-header",
+            "children": [
+              {
+                "tag": "a",
+                "class": "brand",
+                "aria-label": "Orichal home",
+                "href": "/",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "brand-mark icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "span",
+                    "class": "wordmark",
+                    "aria-hidden": "true",
+                    "text": "ORICHAL"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "demo-anchor popover-anchor",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "demo-badge",
+                    "aria-expanded": "false",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-long",
+                        "text": "Simulator · demo funds"
+                      },
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-short",
+                        "text": "Demo"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "nav",
+                "class": "header-nav",
+                "aria-label": "Main",
+                "children": [
+                  {
+                    "tag": "ul",
+                    "class": "plain",
+                    "children": [
+                      {
+                        "tag": "li",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "nav-link",
+                            "href": "/markets",
+                            "text": "Markets"
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "header-tools",
+                "children": [
+                  {
+                    "tag": "p",
+                    "class": "conn conn-live",
+                    "role": "status",
+                    "text": "Matching engine live",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "conn-dot",
+                        "aria-hidden": "true"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "bell-btn icon-btn",
+                        "aria-expanded": "false",
+                        "aria-haspopup": "true",
+                        "aria-label": "Notifications, # unread",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "class": "bell-count",
+                            "aria-hidden": "true",
+                            "text": "#"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "button",
+                    "class": "icon-btn theme-btn",
+                    "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                    "children": [
+                      {
+                        "tag": "svg",
+                        "class": "icon",
+                        "aria-hidden": "true",
+                        "children": [
+                          {
+                            "tag": "use",
+                            "href": "/assets/icons/sprite.svg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "user-chip",
+                        "aria-expanded": "false",
+                        "aria-haspopup": "true",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "class": "avatar",
+                            "aria-hidden": "true",
+                            "text": "DT"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "user-name",
+                            "text": "Demo trader"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "menu-anchor popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "icon-btn menu-btn",
+                        "aria-controls": "phone-menu",
+                        "aria-expanded": "false",
+                        "aria-label": "Menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "class": "notice-bar",
+            "aria-label": "Email confirmation",
+            "role": "region",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container notice-bar-inner",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "icon notice-bar-icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "p",
+                    "text": "We sent a link to demo@orichal.app. It works for # hours.",
+                    "children": [
+                      {
+                        "tag": "strong",
+                        "text": "Confirm your email."
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "button",
+                    "class": "btn btn-secondary btn-sm",
+                    "text": "Resend link"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "main",
+        "class": "layout-main",
+        "children": [
+          {
+            "tag": "div",
+            "class": "container funds-page page",
+            "children": [
+              {
+                "tag": "nav",
+                "class": "crumbs",
+                "aria-label": "Breadcrumb",
+                "children": [
+                  {
+                    "tag": "a",
+                    "class": "link",
+                    "href": "/wallet",
+                    "text": "Wallet"
+                  },
+                  {
+                    "tag": "span",
+                    "class": "crumbs-sep",
+                    "aria-hidden": "true",
+                    "text": "/"
+                  },
+                  {
+                    "tag": "span",
+                    "aria-current": "page",
+                    "text": "Deposit"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "page-head",
+                "children": [
+                  {
+                    "tag": "h1",
+                    "class": "t-title",
+                    "text": "Deposit"
+                  },
+                  {
+                    "tag": "p",
+                    "text": "Add demo funds to your wallet. Nothing on this page touches a real blockchain."
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "funds-grid",
+                "children": [
+                  {
+                    "tag": "section",
+                    "class": "funds-card panel",
+                    "aria-label": "Deposit USDT",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "funds-pick funds-section",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "field",
+                            "children": [
+                              {
+                                "tag": "label",
+                                "class": "field-label",
+                                "for": "deposit-asset",
+                                "text": "Asset"
+                              },
+                              {
+                                "tag": "div",
+                                "class": "has-leading select-wrap",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "asset-tile asset-tile-md asset-usdt",
+                                    "aria-hidden": "true",
+                                    "text": "T"
+                                  },
+                                  {
+                                    "tag": "select",
+                                    "class": "select",
+                                    "children": [
+                                      {
+                                        "tag": "option",
+                                        "text": "USDT · Tether USD",
+                                        "list": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "svg",
+                                    "class": "icon select-chevron",
+                                    "aria-hidden": "true",
+                                    "children": [
+                                      {
+                                        "tag": "use",
+                                        "href": "/assets/icons/sprite.svg"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "deposit-methods tabs tabs-segment",
+                            "aria-label": "How to deposit",
+                            "role": "tablist",
+                            "children": [
+                              {
+                                "tag": "button",
+                                "class": "current tab",
+                                "aria-selected": "true",
+                                "role": "tab",
+                                "text": "Simulated"
+                              },
+                              {
+                                "tag": "button",
+                                "class": "tab",
+                                "aria-selected": "false",
+                                "role": "tab",
+                                "text": "Card",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "tab-note",
+                                    "text": "· USDT, test mode"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "class": "deposit-address funds-section",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "qr-box",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "qr",
+                                "aria-label": "QR code of the USDT deposit address",
+                                "role": "img",
+                                "children": [
+                                  {
+                                    "tag": "path"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "deposit-address-body",
+                            "children": [
+                              {
+                                "tag": "p",
+                                "class": "field-label",
+                                "text": "Your USDT deposit address · simulated"
+                              },
+                              {
+                                "tag": "div",
+                                "class": "address-field",
+                                "aria-labelledby": "deposit-address-label",
+                                "role": "group",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "address-text t-mono",
+                                    "text": "sim-usdt±#d#c#f#a#b#e#"
+                                  },
+                                  {
+                                    "tag": "button",
+                                    "class": "address-copy copy-btn",
+                                    "aria-label": "Copy",
+                                    "children": [
+                                      {
+                                        "tag": "svg",
+                                        "class": "icon",
+                                        "aria-hidden": "true",
+                                        "children": [
+                                          {
+                                            "tag": "use",
+                                            "href": "/assets/icons/sprite.svg"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "copy-text",
+                                        "text": "Copy"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "p",
+                                "class": "funds-warning",
+                                "text": "This address exists only inside Orichal. Don't send real USDT to it: anything sent from outside is lost.",
+                                "children": [
+                                  {
+                                    "tag": "svg",
+                                    "class": "funds-warning-icon icon",
+                                    "aria-hidden": "true",
+                                    "children": [
+                                      {
+                                        "tag": "use",
+                                        "href": "/assets/icons/sprite.svg"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "form",
+                        "class": "deposit-form funds-section",
+                        "aria-labelledby": "simulate-title",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "funds-title",
+                            "text": "Simulate a deposit"
+                          },
+                          {
+                            "tag": "div",
+                            "class": "number-field number-field-outside",
+                            "children": [
+                              {
+                                "tag": "label",
+                                "class": "field-label",
+                                "for": "deposit-amount",
+                                "text": "Amount"
+                              },
+                              {
+                                "tag": "div",
+                                "class": "number-row",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "class": "number-box",
+                                    "children": [
+                                      {
+                                        "tag": "input",
+                                        "class": "number-input t-mono",
+                                        "aria-describedby": "deposit-amount-hint"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "number-unit",
+                                        "aria-hidden": "true",
+                                        "text": "USDT"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "button",
+                                    "class": "btn btn-primary deposit-submit",
+                                    "text": "Simulate deposit"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "p",
+                                "class": "field-hint",
+                                "text": "Up to #,# USDT per deposit. It lands at once and writes a deposit entry to your ledger."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "funds-side",
+                    "children": [
+                      {
+                        "tag": "section",
+                        "class": "panel recent-panel",
+                        "aria-labelledby": "recent-deposits",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "panel-head",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "panel-label",
+                                "text": "Recent deposits"
+                              },
+                              {
+                                "tag": "a",
+                                "class": "link",
+                                "href": "/wallet/history",
+                                "text": "All history"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "ul",
+                            "class": "plain recent-list",
+                            "children": [
+                              {
+                                "tag": "li",
+                                "class": "recent-row",
+                                "children": [
+                                  {
+                                    "tag": "p",
+                                    "class": "recent-line",
+                                    "children": [
+                                      {
+                                        "tag": "strong",
+                                        "class": "recent-asset",
+                                        "text": "USDT"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "recent-amount t-mono tone-buy",
+                                        "text": "±#,#.#"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "recent-status",
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "class": "status status-buy status-md",
+                                            "children": [
+                                              {
+                                                "tag": "svg",
+                                                "class": "status-mark status-mark-square",
+                                                "aria-hidden": "true",
+                                                "children": [
+                                                  {
+                                                    "tag": "rect"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "span",
+                                                "class": "status-label",
+                                                "text": "Completed"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "p",
+                                    "class": "recent-line recent-meta",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "text": "# Dec, #:# · simulated"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "class": "recent-hash t-mono",
+                                        "text": "#x#c#e…#ab"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "p",
+                            "class": "recent-note",
+                            "text": "Your #,# USDT sign-up credit is on the ledger, not listed here."
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "section",
+                        "class": "limits-panel panel",
+                        "aria-labelledby": "deposit-limits",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "panel-head",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "panel-label",
+                                "text": "Most per deposit"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "dl",
+                            "class": "limits",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "class": "limit",
+                                "children": [
+                                  {
+                                    "tag": "dt",
+                                    "text": "BTC"
+                                  },
+                                  {
+                                    "tag": "dd",
+                                    "class": "t-mono",
+                                    "text": "#"
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "div",
+        "class": "layout-bottom",
+        "children": [
+          {
+            "tag": "footer",
+            "class": "app-footer",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "footer-grid",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "footer-about",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "brand brand-on-ink",
+                            "aria-label": "Orichal home",
+                            "href": "/",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "brand-mark icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "class": "wordmark",
+                                "aria-hidden": "true",
+                                "text": "ORICHAL"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "p",
+                            "text": "A simulated spot exchange for BTC, ETH, SOL and BNB against USDT. Demo funds only: no real money and no blockchain."
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "nav",
+                        "class": "footer-col",
+                        "aria-label": "Exchange",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "footer-title",
+                            "text": "Exchange"
+                          },
+                          {
+                            "tag": "ul",
+                            "class": "plain",
+                            "children": [
+                              {
+                                "tag": "li",
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "href": "/markets",
+                                    "text": "Markets"
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "footer-bottom",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "text": "© # Orichal",
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

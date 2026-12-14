@@ -1,0 +1,423 @@
+{
+  "route": "/admin/markets",
+  "url": "/admin/markets",
+  "access": "admin",
+  "title": "Markets · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app app-admin",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/admin/markets",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "admin-layout",
+        "children": [
+          {
+            "tag": "div",
+            "class": "admin-side",
+            "children": [
+              {
+                "tag": "aside",
+                "class": "admin-sidebar",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-sidebar-head",
+                    "children": [
+                      {
+                        "tag": "a",
+                        "class": "brand brand-on-ink",
+                        "aria-label": "Orichal admin home",
+                        "href": "/admin",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "brand-mark icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "class": "wordmark",
+                            "aria-hidden": "true",
+                            "text": "ORICHAL"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "brand-tag",
+                            "aria-hidden": "true",
+                            "text": "Admin"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "button",
+                        "class": "admin-menu-btn icon-btn",
+                        "aria-controls": "admin-nav",
+                        "aria-expanded": "false",
+                        "aria-label": "Admin menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "nav",
+                    "class": "admin-nav",
+                    "aria-label": "Admin",
+                    "children": [
+                      {
+                        "tag": "ul",
+                        "class": "plain",
+                        "children": [
+                          {
+                            "tag": "li",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "href": "/admin",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "text": "Dashboard"
+                                  }
+                                ]
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "a",
+                        "class": "admin-back",
+                        "href": "/markets",
+                        "text": "Back to the exchange",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "class": "admin-body",
+            "children": [
+              {
+                "tag": "header",
+                "class": "admin-topbar",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-topbar-title",
+                    "children": [
+                      {
+                        "tag": "h1",
+                        "class": "admin-title",
+                        "text": "Markets"
+                      },
+                      {
+                        "tag": "p",
+                        "class": "admin-subtitle",
+                        "text": "# markets · # halted · every one quoted in USDT"
+                      },
+                      {
+                        "tag": "button",
+                        "class": "admin-topbar-action btn btn-secondary btn-sm",
+                        "text": "New market",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "admin-topbar-right",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "admin-topbar-tools",
+                        "children": [
+                          {
+                            "tag": "button",
+                            "class": "icon-btn theme-btn",
+                            "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "popover-anchor",
+                            "children": [
+                              {
+                                "tag": "button",
+                                "class": "user-chip",
+                                "aria-expanded": "false",
+                                "aria-haspopup": "true",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "class": "avatar avatar-admin",
+                                    "aria-hidden": "true",
+                                    "text": "RS"
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "class": "user-name",
+                                    "text": "Rohan Sethi"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "main",
+                "class": "admin-main",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "admin-page markets-admin-page",
+                    "children": [
+                      {
+                        "tag": "section",
+                        "class": "panel",
+                        "aria-label": "Markets",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "table-wrap",
+                            "children": [
+                              {
+                                "tag": "table",
+                                "class": "market-admin-table table",
+                                "children": [
+                                  {
+                                    "tag": "caption",
+                                    "class": "sr-only",
+                                    "text": "Every market with its fees and limits"
+                                  },
+                                  {
+                                    "tag": "thead",
+                                    "children": [
+                                      {
+                                        "tag": "tr",
+                                        "children": [
+                                          {
+                                            "tag": "th",
+                                            "text": "Market",
+                                            "list": true
+                                          },
+                                          {
+                                            "tag": "th",
+                                            "class": "num",
+                                            "text": "Maker",
+                                            "list": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "tbody",
+                                    "children": [
+                                      {
+                                        "tag": "tr",
+                                        "children": [
+                                          {
+                                            "tag": "th",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "class": "market-admin-name",
+                                                "text": "BTC/USDT",
+                                                "children": [
+                                                  {
+                                                    "tag": "span",
+                                                    "class": "asset-btc asset-tile asset-tile-sm",
+                                                    "aria-hidden": "true",
+                                                    "text": "B"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "class": "status status-buy status-sm",
+                                                "children": [
+                                                  {
+                                                    "tag": "svg",
+                                                    "class": "status-mark status-mark-square",
+                                                    "aria-hidden": "true",
+                                                    "children": [
+                                                      {
+                                                        "tag": "rect"
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "span",
+                                                    "class": "status-label",
+                                                    "text": "Open"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "num t-mono",
+                                            "text": "#.#%",
+                                            "list": true
+                                          },
+                                          {
+                                            "tag": "td",
+                                            "class": "num",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "class": "market-admin-actions",
+                                                "children": [
+                                                  {
+                                                    "tag": "button",
+                                                    "class": "btn btn-secondary btn-sm",
+                                                    "aria-label": "Edit BTC/USDT",
+                                                    "text": "Edit"
+                                                  },
+                                                  {
+                                                    "tag": "button",
+                                                    "class": "btn btn-danger-outline btn-sm",
+                                                    "aria-label": "Halt BTC/USDT",
+                                                    "text": "Halt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "list": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "class": "market-admin-notes wd-explain",
+                        "children": [
+                          {
+                            "tag": "section",
+                            "class": "panel wd-card",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "text": "Halt and resume"
+                              },
+                              {
+                                "tag": "p",
+                                "text": "A halt stops new orders and pulls the market maker's ladder; orders on the book can still be cancelled, or cancelled all at once. Tick and step change only while halted with no open orders."
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "section",
+                            "class": "market-create-note panel wd-card",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "text": "Nothing to create yet"
+                              },
+                              {
+                                "tag": "p",
+                                "text": "A market pairs an asset with USDT, and every asset here (BTC, ETH, SOL, BNB) already has one. Adding an asset isn't part of this build."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "p",
+                        "class": "undesigned-note",
+                        "text": "Not drawn yet: built from the admin pages' panels and the Fees table."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

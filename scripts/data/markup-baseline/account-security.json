@@ -1,0 +1,807 @@
+{
+  "route": "/account/security",
+  "url": "/account/security",
+  "access": "user",
+  "title": "Security · Orichal",
+  "app": {
+    "tag": "div",
+    "class": "app",
+    "children": [
+      {
+        "tag": "a",
+        "class": "skip-link",
+        "href": "/account/security",
+        "text": "Skip to content"
+      },
+      {
+        "tag": "div",
+        "class": "layout-top",
+        "children": [
+          {
+            "tag": "header",
+            "class": "app-header",
+            "children": [
+              {
+                "tag": "a",
+                "class": "brand",
+                "aria-label": "Orichal home",
+                "href": "/",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "brand-mark icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "span",
+                    "class": "wordmark",
+                    "aria-hidden": "true",
+                    "text": "ORICHAL"
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "demo-anchor popover-anchor",
+                "children": [
+                  {
+                    "tag": "button",
+                    "class": "demo-badge",
+                    "aria-expanded": "false",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-long",
+                        "text": "Simulator · demo funds"
+                      },
+                      {
+                        "tag": "span",
+                        "class": "demo-badge-short",
+                        "text": "Demo"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "nav",
+                "class": "header-nav",
+                "aria-label": "Main",
+                "children": [
+                  {
+                    "tag": "ul",
+                    "class": "plain",
+                    "children": [
+                      {
+                        "tag": "li",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "nav-link",
+                            "href": "/markets",
+                            "text": "Markets"
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "class": "header-tools",
+                "children": [
+                  {
+                    "tag": "p",
+                    "class": "conn conn-live",
+                    "role": "status",
+                    "text": "Matching engine live",
+                    "children": [
+                      {
+                        "tag": "span",
+                        "class": "conn-dot",
+                        "aria-hidden": "true"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "bell-btn icon-btn",
+                        "aria-expanded": "false",
+                        "aria-haspopup": "true",
+                        "aria-label": "Notifications, # unread",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "class": "bell-count",
+                            "aria-hidden": "true",
+                            "text": "#"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "button",
+                    "class": "icon-btn theme-btn",
+                    "aria-label": "Theme: light. The dark theme isn't designed yet.",
+                    "children": [
+                      {
+                        "tag": "svg",
+                        "class": "icon",
+                        "aria-hidden": "true",
+                        "children": [
+                          {
+                            "tag": "use",
+                            "href": "/assets/icons/sprite.svg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "user-chip",
+                        "aria-expanded": "false",
+                        "aria-haspopup": "true",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "class": "avatar",
+                            "aria-hidden": "true",
+                            "text": "DT"
+                          },
+                          {
+                            "tag": "span",
+                            "class": "user-name",
+                            "text": "Demo trader"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "menu-anchor popover-anchor",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "class": "icon-btn menu-btn",
+                        "aria-controls": "phone-menu",
+                        "aria-expanded": "false",
+                        "aria-label": "Menu",
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "class": "icon",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "use",
+                                "href": "/assets/icons/sprite.svg"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "class": "notice-bar",
+            "aria-label": "Email confirmation",
+            "role": "region",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container notice-bar-inner",
+                "children": [
+                  {
+                    "tag": "svg",
+                    "class": "icon notice-bar-icon",
+                    "aria-hidden": "true",
+                    "children": [
+                      {
+                        "tag": "use",
+                        "href": "/assets/icons/sprite.svg"
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "p",
+                    "text": "We sent a link to demo@orichal.app. It works for # hours.",
+                    "children": [
+                      {
+                        "tag": "strong",
+                        "text": "Confirm your email."
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "button",
+                    "class": "btn btn-secondary btn-sm",
+                    "text": "Resend link"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "div",
+        "class": "layout-main",
+        "children": [
+          {
+            "tag": "div",
+            "class": "account-layout container",
+            "children": [
+              {
+                "tag": "div",
+                "class": "account-side",
+                "children": [
+                  {
+                    "tag": "nav",
+                    "class": "account-nav",
+                    "aria-label": "Account",
+                    "children": [
+                      {
+                        "tag": "ul",
+                        "class": "plain",
+                        "children": [
+                          {
+                            "tag": "li",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "href": "/account/profile",
+                                "text": "Profile"
+                              }
+                            ],
+                            "list": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "main",
+                "class": "account-main",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "account-page security-page",
+                    "children": [
+                      {
+                        "tag": "h1",
+                        "class": "t-title",
+                        "text": "Security"
+                      },
+                      {
+                        "tag": "section",
+                        "class": "panel twofa-card",
+                        "aria-labelledby": "twofa-card-title",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "class": "on twofa-mark",
+                            "aria-hidden": "true",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "children": [
+                                  {
+                                    "tag": "path"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "twofa-text",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "twofa-title",
+                                "text": "Two-factor authentication is on"
+                              },
+                              {
+                                "tag": "p",
+                                "text": "Since # Dec #. Logging in and withdrawing both ask for a code from your authenticator app."
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "button",
+                            "class": "btn btn-secondary",
+                            "text": "Turn off"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "form",
+                        "class": "panel password-panel",
+                        "aria-labelledby": "change-password-label",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "panel-head",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "panel-label",
+                                "text": "Change password"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "panel-body",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "class": "password-grid",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "class": "field",
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "class": "field-label-row",
+                                        "children": [
+                                          {
+                                            "tag": "label",
+                                            "class": "field-label",
+                                            "for": "pw-current",
+                                            "text": "Current password"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "class": "input-wrap",
+                                        "children": [
+                                          {
+                                            "tag": "input",
+                                            "class": "input",
+                                            "type": "password"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "password-new",
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "class": "field",
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "class": "field-label-row",
+                                            "children": [
+                                              {
+                                                "tag": "label",
+                                                "class": "field-label",
+                                                "for": "pw-new",
+                                                "text": "New password"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "class": "input-wrap",
+                                            "children": [
+                                              {
+                                                "tag": "input",
+                                                "class": "input",
+                                                "aria-describedby": "pw-new-strength",
+                                                "type": "password"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "class": "strength strength-none",
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "class": "strength-bars",
+                                            "aria-hidden": "true",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "class": "strength-bar",
+                                                "list": true
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "p",
+                                            "class": "strength-text",
+                                            "aria-live": "polite",
+                                            "text": "At least # characters."
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "class": "field",
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "class": "field-label-row",
+                                        "children": [
+                                          {
+                                            "tag": "label",
+                                            "class": "field-label",
+                                            "for": "pw-repeat",
+                                            "text": "Repeat new password"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "class": "input-wrap",
+                                        "children": [
+                                          {
+                                            "tag": "input",
+                                            "class": "input",
+                                            "type": "password"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "panel-foot",
+                            "children": [
+                              {
+                                "tag": "p",
+                                "class": "panel-foot-note",
+                                "text": "Changing it signs you out on every other device."
+                              },
+                              {
+                                "tag": "button",
+                                "class": "btn btn-primary",
+                                "text": "Change password"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "section",
+                        "class": "devices-panel panel",
+                        "aria-labelledby": "devices-label",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "panel-head",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "panel-label",
+                                "text": "Signed-in devices · #"
+                              },
+                              {
+                                "tag": "button",
+                                "class": "btn btn-danger-outline btn-sm",
+                                "text": "Sign out all other devices"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "panel-body panel-flush",
+                            "children": [
+                              {
+                                "tag": "ul",
+                                "class": "device-list plain",
+                                "children": [
+                                  {
+                                    "tag": "li",
+                                    "class": "device-row",
+                                    "children": [
+                                      {
+                                        "tag": "svg",
+                                        "class": "device-icon icon",
+                                        "aria-hidden": "true",
+                                        "children": [
+                                          {
+                                            "tag": "use",
+                                            "href": "/assets/icons/sprite.svg"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "class": "device-text",
+                                        "children": [
+                                          {
+                                            "tag": "p",
+                                            "class": "device-name",
+                                            "text": "Chrome # on Windows",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "class": "device-tag",
+                                                "text": "This device"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "p",
+                                            "class": "device-meta",
+                                            "text": "Active now ·",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "class": "t-mono",
+                                                "text": "::#"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "list": true
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "section",
+                        "class": "activity-panel panel",
+                        "aria-labelledby": "activity-label",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "class": "panel-head",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "class": "panel-label",
+                                "text": "Recent activity"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "class": "panel-body panel-flush",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "class": "table-wrap",
+                                "children": [
+                                  {
+                                    "tag": "table",
+                                    "class": "activity-table table",
+                                    "children": [
+                                      {
+                                        "tag": "caption",
+                                        "class": "sr-only",
+                                        "text": "Recent security activity, newest first"
+                                      },
+                                      {
+                                        "tag": "thead",
+                                        "children": [
+                                          {
+                                            "tag": "tr",
+                                            "children": [
+                                              {
+                                                "tag": "th",
+                                                "class": "col-when",
+                                                "text": "When"
+                                              },
+                                              {
+                                                "tag": "th",
+                                                "class": "col-what",
+                                                "text": "What happened"
+                                              },
+                                              {
+                                                "tag": "th",
+                                                "class": "col-device",
+                                                "text": "Device"
+                                              },
+                                              {
+                                                "tag": "th",
+                                                "text": "IP address"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "tbody",
+                                        "children": [
+                                          {
+                                            "tag": "tr",
+                                            "children": [
+                                              {
+                                                "tag": "td",
+                                                "class": "t-mono",
+                                                "text": "# Dec #:#"
+                                              },
+                                              {
+                                                "tag": "td",
+                                                "text": "Logged in",
+                                                "list": true
+                                              },
+                                              {
+                                                "tag": "td",
+                                                "class": "t-mono",
+                                                "text": "::#"
+                                              }
+                                            ],
+                                            "list": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "div",
+        "class": "layout-bottom",
+        "children": [
+          {
+            "tag": "footer",
+            "class": "app-footer",
+            "children": [
+              {
+                "tag": "div",
+                "class": "container",
+                "children": [
+                  {
+                    "tag": "div",
+                    "class": "footer-grid",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "class": "footer-about",
+                        "children": [
+                          {
+                            "tag": "a",
+                            "class": "brand brand-on-ink",
+                            "aria-label": "Orichal home",
+                            "href": "/",
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "class": "brand-mark icon",
+                                "aria-hidden": "true",
+                                "children": [
+                                  {
+                                    "tag": "use",
+                                    "href": "/assets/icons/sprite.svg"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "class": "wordmark",
+                                "aria-hidden": "true",
+                                "text": "ORICHAL"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "p",
+                            "text": "A simulated spot exchange for BTC, ETH, SOL and BNB against USDT. Demo funds only: no real money and no blockchain."
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "nav",
+                        "class": "footer-col",
+                        "aria-label": "Exchange",
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "class": "footer-title",
+                            "text": "Exchange"
+                          },
+                          {
+                            "tag": "ul",
+                            "class": "plain",
+                            "children": [
+                              {
+                                "tag": "li",
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "href": "/markets",
+                                    "text": "Markets"
+                                  }
+                                ],
+                                "list": true
+                              }
+                            ]
+                          }
+                        ],
+                        "list": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "class": "footer-bottom",
+                    "children": [
+                      {
+                        "tag": "p",
+                        "text": "© # Orichal",
+                        "list": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
