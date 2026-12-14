@@ -4,7 +4,7 @@
 // create form's rules with nothing to create yet.
 import { start } from './harness.mjs';
 
-const { page, base, shots, check, fail, finish, signIn, api: callApi, snapshot } = await start();
+const { page, base, shots, check, fail, finish, signIn, api: callApi, snapshot, asPage } = await start();
 const text = (sel) => page.locator(sel).first().innerText();
 const row = (pair) => text(`.market-admin-table tbody tr:has-text("${pair}")`);
 const fieldError = (key) => page.locator(`#market-${key}-error`).innerText().catch(() => '');
@@ -139,23 +139,16 @@ try {
   await page.click('.market-form-dialog button[type="submit"]');
   check('create refused: no free asset', /Every asset already has a USDT market/.test(await fieldError('baseAsset')) && /power of ten/.test(await fieldError('tickSize')));
   await page.keyboard.press('Escape');
-  const api = await page.evaluate(async () => {
-    const adminApi = await import('/src/models/api/admin.api.js');
-    const body = { tickSize: '0.01', stepSize: '0.00001', minQty: '0.00001', minNotional: '5', makerFeeRate: '0.0008', takerFeeRate: '0.001' };
-    const tryIt = async (extra) => {
-      try {
-        await adminApi.createMarket({ ...body, ...extra });
-        return 'created';
-      } catch (err) {
-        return `${err.status} ${err.code} ${JSON.stringify(err.details ?? {})}`;
-      }
-    };
-    return {
-      taken: await tryIt({ symbol: 'BTC-USDT', baseAsset: 'BTC', quoteAsset: 'USDT' }),
-      quote: await tryIt({ symbol: 'SOL-BTC', baseAsset: 'SOL', quoteAsset: 'BTC' }),
-      unknown: await tryIt({ symbol: 'DOGE-USDT', baseAsset: 'DOGE', quoteAsset: 'USDT' }),
-    };
-  });
+  const body = { tickSize: '0.01', stepSize: '0.00001', minQty: '0.00001', minNotional: '5', makerFeeRate: '0.0008', takerFeeRate: '0.001' };
+  const tryIt = async (extra) => {
+    const r = await asPage('POST', '/admin/markets', { ...body, ...extra });
+    return r.status < 300 ? 'created' : `${r.status} ${r.error?.code} ${JSON.stringify(r.error?.details ?? {})}`;
+  };
+  const api = {
+    taken: await tryIt({ symbol: 'BTC-USDT', baseAsset: 'BTC', quoteAsset: 'USDT' }),
+    quote: await tryIt({ symbol: 'SOL-BTC', baseAsset: 'SOL', quoteAsset: 'BTC' }),
+    unknown: await tryIt({ symbol: 'DOGE-USDT', baseAsset: 'DOGE', quoteAsset: 'USDT' }),
+  };
   check('the API refuses a pair that exists', api.taken.startsWith('409 CONFLICT'), api.taken);
   check('the API wants USDT quotes', api.quote.startsWith('400 VALIDATION_ERROR') && /"quoteAsset":"quote"/.test(api.quote), api.quote);
   check('the API wants a real asset', /"baseAsset":"unknown"/.test(api.unknown), api.unknown);

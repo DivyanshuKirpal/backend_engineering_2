@@ -1,7 +1,7 @@
 // Drives the Deposit page: asset choice, address and QR, validation, a deposit.
 import { start } from './harness.mjs';
 
-const { page, base, check, fail, finish, signIn } = await start({ permissions: ['clipboard-read', 'clipboard-write'] });
+const { page, base, check, fail, finish, signIn, asPage } = await start({ permissions: ['clipboard-read', 'clipboard-write'] });
 const text = (sel) => page.locator(sel).first().innerText();
 const wait = (ms) => page.waitForTimeout(ms);
 
@@ -45,7 +45,7 @@ try {
   check('amount cleared', (await page.inputValue('#deposit-amount')) === '');
   await wait(900);
   check('recent list shows it first', /BTC\s*\+0\.25000000/.test(await text('.recent-row')), await text('.recent-row'));
-  const btc = await page.evaluate(async () => (await import('/src/models/stores/balance.store.js')).freeByAsset().BTC);
+  const btc = (await asPage('GET', '/wallet/balances')).data?.balances.find((b) => b.asset === 'BTC')?.available;
   check('balance rose to 0.28743750', btc === '0.28743750', btc);
 
   // Back goes to the previous asset

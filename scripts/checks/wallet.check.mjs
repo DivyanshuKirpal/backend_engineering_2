@@ -1,7 +1,7 @@
 // Drives the Wallet page: numbers, hide small balances, links, live updates.
 import { start } from './harness.mjs';
 
-const { page, base, check, fail, finish, signIn, snapshot } = await start();
+const { page, base, check, fail, finish, signIn, snapshot, asPage } = await start();
 const text = (sel) => page.locator(sel).first().innerText();
 const wait = (ms) => page.waitForTimeout(ms);
 
@@ -36,10 +36,8 @@ try {
   // column, not the card's "in orders", which values locked BTC at a price
   // that can move while the check waits.
   const heldBefore = await text('.balances-table tbody tr:first-child .col-held');
-  await page.evaluate(async () => {
-    const api = await import('/src/models/api/order.api.js');
-    await api.place({ market: 'BTC-USDT', side: 'buy', type: 'limit', price: '50000.00', quantity: '0.01000' });
-  });
+  const placed = await asPage('POST', '/orders', { market: 'BTC-USDT', side: 'buy', type: 'limit', price: '50000.00', quantity: '0.01000' }, { 'Idempotency-Key': crypto.randomUUID() });
+  if (placed.status !== 202) throw new Error(`the order answered ${placed.status} ${placed.error?.code ?? ''}`);
   await wait(1500);
   const heldAfter = await text('.balances-table tbody tr:first-child .col-held');
   check('held rose by 500.00', Number(heldAfter.replace(/,/g, '')) - Number(heldBefore.replace(/,/g, '')) === 500, `${heldBefore} -> ${heldAfter}`);

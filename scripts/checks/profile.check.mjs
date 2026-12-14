@@ -1,7 +1,7 @@
 // Drives Profile: the name, Discard, preferences, and confirming the email.
 import { start } from './harness.mjs';
 
-const { page, base, check, fail, finish, signIn } = await start();
+const { page, base, check, fail, finish, signIn, asPage } = await start();
 const text = (sel) => page.locator(sel).first().innerText();
 
 try {
@@ -39,7 +39,7 @@ try {
   await page.check('#prefs-hide-small');
   await page.click('button:has-text("Save preferences")');
   await page.waitForSelector('.toast:has-text("Preferences saved")');
-  const saved = await page.evaluate(async () => (await import('/src/models/stores/session.store.js')).currentUser().preferences.hideSmallBalances);
+  const saved = (await asPage('GET', '/users/me')).data?.user.preferences.hideSmallBalances;
   check('saved to the account', saved === true);
   await page.goto(`${base}/wallet`);
   await page.waitForSelector('.balances-table tbody tr');

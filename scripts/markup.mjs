@@ -15,21 +15,16 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { chromium } from 'playwright';
-import { root, signInPage, startServer } from './checks/harness.mjs';
+import { ensureBuild, root, signInPage, startServer } from './checks/harness.mjs';
 
 const args = process.argv.slice(2);
 const compare = args.includes('--compare');
 const only = args.find((a) => a.startsWith('--only='))?.slice(7).split(',');
 const dir = join(root, 'scripts', 'data', 'markup-baseline');
 
-// From F4 the server serves the client's build: make one if there is none
-const usesBuild = existsSync(join(root, 'client', 'vite.config.js'));
-if (usesBuild && !existsSync(join(root, 'client', 'dist', 'index.html'))) {
-  const built = spawnSync(process.execPath, [join(root, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '--config', 'client/vite.config.js'], { cwd: root, stdio: 'inherit' });
-  if (built.status !== 0) process.exit(built.status ?? 1);
-}
+// The server serves the client's build: make one if there is none
+ensureBuild();
 
 // The routes, read as text: after F4 routes.js uses import.meta.glob, which only Vite understands
 const routes = [...readFileSync(join(root, 'client', 'src', 'app', 'routes.js'), 'utf8')

@@ -1,6 +1,6 @@
 # server/
 
-The Orichal server: Express 5 serving the client (`client/`), the REST API (`/api/v1`) and the live events (Socket.IO at `/socket.io`) from one origin, http://localhost:5173. It was built in the CE-2 phase, milestone by milestone, as [`docs/server-plan.md`](../docs/server-plan.md) set out, and [`docs/backend-guide.md`](../docs/backend-guide.md) explains the code. [`docs/final-plan.md`](../docs/final-plan.md) plans what the final phase changes.
+The Orichal server: Express 5 serving the REST API (`/api/v1`), the live events (Socket.IO at `/socket.io`) and, once it is built, the client (`client/dist`) from one origin, on port 4000. It was built in the CE-2 phase, milestone by milestone, as [`docs/server-plan.md`](../docs/server-plan.md) set out, and [`docs/backend-guide.md`](../docs/backend-guide.md) explains the code. [`docs/final-plan.md`](../docs/final-plan.md) plans what the final phase changes.
 
 ## Run it
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173. `npm run dev` runs `node --watch`, which restarts the server when a file it uses changes; `npm start` runs it once, without watching. Ctrl+C stops it and saves the data first.
+Then open http://localhost:5173. `npm run dev` starts the server with `node --watch` on port 4000 (`dev:api`), which restarts it when a file it uses changes, and Vite on 5173 (`dev:web`), which serves the client and passes `/api`, `/health` and `/socket.io` on to the server. `npm run build` then `npm start` runs the server once, without watching, serving the built client too on http://localhost:4000. Ctrl+C stops it and saves the data first.
 
 The server needs MongoDB and two signing secrets: copy the example settings, put your connection string in `MONGO_URI` (see MongoDB below), and a different random string in each of `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`:
 
@@ -30,8 +30,8 @@ Copy-Item server/.env.example server/.env
 Check that the API answers (in PowerShell, plain `curl` is a different command, so use `curl.exe` or `Invoke-RestMethod`):
 
 ```powershell
-curl.exe http://localhost:5173/api/v1/health
-Invoke-RestMethod http://localhost:5173/api/v1/markets
+curl.exe http://localhost:4000/api/v1/health
+Invoke-RestMethod http://localhost:4000/api/v1/markets
 ```
 
 ## MongoDB
@@ -65,7 +65,7 @@ server/
 └── src/
     ├── server.js                starts the exchange, then the HTTP server and Socket.IO on PORT
     ├── app.js                   the middleware, in order: helmet, morgan (API lines only), JSON and
-    │                            cookie parsing, /api/v1, the API's 404, the client's files, the
+    │                            cookie parsing, /api/v1, the API's 404, the client's build (dist), the
     │                            index.html fallback, the error handler
     ├── config/
     │   ├── env.js               reads server/.env and checks every variable with Zod
@@ -112,4 +112,4 @@ server/
         └── sockets/gateway.js   Socket.IO: the handshake, public and private rooms, the bus relay
 ```
 
-The client reaches all of it through `client/src/models/api/http.js` (`fetch` to `/api/v1`) and `client/src/models/realtime/socket.js` (the vendored Socket.IO client). The mock backend that used to run inside the browser is gone; its code is what moved into `src/model` and `src/presenter`.
+The client reaches all of it through `client/src/models/api/http.js` (`fetch` to `/api/v1`) and `client/src/models/realtime/socket.js` (the `socket.io-client` package, bundled by Vite). The mock backend that used to run inside the browser is gone; its code is what moved into `src/model` and `src/presenter`.

@@ -31,7 +31,8 @@ const duration = z.string().regex(/^\d+[smhd]$/, 'must be a number followed by s
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(5173),
+  // The API's own port; the Vite dev server has 5173 and passes /api and /socket.io on to it
+  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   MONGO_URI: z.string().regex(/^mongodb(\+srv)?:\/\//, 'must start with mongodb:// or mongodb+srv://')
     .default('mongodb://127.0.0.1:27017/orichal'),
   JWT_ACCESS_SECRET: secret,
@@ -47,6 +48,8 @@ const schema = z.object({
   DEMO_CONTROLS: flag('true'),
   DEMO_LATENCY: flag('false'),
   TEST_ROUTES: flag('false'),
+  // Serve the client's build, client/dist, when there is one (Docker sets false once Nginx serves it, F8)
+  SERVE_CLIENT: flag('true'),
   // Proxies in front of the server (Render's load balancer: 1; none on the laptop: 0).
   // Express then reads the client's address and https from their X-Forwarded-* headers.
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),

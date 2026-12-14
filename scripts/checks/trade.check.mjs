@@ -2,7 +2,7 @@
 // placing and cancelling orders, intervals, market switch, halted market.
 import { start } from './harness.mjs';
 
-const { page, base, check, fail, finish, signIn } = await start({ viewport: { width: 1440, height: 920 } });
+const { page, base, check, fail, finish, signIn, signOutPage } = await start({ viewport: { width: 1440, height: 920 } });
 const text = (sel) => page.locator(sel).first().innerText();
 const wait = (ms) => page.waitForTimeout(ms);
 
@@ -126,7 +126,7 @@ try {
   check('missing market', /no XYZ\/USDT market/.test(await text('.trade-missing h1')));
 
   // Guest
-  await page.evaluate(async () => (await import('/src/presenters/shared/session.presenter.js')).endUser());
+  await signOutPage();
   await page.goto(`${base}/trade/BTC-USDT`);
   await page.waitForSelector('.login-cta');
   check('guest CTA', /Log in to trade BTC\/USDT/.test(await text('.login-cta')));

@@ -1,9 +1,9 @@
-// QrCode: the vendored MIT encoder (assets/vendor/qrcode-generator.mjs, in
+// QrCode: the MIT encoder from the qrcode-generator package (in
 // place of qrcode.react; section 8) drawn as one SVG path. The text it holds
 // is printed beside it, so the picture carries a short label only.
 
 import { s } from '../../dom.js';
-import { qrcode } from '/assets/vendor/qrcode-generator.mjs';
+import { qrcode } from 'qrcode-generator';
 
 const drawn = new Map();
 

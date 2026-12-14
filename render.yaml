@@ -8,7 +8,8 @@ services:
     runtime: node
     plan: free
     region: singapore # the nearest region to the Atlas cluster in Mumbai
-    buildCommand: npm ci
+    # The dev dependencies are needed to build the client; the server then serves client/dist
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/v1/health
     autoDeployTrigger: checksPass
@@ -25,8 +26,10 @@ services:
         value: "true"
       - key: DEMO_CONTROLS
         value: "true"
-      # npm ci skips the dev dependencies in production; this also keeps any install from fetching a database
+      # The dev dependencies are installed only to build: no test database, no browsers
       - key: MONGOMS_DISABLE_POSTINSTALL
+        value: "1"
+      - key: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD
         value: "1"
       # The admin dashboard's days follow the server's calendar: Indian time, as on the laptops
       - key: TZ

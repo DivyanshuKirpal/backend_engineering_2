@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { start } from './harness.mjs';
 
-const { page, base, shots, check, fail, finish, signIn, api, snapshot, dataDir } = await start();
+const { page, base, shots, check, fail, finish, signIn, api, snapshot, dataDir, asPage } = await start();
 const text = (sel) => page.locator(sel).first().innerText();
 // The server looks at the first bytes, so the samples begin as real images do
 const JPEG = [0xff, 0xd8, 0xff, 0xe0];
@@ -70,7 +70,7 @@ try {
   check('pending review', /Pending review/.test(await text('.kyc-panel')) && (await text('.kyc-step-now .kyc-step-number')) === '02 · now');
   const facts = await text('.kyc-facts');
   check('summary of what was sent', /Demo Trader/.test(facts) && /17 Apr 2001/.test(facts) && /India/.test(facts) && /National ID ending 8765/.test(facts), facts);
-  check('session knows', (await page.evaluate(async () => (await import('/src/models/stores/session.store.js')).currentUser().kycStatus)) === 'pending');
+  check('the account knows', (await asPage('GET', '/users/me')).data?.user.kycStatus === 'pending');
 
   // Both images are on the server's disk, under the user's id
   const userId = (await snapshot('users')).users.find((u) => u.email === 'demo@orichal.app').id;

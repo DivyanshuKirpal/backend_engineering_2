@@ -12,7 +12,7 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
@@ -21,6 +21,17 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import { chromium } from 'playwright';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+/** Builds the client into client/dist with Vite: the checks test what gets deployed. */
+export function buildClient() {
+  const built = spawnSync(process.execPath, [join(root, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '--config', join('client', 'vite.config.js'), '--logLevel', 'warn'], { cwd: root, stdio: 'inherit' });
+  if (built.status !== 0) throw new Error('The client didn\'t build: npm run build shows why');
+}
+
+/** Builds the client only when there is no build yet (screenshots, compare, markup). */
+export function ensureBuild() {
+  if (!existsSync(join(root, 'client', 'dist', 'index.html'))) buildClient();
+}
+
 export const ACCOUNTS = { demo: ['demo@orichal.app', 'orichal-demo', '123456'], admin: ['admin@orichal.app', 'orichal-demo', null] };
 
 const freePort = () => new Promise((resolve) => {
@@ -175,6 +186,25 @@ export async function start({ viewport = { width: 1440, height: 900 }, permissio
     return { status: res.status, body: res.status === 204 ? null : await res.json().catch(() => null) };
   };
 
+  /**
+   * Calls the API as the page's own user: a refresh with the page's cookie gives an
+   * access token, as the page's own client gets one. { status, data, error }
+   */
+  const asPage = (method, path, body, headers = {}) => page.evaluate(async (o) => {
+    const refreshed = await fetch('/api/v1/auth/refresh', { method: 'POST' });
+    const token = refreshed.ok ? (await refreshed.json()).data.accessToken : null;
+    const res = await fetch(`/api/v1${o.path}`, {
+      method: o.method,
+      headers: { ...(o.body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...o.headers },
+      body: o.body ? JSON.stringify(o.body) : undefined,
+    });
+    const json = res.status === 204 ? null : await res.json().catch(() => null);
+    return { status: res.status, data: json?.data ?? null, error: json?.error ?? null };
+  }, { method, path, body, headers });
+
+  /** Ends the page's session on the server; the next page.goto loads as a guest. */
+  const signOutPage = () => page.evaluate(async () => (await fetch('/api/v1/auth/logout', { method: 'POST' })).ok);
+
   /** A read-only copy of the server's working set, or of some collections: snapshot('orders', 'audit'). */
   const snapshot = async (...only) => (await api('GET', `/demo/db${only.length ? `?only=${only.join(',')}` : ''}`)).body.data;
 
@@ -191,5 +221,5 @@ export async function start({ viewport = { width: 1440, height: 900 }, permissio
     process.exitCode = bad ? 1 : 0;
   };
 
-  return { page, context, base, shots, check, fail, signIn, api, snapshot, failNext, runScript: server.runScript, dataDir: server.dataDir, finish };
+  return { page, context, base, shots, check, fail, signIn, api, asPage, signOutPage, snapshot, failNext, runScript: server.runScript, dataDir: server.dataDir, finish };
 }

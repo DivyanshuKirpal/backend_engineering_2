@@ -735,11 +735,11 @@ F3 · Docker Compose
 
 F4 · Vite builds the client
 
-- [ ] `npm run markup` and the baseline from the CE-2 client
-- [ ] `client/public/`; Socket.IO and QR from npm; `vite.config.js`; `import.meta.glob` routes
-- [ ] Ports 5173 and 4000; Express serves `client/dist`; the scripts
-- [ ] Multi-stage `Dockerfile`; Render's build command
-- [ ] 591 checks and the markup comparison on the build
+- [x] `npm run markup` and the baseline from the CE-2 client
+- [x] `client/public/`; Socket.IO and QR from npm; `vite.config.js`; `import.meta.glob` routes
+- [x] Ports 5173 and 4000; Express serves `client/dist`; the scripts
+- [x] Multi-stage `Dockerfile`; Render's build command
+- [x] 591 checks and the markup comparison on the build
 
 F5 · The React shell
 
@@ -875,3 +875,53 @@ F14 · Documents and the final tag
   The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 591 in 22 files, 0 failures. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.7 s; the 63 wallets equal their 127 ledger entries.
 
   Left for the owner: check 3, the same flow with Wi-Fi off (everything the page loads comes from its own origin, as the Content-Security-Policy `default-src 'self'` requires, and the server reaches only the `mongo` container), and Compass on `mongodb://localhost:27017/?directConnection=true` (check 4). The item "The offline run done" stays open until then; the README section is written. Check 5, CI's `docker` job, follows from the push. No departures.
+
+- **14 Dec 2026 · F4, Vite builds the client.** What: Vite serves the client in development and builds it for production, with the client's code unchanged; the checks run against the build; a markup baseline exists for the React work. F3's CI run (`42271c7`) was green: `lint` 21 s, `docker` 13 s, `test` 6 min 14 s. Files and how:
+  - `scripts/markup.mjs` (new), committed on its own with the baseline (`c5e5937`, "Record the markup baseline"; CI green: `lint` 23 s, `docker` 11 s, `test` 6 min 9 s). Through the harness, it opens every route of `routes.js` at 1440 px on fresh demo data, with `BTC-USDT`, `BTC`, `terms` and the demo user's id as samples. User routes are signed in as the demo trader, admin routes as the admin, the others signed out. It waits until nothing is loading, then writes an outline of `#app`:
+    - each element's tag, classes, role, `for`, `aria-*`, input type and link path;
+    - the text, with digits, ids, arrows and signs masked;
+    - one row with a list marker for each run of siblings with the same signature;
+    - the title.
+    The classes that follow live prices (`up`, `down`, `flash`…) are left out. `--compare` prints up to 12 differences a route and exits 1 on any; `--only=` takes a route or a file name (Git Bash rewrites a leading `/`). The baseline is 34 files in `scripts/data/markup-baseline`, recorded from the CE-2 client. Three comparisons in a row found 0 differences. A class changed on purpose on the Fees page was caught, then put back.
+  - Dependencies: `vite` 8.4.3, `@vitejs/plugin-react` 6.3.1 and `concurrently` 10.1.0 in `devDependencies`; `socket.io-client` and `qrcode-generator` moved to `dependencies`. The lock file carries Rolldown's and Lightning CSS's native builds for glibc and musl, so CI, Render and Alpine all install.
+  - `git mv client/assets client/public/assets` and `git mv client/styles client/public/styles` (36 renames, history kept); `client/public/assets/vendor` deleted. `models/realtime/socket.js` imports `io` from `socket.io-client`, and `views/components/ui/QrCode.js` imports `qrcode` from `qrcode-generator` (import lines and comments only). `scripts/copy-vendor.mjs` copies only the fonts, into `client/public/assets/fonts`; run again, it changed no byte.
+  - `client/vite.config.js` (new): `root` its own folder, `publicDir` `public`, `outDir` `dist`, `assetsDir` `bundle`, `target` `es2022`, port 5173 with `strictPort`, a proxy for `/api`, `/health` and `/socket.io` (`ws: true`) to http://localhost:4000, and the React plugin. `client/src/main.jsx` (new) imports `./app/main.js`. `client/index.html`'s script points at `/src/main.jsx`; the head is unchanged. `app/routes.js`: the loaders come from `import.meta.glob('/src/views/pages/**/*.js')`, `page()` throws on a path with no module, and `notBuilt()` goes through the same table.
+  - Server: `PORT` defaults to 4000, and `SERVE_CLIENT` (default `true`) is new in `env.js`. `app.js` serves `client/dist` with the `index.html` fallback when `SERVE_CLIENT` is on and `client/dist/index.html` exists, checked once at start-up. Files under `/bundle/` get `public, max-age=31536000, immutable`, the rest `no-cache`. Without a build it serves the API only, and `/` answers with a line saying to run `npm run build` or `npm run dev`. `client/src` is no longer served.
+  - Scripts: `dev` runs `dev:api` (`node --watch server/src/server.js`) and `dev:web` (`vite --config client/vite.config.js`) with `concurrently --kill-others-on-fail`; `build` is `vite build --config client/vite.config.js`. `harness.mjs` gains `buildClient()` and `ensureBuild()`: `run.mjs` builds first unless given `--no-build`, and `screenshots.mjs`, `compare.mjs` and `markup.mjs` build when `client/dist` is missing.
+  - `Dockerfile`: a `build` stage (`npm ci`, `npm run build`, with `MONGOMS_DISABLE_POSTINSTALL=1` and `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`), then F3's runtime stage plus `COPY --from=build /app/client/dist client/dist`. The image is 297 MB (288 in F3). `render.yaml`: `buildCommand: npm ci --include=dev && npm run build`, and `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` beside `MONGOMS_DISABLE_POSTINSTALL`.
+  - `server/.env.example`: `PORT=4000` with a note on the two ports, and `SERVE_CLIENT=true`. `README.md`: the run section (the two ports, `build` then `start`), the scripts table (`dev`, `build`, `start`, `checks` with `--no-build`, `markup`, `vendor`), the Docker section and the layout. `server/README.md`: the ports and the client's build. `eslint.config.js`: the vendor ignore is gone, `client/vite.config.js` gets Node's globals, and `.jsx` files are linted. `docs/final-guide.md`: the F4 section.
+
+  Decisions:
+  - The checks run against the build, as the plan asks, but 14 places in 10 check files imported client modules inside the page with ``import('/src/…')``: to sign out, read a balance or a setting, place an order or a withdrawal to set up a test, create a market, or change a role. A build has no `/src` paths. `harness.mjs` now gives each check `asPage(method, path, body, headers)`, which calls `/api/v1` from the page with an access token from the refresh cookie, and `signOutPage()`. The files are `admin-markets`, `admin-user-detail`, `auth`, `deposit`, `history`, `profile`, `trade`, `verification`, `wallet` and `withdraw`. Each assertion checks the same thing through the API. The order and the withdrawal send an `Idempotency-Key` and fail unless they get 202 and 201. The count stays 591. Before the switch to Vite, the ten files passed with the same counts on the CE-2 client.
+  - A CSS edit in development did nothing, neither a hot update nor a reload: Vite updates only files in its module graph, and the sheets in `public/` aren't in it (seen with Playwright). Check 2 asks for the edit to show without a reload, so `vite.config.js` has a small plugin that runs only in the dev server (`apply: 'serve'`). It sends the page the URL of a `.css` file in `public/` when the file changes. `main.jsx` listens for it through `import.meta.hot`, which a build doesn't have, so the build leaves the listener out. The listener adds a fresh `<link>` beside the old one and removes the old one once the new one has loaded. Importing the sheets into the bundle would give Vite's own CSS updates, but it would change the sheets' URLs and the way each page lists its own, which `CLAUDE.md` keeps.
+  - No source maps in the build: the plan doesn't ask for them, they would double the file count, and one line (`build.sourcemap`) turns them on.
+  - Warnings: the build prints none. The dev server prints four lines, `Failed to resolve dependency: react…` (`react`, `react-dom`, `react/jsx-runtime`, `react/jsx-dev-runtime`), because the React plugin pre-bundles React, which F5 installs. They do no harm until then.
+
+  Checks:
+  1. `npm run build`: 218 modules into 86 files under `/bundle/`, in 0.2 s, with no warnings; `dist` is 890 KB. `npm run checks`: 591 in 22 files against `client/dist`, 0 failures. `npm run markup -- --compare`: 34 routes, 0 with differences.
+  2. `npm run dev`, by script and Playwright on http://localhost:5173:
+     - the health route answers through the proxy;
+     - the trade page renders from Vite;
+     - the socket connects to `ws://localhost:5173/socket.io/` through the proxy;
+     - the order book moves within seconds;
+     - a rule added to `styles/pages/trade.css` shows on the open page without a reload, and the file was restored.
+
+     With the harness's own servers:
+     - with `SERVE_CLIENT=false`, `/` says to run `npm run build`, a page path is a 404 and the API answers;
+     - with the build, `/` is the built `index.html` with `no-cache`, and a deep link falls back to it;
+     - a `/bundle/` file is `immutable` for a year;
+     - `/styles/tokens.css` and a font keep their URLs;
+     - `/src/app/main.js` is only the fallback page;
+     - an unknown API path is still the JSON 404.
+  3. Docker: `docker compose up --build --detach --wait` was healthy in 20 s, and the image built the client in its first stage. `/` serves the build, and the entry chunk is `immutable`. F3's flow passed again on the build:
+     - sign-in with the code;
+     - a limit buy from the ticket ("Order placed");
+     - a reload keeps the session;
+     - the cookie's flags;
+     - the admin sees the bid in the book and the order on the trader's page.
+
+     Render waits for the service (F2).
+
+  The suites: `npm run lint`: 0 problems. `npm run check:data`: 3,947 checks on 26 files. `npm run checks`: 591 in 22 files, 0 failures. `npm run markup -- --compare`: 0 differences. `npm run test:api`: 98 requests, 265 assertions, 0 failures, in 13.8 s; the 63 wallets equal their 127 ledger entries.
+
+  The owner step, `PORT=4000` in `server/.env`, was done before F3. Left for the owner: the same look in a browser on http://localhost:5173, in DevTools' Network tab. No departures.

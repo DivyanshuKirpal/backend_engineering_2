@@ -1,10 +1,9 @@
 // Drives Log in (with its code step) and Register like a user.
 import { start } from './harness.mjs';
 
-const { page, base, check, fail, finish, signIn } = await start();
+const { page, base, check, fail, finish, signIn, asPage, signOutPage: signOut } = await start();
 const text = (sel) => page.locator(sel).first().innerText();
 const wait = (ms) => page.waitForTimeout(ms);
-const signOut = () => page.evaluate(async () => (await import('/src/presenters/shared/session.presenter.js')).endUser());
 
 try {
   await signIn('guest');
@@ -132,11 +131,7 @@ try {
   await page.waitForURL('**/markets');
   await page.waitForSelector('.user-chip');
   check('registered and in', /Tester/.test(await text('.user-chip')));
-  const usdt = await page.evaluate(async () => {
-    const bs = await import('/src/models/stores/balance.store.js');
-    for (let i = 0; i < 40 && bs.balances.get().status !== 'ready'; i += 1) await new Promise((r) => setTimeout(r, 100));
-    return bs.freeByAsset().USDT;
-  });
+  const usdt = (await asPage('GET', '/wallet/balances')).data?.balances.find((b) => b.asset === 'USDT')?.available;
   check('10,000 USDT credited', usdt === '10000.000000' || usdt === '10000', usdt);
   check('verify banner for new account', (await page.locator('.notice-bar[aria-label="Email confirmation"]').count()) === 1);
 } catch (err) {

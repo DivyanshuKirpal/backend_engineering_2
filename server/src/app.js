@@ -7,11 +7,13 @@
 //   4. cookie-parser   the Cookie header becomes req.cookies
 //   5. /api/v1         the API
 //   6. /api            any other API path: a JSON 404, never the HTML page
-//   7. static files    client/: index.html, styles, scripts, fonts, data
+//   7. static files    client/dist, the client's build: index.html, the bundle,
+//                      styles, fonts (when it exists and SERVE_CLIENT isn't false)
 //   8. fallback        any other GET gets index.html; the client's router
 //                      reads the address and draws the page
 //   9. errorHandler    last, so it catches errors from everything above
 
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
@@ -23,11 +25,16 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
 import { apiRouter } from './view/routes/index.js';
 
-const clientDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'client');
+// The client's build (npm run build). Without one, the server answers the API only.
+const distDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'client', 'dist');
+const serveClient = env.SERVE_CLIENT && existsSync(join(distDir, 'index.html'));
 
 // The browser may keep a copy of each file but must ask the server whether it
-// changed before using it (a 304 answer if it didn't), as client/serve.json had it.
+// changed before using it (a 304 answer if it didn't).
 const NO_CACHE = 'no-cache';
+// The bundle's file names carry a hash of their content, so a name never gets
+// new content: the browser may keep those for a year without asking.
+const IMMUTABLE = 'public, max-age=31536000, immutable';
 
 export const app = express();
 
@@ -56,18 +63,24 @@ app.use(cookieParser());
 app.use('/api/v1', apiRouter);
 app.use('/api', notFound);
 
-app.use(express.static(clientDir, {
-  cacheControl: false,
-  setHeaders: (res) => res.setHeader('Cache-Control', NO_CACHE),
-  // A folder name such as /styles falls through to index.html instead of
-  // redirecting to /styles/, as with serve.
-  redirect: false,
-}));
+if (serveClient) {
+  app.use(express.static(distDir, {
+    cacheControl: false,
+    setHeaders: (res, path) => res.setHeader('Cache-Control', /[\\/]bundle[\\/]/.test(path) ? IMMUTABLE : NO_CACHE),
+    // A folder name such as /styles falls through to index.html instead of
+    // redirecting to /styles/.
+    redirect: false,
+  }));
 
-// Express 5 writes "any path" as a named wildcard; {} makes it optional, so
-// it matches / too.
-app.get('/{*splat}', (req, res) => {
-  res.sendFile('index.html', { root: clientDir, headers: { 'Cache-Control': NO_CACHE } });
-});
+  // Express 5 writes "any path" as a named wildcard; {} makes it optional, so
+  // it matches / too.
+  app.get('/{*splat}', (req, res) => {
+    res.sendFile('index.html', { root: distDir, headers: { 'Cache-Control': NO_CACHE } });
+  });
+} else {
+  app.get('/', (req, res) => {
+    res.type('text/plain').send('The Orichal API is running. The client isn\'t built: run npm run build, or npm run dev for the dev server on http://localhost:5173.\n');
+  });
+}
 
 app.use(errorHandler);

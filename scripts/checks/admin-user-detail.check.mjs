@@ -3,7 +3,7 @@
 // changes, which never demote the last admin.
 import { start } from './harness.mjs';
 
-const { page, base, check, fail, finish, signIn, snapshot } = await start();
+const { page, base, check, fail, finish, signIn, snapshot, asPage } = await start();
 const text = (sel) => page.locator(sel).first().innerText();
 const until = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 6000 });
 const DEMO = '66f19a3c5e7b2d4f8a1c0e01';
@@ -90,15 +90,8 @@ try {
   await page.waitForSelector('.user-profile');
   check('can\'t freeze yourself', await page.isDisabled('button:has-text("Freeze account")') && /can't freeze your own account/.test(await text('.user-actions')));
   check('the last admin stays one', await page.isDisabled('#user-role') && /only admin can't become a user/.test(await text('.user-actions')));
-  const refused = await page.evaluate(async (id) => {
-    const api = await import('/src/models/api/admin.api.js');
-    try {
-      await api.setUserRole(id, { role: 'user' });
-      return 'changed';
-    } catch (err) {
-      return `${err.status} ${err.code}`;
-    }
-  }, ROHAN);
+  const r = await asPage('PATCH', `/admin/users/${encodeURIComponent(ROHAN)}/role`, { role: 'user' });
+  const refused = r.status < 300 ? 'changed' : `${r.status} ${r.error?.code}`;
   check('the API refuses too', refused === '409 CONFLICT', refused);
 
   // Someone frozen before: the reason from the audit log

@@ -14,7 +14,7 @@ import { mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { signInPage, startServer } from './checks/harness.mjs';
+import { ensureBuild, signInPage, startServer } from './checks/harness.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, '.screenshots');
@@ -39,6 +39,7 @@ const kyc = (args.find((a) => a.startsWith('--kyc=')) ?? '').slice(6);
 // than Profile draw it confirmed).
 const signIn = (page, base) => signInPage(page, base, as, { fresh, kyc: kyc || null, verified });
 
+ensureBuild();
 const server = await startServer();
 const { base } = server;
 mkdirSync(outDir, { recursive: true });

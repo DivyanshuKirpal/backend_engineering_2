@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { signInPage, startServer } from './checks/harness.mjs';
+import { ensureBuild, signInPage, startServer } from './checks/harness.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -55,6 +55,7 @@ const board = readFileSync(join(root, '.boards', `${boardName}.txt`), 'utf8').tr
 }).filter((r) => r && r.text && (!only || (r.y >= only[0] && r.y <= only[1])));
 
 // The same server the checks start, on a spare port with a store of its own
+ensureBuild();
 const server = await startServer();
 const { base } = server;
 

@@ -1,9 +1,18 @@
 // Every route in section 2: 33 pages on 34 routes. Access is public (anyone),
 // guest (logged-out only), user (logged in) or admin (role admin). Each page
 // module loads with a dynamic import() when its route is first opened.
+//
+// import.meta.glob lists the page modules for Vite, which can't follow an
+// import() whose path is built from a template string: each becomes a loader
+// and, in the build, a chunk of its own.
 
-const page = (path) => () => import(`/src/views/pages/${path}`);
-const notBuilt = (name) => () => import('/src/views/pages/info/NotBuiltPage.js').then((m) => m.forPage(name));
+const pages = import.meta.glob('/src/views/pages/**/*.js');
+const page = (path) => {
+  const load = pages[`/src/views/pages/${path}`];
+  if (!load) throw new Error(`No page module at /src/views/pages/${path}`);
+  return load;
+};
+const notBuilt = (name) => () => page('info/NotBuiltPage.js')().then((m) => m.forPage(name));
 
 export const routes = [
   // Public

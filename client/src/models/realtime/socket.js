@@ -5,13 +5,13 @@
 // `reconnect`, after which presenters reload their data instead of trusting
 // the event stream (section 4: delivery is at most once).
 //
-// It wraps a Socket.IO client (the vendored ES module build) on the page's own
+// It wraps a Socket.IO client (the socket.io-client package, bundled by Vite) on the page's own
 // origin, WebSocket only. Rooms don't survive a reconnection, so it joins its
 // rooms again on every connect. The handshake carries the access token, which
 // puts the socket in the user's private room; after a refresh replaces the
 // token, it reconnects with the new one.
 
-import { io } from '/assets/vendor/socket.io.esm.min.js';
+import { io } from 'socket.io-client';
 import { onAccessTokenRefreshed, refreshToken } from '../api/http.js';
 
 class Socket extends EventTarget {

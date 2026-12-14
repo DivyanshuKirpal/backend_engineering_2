@@ -8,6 +8,7 @@ This guide explains the final phase, for a teammate getting ready for the final 
 2. [F1. CI on GitHub Actions, with ESLint](#f1-ci-on-github-actions-with-eslint)
 3. [F2. Online on Render](#f2-online-on-render)
 4. [F3. The local stack in Docker Compose](#f3-the-local-stack-in-docker-compose)
+5. [F4. Vite builds the client](#f4-vite-builds-the-client)
 
 ## F0. Close CE-2 and put the plan in the repo
 
@@ -299,7 +300,7 @@ CMD ["node", "server/src/server.js"]
 - **`USER node`:** the container runs as an ordinary user, so a bug in the app can't change the image's system files. `server/data` belongs to that user, because the server writes `store.json` and the uploaded images there.
 - [`.dockerignore`](../.dockerignore) keeps things out of the build: `node_modules` (installed inside, for Linux), `.git`, **`server/.env`** (secrets never go into an image), `server/data`, test output, `study`, `ui_design`.
 
-The image is 288 MB.
+The image is 288 MB. F4 adds a first stage that builds the client: see [F4](#docker-and-render-build-the-client-too).
 
 ### The stack: [`docker-compose.yml`](../docker-compose.yml)
 
@@ -353,3 +354,145 @@ Then http://localhost:8080 in Chrome or Edge: sign in with the code, place a lim
 - **Why a one-node replica set?** Transactions (F13) need a replica set, and Atlas is one.
 - **Why is no secret in `docker-compose.yml`?** The file is in the repository; the secrets come from `server/.env`, which isn't, and `.dockerignore` keeps it out of the image.
 - **Does it need the internet?** Only to download the images the first time. After that, everything it uses is on the laptop.
+
+## F4. Vite builds the client
+
+Until F3 the browser loaded the client's source files one by one, as they are in the repository, and Express served them. F4 puts **Vite** in between. In development it serves the source and updates the open page as you edit; for production it **builds** the client into `client/dist`, a small set of optimised files that Express serves. The client's code doesn't change: F5's React needs this tooling first. F4 also records a **markup baseline** before anything changes, so that every React page can be compared with the page it replaces.
+
+### The words
+
+| Word | Meaning here |
+| --- | --- |
+| **ES modules** | Files that `import` and `export`. Browsers load them natively: each `import` is one more request |
+| **Bundler** | A tool that follows the imports from an entry file and joins the modules into a few files. Vite 8's is Rolldown |
+| **Build** | Running the bundler for production: `npm run build` writes `client/dist` |
+| **Chunk** | One JavaScript file of the build: the entry, one per page, and shared ones |
+| **Hashed name** | A file name that includes a fingerprint of the content, such as `index-DNxvBM0C.js`. New content gets a new name |
+| **Hot update** (HMR, hot module replacement) | The dev server tells the open page over a WebSocket that a file changed, and the page swaps it in place, without a reload |
+| **Proxy** | The dev server passes some paths on to another server and returns its answers as its own |
+| **Markup baseline** | An outline of every page's DOM, recorded from the CE-2 client, to compare the React pages with |
+
+### Two ports in development, one in production
+
+```text
+npm run dev
+  browser ──▶ http://localhost:5173   Vite: index.html, src/ as ES modules, public/
+                    │  /api, /health, /socket.io (the proxy, WebSocket too)
+                    ▼
+              http://localhost:4000   Express: the API and the socket (PORT in server/.env)
+
+npm run build, then npm start (and Docker on 8080, and Render on https)
+  browser ──▶ one server: client/dist, the API and the socket
+```
+
+`npm run dev` starts both, with [`concurrently`](https://www.npmjs.com/package/concurrently): `dev:api` is `node --watch server/src/server.js`, and `dev:web` is `vite --config client/vite.config.js`. Either can run alone.
+
+**Why the proxy keeps one origin.** The page comes from `localhost:5173`, and so does every API call and the socket: Vite forwards them to 4000. So the browser sees one origin, as in production:
+- the `rt` cookie stays first-party, which `SameSite=Strict` needs;
+- no CORS is needed;
+- the Content-Security-Policy's `'self'` covers the API and the socket.
+
+Without the proxy, a page on 5173 calling 4000 would be cross-origin.
+
+### What Vite does
+
+- **In development** Vite doesn't bundle. It serves `index.html`, then each module when the browser asks for it, and changes only what the browser can't run as it is (F5's JSX). When a module changes, the page swaps it in: a hot update.
+- **In a build** it starts from `src/main.jsx` and follows every import: 218 modules become 86 files under `dist/bundle/`, minified, with hashed names. The work is **code-split**:
+  - an entry chunk for the start-up;
+  - one chunk per page, loaded when its route first opens;
+  - shared chunks, such as the Socket.IO client, the QR encoder and the formatters.
+
+  `dist/index.html` gets the entry's `<script>` and `modulepreload` links for the chunks the start-up needs. The whole of `dist` is 890 KB.
+
+### `public/` and imported files
+
+- **`client/public/`** holds `assets/` (fonts, favicon, icons) and `styles/`. Vite copies it into `dist` unchanged, at the same URLs, such as `/styles/base.css` and `/assets/fonts/…`. The stylesheets stay there because `index.html` and each page link to their sheets by URL, and the CSS rules, the checks and the markup all rely on those `<link>`s. `git mv` moved the folders, so their history is kept.
+- **Imported files** go into the bundle: everything under `src/`, and two libraries from npm.
+  - `socket.io-client` (in [`models/realtime/socket.js`](../client/src/models/realtime/socket.js));
+  - `qrcode-generator` (in [`views/components/ui/QrCode.js`](../client/src/views/components/ui/QrCode.js)).
+- The copies that used to be committed in `client/assets/vendor` are gone. The version now comes from `package-lock.json`, like every other library, and `npm run vendor` copies only the fonts.
+- Both libraries moved to `dependencies` because the client runs them in the browser. `devDependencies` are the tools: Vite, ESLint, Playwright, Newman.
+
+### [`client/vite.config.js`](../client/vite.config.js)
+
+| Setting | Why |
+| --- | --- |
+| `root`: the `client` folder | `--config client/vite.config.js` works from the repository root |
+| `publicDir: 'public'` | Copied as it is, as above |
+| `build.outDir: 'dist'` | What the server serves; git-ignored |
+| `build.assetsDir: 'bundle'` | The hashed files go under `/bundle/`, so the server can give exactly those a long cache |
+| `build.target: 'es2022'` | The start-up awaits at the top level of a module (`await` outside a function), which ES2022 allows |
+| `server.port: 5173`, `strictPort` | If 5173 is taken, Vite stops instead of moving to 5174 |
+| `server.proxy` | `/api`, `/health` and `/socket.io` (with `ws: true`, for the WebSocket) to `http://localhost:4000` |
+| `plugins: [react()]` | JSX and Fast Refresh for F5. Until React is installed, the dev server warns that it can't pre-bundle it; the build doesn't |
+
+**CSS edits without a reload.** Vite hot-updates only the files in its module graph, and the stylesheets in `public/` aren't in it. So at first a saved CSS edit did nothing until a reload. A small plugin in the config handles this, and runs only in the dev server (`apply: 'serve'`):
+1. When a `.css` file under `public/` changes, the plugin sends the page a custom event with that sheet's URL.
+2. [`src/main.jsx`](../client/src/main.jsx) listens for it through `import.meta.hot`, which doesn't exist in a build, so the build leaves the code out.
+3. It adds a fresh `<link>` for that sheet beside the old one, and removes the old one once the new one has loaded, so the page never shows unstyled.
+
+### Page loaders: `import.meta.glob`
+
+[`routes.js`](../client/src/app/routes.js) used to load a page with ``import(`/src/views/pages/${path}`)``. That path is only known when the code runs, so a bundler can't tell which files to include. `import.meta.glob('/src/views/pages/**/*.js')` is Vite's answer: at build time it lists every matching file and returns an object of loaders, `{ '/src/views/pages/market/HomePage.js': () => import(…) , … }`. `page(path)` looks its loader up, and a wrong path now throws when the routes are built, at start-up, instead of on the first visit. Each page is still its own chunk, loaded when its route opens.
+
+### The server serves the build
+
+[`app.js`](../server/src/app.js), with `PORT` now 4000 by default:
+- When `client/dist/index.html` exists and `SERVE_CLIENT` isn't `false` (checked once, at start-up), it serves `client/dist`. Any other path without a file falls back to `index.html`, so a link straight to a page works.
+- Otherwise it serves the API only, and `/` answers with one line: run `npm run build`, or `npm run dev`.
+- **Cache headers.** Files under `/bundle/` get `public, max-age=31536000, immutable`: the browser may keep them for a year without asking, because a hashed name never gets new content. Everything else gets `no-cache`: the browser asks first, and the server answers 304 if nothing changed. `index.html` must be `no-cache`, because it names the current bundle files; after a deploy, the browser fetches the new `index.html`, which names the new files.
+- The source folder, `client/src`, is no longer served at all.
+
+### The checks run against the build
+
+`npm run checks` builds the client first, which takes a few seconds, then tests `client/dist`; `-- --no-build` tests the build already there. `shots`, `compare` and `markup` build only when there is no build. [`harness.mjs`](../scripts/checks/harness.mjs) has `buildClient()` and `ensureBuild()`.
+
+**Why the build and not the dev server?** The build is what Docker and Render serve: bundled, split, minified, with hashed names and cache headers. A mistake that shows only there, such as a page the glob misses or a chunk that doesn't load, would pass against the dev server and fail in production. And each check file still needs only its own server and its own in-memory MongoDB, with no Vite running.
+
+Ten check files used to import client modules inside the page, with ``import('/src/models/…')``: to sign out, read a balance, or place an order to set up a test. In the build those paths don't exist. The checks now do the same through the API, from the page and with its session: `asPage(method, path, body)` gets an access token through the refresh cookie and calls `/api/v1`, and `signOutPage()` signs out. The assertions are the same, and there are still 591.
+
+### The markup baseline: `npm run markup`
+
+[`scripts/markup.mjs`](../scripts/markup.mjs) opens every route of `routes.js` at 1440 px on fresh demo data, with a sample for each parameter (`BTC-USDT`, `BTC`, `terms`, the demo user's id). It signs in as the route needs (the demo trader or the admin) and waits until nothing is loading. Then it writes an outline of the page to `scripts/data/markup-baseline/<route>.json`. The outline holds:
+- each element's tag, classes, role, `for`, `aria-*` attributes, input type and link path;
+- the text, with digits and ids masked, so a live price never counts as a difference;
+- one row for each run of identical siblings, so a list of 9 rows matches a list of 12;
+- the page's title.
+
+`npm run markup -- --compare` prints each difference by route, and exits 1 when there is any. The baseline was recorded from the CE-2 client and committed on its own. From F5 to F11 each React page must match it: same tags, classes, roles and text, so the CSS and the checks keep working.
+
+### Docker and Render build the client too
+
+[`Dockerfile`](../Dockerfile) now has **two stages**:
+1. `build` installs every dependency, Vite included, and runs `npm run build`.
+2. The final image is F3's (production dependencies only, `USER node`) plus `COPY --from=build /app/client/dist client/dist`.
+
+Vite, ESLint and Playwright never reach the final image: 297 MB, against 288 MB in F3. Two variables keep the build stage's install from downloading what it won't use: `MONGOMS_DISABLE_POSTINSTALL=1` (no test MongoDB) and `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` (no browsers). Render's build command is `npm ci --include=dev && npm run build`, with the same two variables. The Blueprint sets `NODE_ENV=production`, which applies during Render's build too, and under it a plain `npm ci` would skip Vite.
+
+### How to check F4
+
+```powershell
+npm run build                      # dist/, no warnings
+npm run checks -- --no-build       # 591 against the build
+npm run markup -- --compare        # 34 routes, 0 with differences
+npm run dev                        # then http://localhost:5173
+npm run build; npm start           # then http://localhost:4000
+docker compose up --build -d --wait   # then http://localhost:8080
+```
+
+On http://localhost:5173, the Network tab in the browser's DevTools shows the `/src/…` modules one by one and a WebSocket to `/socket.io`. Change a colour in `client/public/styles/pages/trade.css` and save: the open trade page changes, without a reload. On 4000 or 8080 there are only a few `/bundle/…` files, and each answers with `Cache-Control: public, max-age=31536000, immutable`.
+
+### Be ready to answer
+
+- **What does Vite do in development, and in a build?** In development it serves the source as native ES modules and swaps changed files into the open page (a hot update). In a build it bundles, minifies, splits the code into chunks and gives the files hashed names, into `client/dist`.
+- **What is code splitting here?** One chunk per page, loaded when its route first opens, plus shared chunks, so the first page doesn't download the other 32.
+- **Why hashed names, and why may those files be cached for a year while `index.html` may not?** A hashed name changes whenever the content does, so a cached copy can never be stale. `index.html` keeps its name and says which bundle files are current, so the browser must check it every time.
+- **Why the proxy?** It keeps one origin in development, as in production: a first-party cookie, no CORS, and a CSP of `'self'`.
+- **What goes in `public/`, and what gets imported?** `public/` is copied as it is, at fixed URLs: our stylesheets, fonts and icons. Imported files are bundled and hashed: our modules and the npm libraries.
+- **Why `import.meta.glob`?** A bundler can't follow an `import()` whose path is built at run time. The glob lists the page files at build time, and each page stays a lazy chunk.
+- **Why do the checks test the build?** It is what gets deployed, and some mistakes show only in a build.
+- **Why two stages in the Dockerfile?** Building needs the dev dependencies and running doesn't: the final image takes only the result.
+- **Why `--include=dev` on Render?** With `NODE_ENV=production`, `npm ci` skips the dev dependencies, and Vite is one of them.
+- **Why did `socket.io-client` move to `dependencies`?** The client runs it in the browser; it isn't a tool.
+- **What is the markup baseline for?** It proves that a React page builds the same DOM as the page it replaces.
+- **Why ports 5173 and 4000?** 5173 is Vite's usual port and stays the address you open. The API moved to 4000, behind the proxy, and Docker and Render serve everything from one port.

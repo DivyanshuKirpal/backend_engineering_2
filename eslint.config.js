@@ -1,4 +1,4 @@
-// ESLint's flat config: the recommended rules over every .js and .mjs file,
+// ESLint's flat config: the recommended rules over every .js, .mjs and .jsx file,
 // with the globals of the place each file runs. `npm run lint` runs it.
 
 import js from '@eslint/js';
@@ -9,8 +9,7 @@ export default [
     // Not our source: other people's code, and files that tools write
     ignores: [
       'node_modules/',
-      'client/assets/vendor/', // the vendored Socket.IO client and QR encoder
-      'client/dist/', // the client's build, from F4
+      'client/dist/', // the client's build
       '.screenshots/',
       '.boards/',
       'test-results/',
@@ -19,7 +18,7 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ['**/*.js', '**/*.mjs'],
+    files: ['**/*.js', '**/*.mjs', '**/*.jsx'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
     rules: {
       // `const { symbol, ...rest } = t` drops a field on purpose: the names beside a rest element may go unused
@@ -28,12 +27,12 @@ export default [
   },
   {
     // The client runs in the browser
-    files: ['client/**/*.js'],
+    files: ['client/**/*.js', 'client/**/*.jsx'],
     languageOptions: { globals: globals.browser },
   },
   {
-    // The server, the tooling and this file run in Node
-    files: ['server/**/*.js', 'scripts/**/*.mjs', 'eslint.config.js'],
+    // The server, the tooling, Vite's config and this file run in Node
+    files: ['server/**/*.js', 'scripts/**/*.mjs', 'client/vite.config.js', 'eslint.config.js'],
     languageOptions: { globals: globals.node },
   },
   {

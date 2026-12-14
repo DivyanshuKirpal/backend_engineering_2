@@ -1,7 +1,7 @@
 // Drives History: the ledger's paging and filters, the tabs, and a withdrawal.
 import { start } from './harness.mjs';
 
-const { page, base, check, fail, finish, signIn } = await start();
+const { page, base, check, fail, finish, signIn, asPage } = await start();
 const text = (sel) => page.locator(sel).first().innerText();
 const wait = (ms) => page.waitForTimeout(ms);
 const rows = () => page.locator('.ledger-history tbody tr').count();
@@ -47,10 +47,8 @@ try {
   check('back to the ledger', (await page.getAttribute('.tab:has-text("Ledger")', 'aria-selected')) === 'true');
 
   // A withdrawal, then its tab
-  await page.evaluate(async () => {
-    const api = await import('/src/models/api/wallet.api.js');
-    await api.withdraw({ asset: 'USDT', amount: '50', address: 'sim-usdt-c41e09ab77d2f310', code: '123456' });
-  });
+  const asked = await asPage('POST', '/wallet/withdrawals', { asset: 'USDT', amount: '50', address: 'sim-usdt-c41e09ab77d2f310', code: '123456' }, { 'Idempotency-Key': crypto.randomUUID() });
+  if (asked.status !== 201) throw new Error(`the withdrawal answered ${asked.status} ${asked.error?.code ?? ''}`);
   await page.goto(`${base}/wallet/history?tab=withdrawals`);
   await page.waitForSelector('.transactions-withdrawals tbody tr');
   check('pending withdrawal', /USDT\s+−50\.00\s+1\.00\s+49\.00[\s\S]*Pending/.test(await text('.transactions-withdrawals tbody tr')), await text('.transactions-withdrawals tbody tr'));

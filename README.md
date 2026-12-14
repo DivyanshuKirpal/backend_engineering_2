@@ -20,7 +20,14 @@ npm run seed
 npm run dev
 ```
 
-Then open http://localhost:5173. Any page can be opened directly, for example http://localhost:5173/trade/BTC-USDT.
+Then open http://localhost:5173. `npm run dev` starts two things side by side: Vite, which serves the client on 5173 and reloads what you change, and the API on port 4000 (`PORT` in `server/.env`). Vite passes `/api`, `/health` and the socket on to the API, so the browser sees one origin. Any page can be opened directly, for example http://localhost:5173/trade/BTC-USDT.
+
+To run it as in production, build the client, then start the server: it serves the build and the API together on http://localhost:4000.
+
+```powershell
+npm run build
+npm start
+```
 
 ## Run it in Docker
 
@@ -41,7 +48,7 @@ Then open http://localhost:8080 in Chrome or Edge. Safari refuses the sign-in co
 | `docker compose down -v` | Also deletes the volumes, so the next start is seeded afresh |
 
 - `mongo` is MongoDB 8.0 as a one-member replica set, `rs0`. Compass reaches it at `mongodb://localhost:27017/?directConnection=true`; the database is `orichal`.
-- `api` is the server, built from [`Dockerfile`](Dockerfile). It finds the database by its service name, `mongo`, and seeds it with the demo data on the first start. Nothing in it touches Atlas.
+- `api` is the server, built from [`Dockerfile`](Dockerfile): a first stage builds the client with Vite, and the server serves that build. It finds the database by its service name, `mongo`, and seeds it with the demo data on the first start. Nothing in it touches Atlas.
 
 ## Demo accounts
 
@@ -60,7 +67,9 @@ The **Simulator · demo funds** badge in the header opens the demo controls: res
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Starts the Express server (`server/`) on port 5173 and restarts it when a file changes. It serves `client/`, where any path without a file falls back to `index.html` so links straight to a page work, and the API under `/api/v1`. `npm start` runs it without restarting |
+| `npm run dev` | Starts the API (`dev:api`: `server/` on port 4000, restarted when a file changes) and Vite (`dev:web`: the client on port 5173, with its proxy to the API) together; either runs alone with its own name |
+| `npm run build` | Builds the client with Vite into `client/dist`: the bundle under `/bundle/` with hashed names, and `client/public` copied as it is |
+| `npm start` | Starts the server without restarting: the API, and the client's build when there is one (any path without a file falls back to `index.html`, so links straight to a page work) |
 | `npm run lint` | Runs ESLint over the repository with the rules in `eslint.config.js`; CI runs it on every push |
 | `npm run seed` | Fills the MongoDB database in `MONGO_URI` and the JSON store with a fresh copy of the demo data; `npm run seed -- --yes` when that wipes an Atlas database |
 | `npm run db:check-ledger` | Adds up every ledger entry in MongoDB and compares the sums with the wallets |
@@ -69,26 +78,30 @@ The **Simulator · demo funds** badge in the header opens the demo controls: res
 | `npm run boards` | Cuts each design board out of the PDFs as a JPEG plus its text layer, into `.boards/` (git-ignored) |
 | `npm run shots -- --as=demo /wallet` | Screenshots pages at 1440 and 390 px into `.screenshots/` (git-ignored), with Playwright; `--fresh` resets the demo data first, `--verified` confirms the email so the verify banner doesn't show, `--kyc=none` puts the identity check back to Not started |
 | `npm run compare -- /markets screens-p03-markets` | Compares a page's text positions and sizes with a board's text layer (from `npm run boards`) and flags anything more than a few px off; takes `--as`, `--fresh`, `--verified`, `--kyc`, `--width`, `--height` and `--dx`, and `--fill`, `--click` and `--wait-for` steps to reach a state such as the code step |
-| `npm run checks` | Runs the Playwright behaviour checks in `scripts/checks/`, one file per page plus `api` for the API alone, each against its own server and in-memory MongoDB with a fresh copy of the demo data; `npm run checks -- trade` runs one. Each file prints its failures and its count; `--shots` also saves the few screenshots some checks take |
+| `npm run checks` | Builds the client, then runs the Playwright behaviour checks in `scripts/checks/` against the build, one file per page plus `api` for the API alone, each against its own server and in-memory MongoDB with a fresh copy of the demo data; `npm run checks -- trade` runs one, and `--no-build` tests the build already there. Each file prints its failures and its count; `--shots` also saves the few screenshots some checks take |
+| `npm run markup` | Records an outline of every route's DOM in `scripts/data/markup-baseline` (the CE-2 client's, before the React work); `npm run markup -- --compare` compares the client as it is now with it and lists each difference |
 | `npm run test:api` | Runs the Postman collection in `docs/postman` with Newman, against a server and an in-memory MongoDB of its own (never the one in `MONGO_URI`), then checks that database's ledger |
-| `npm run vendor` | Copies the fonts, the QR encoder and the Socket.IO client out of `node_modules` into `client/assets` (the copies are committed) |
+| `npm run vendor` | Copies the fonts out of `node_modules` into `client/public/assets/fonts` (the copies are committed) |
 
 ## How it fits together
 
 ```text
 client/
-├── index.html           the one page shell
-├── assets/              fonts, favicon, icons, vendored QR encoder and Socket.IO client
-├── styles/              tokens.css (section 7), base.css, components/, pages/
+├── index.html           the one page shell, and Vite's entry
+├── vite.config.js       the dev server, its proxy to the API, and the build into dist/
+├── public/              served as they are: assets/ (fonts, favicon, icons), styles/ (tokens.css
+│                        (section 7), base.css, components/, pages/)
 └── src/
+    ├── main.jsx         the entry Vite bundles
     ├── app/             router, routes, guards, start-up
     ├── models/          api/ (one client per API group, over fetch), data/ (seed JSON),
     │                    realtime/ (the Socket.IO socket), domain/ (money and rules), stores/
     ├── presenters/      one per page or widget: calls models, formats, returns { vm, actions }
     └── views/           layouts/, pages/, components/: build the DOM from vm and actions
 server/                  the Express server, built in the CE-2 phase (server/README.md, docs/server-plan.md)
-scripts/                 tooling: data check, board extraction, screenshots, vendored files,
-                         checks/ (behaviour checks), data/ (how the demo data was generated)
+scripts/                 tooling: data check, board extraction, screenshots, fonts, markup outlines,
+                         checks/ (behaviour checks), data/ (how the demo data was generated, and
+                         the markup baseline)
 ```
 
 - **Model, View, Presenter.** Views never import models and never format numbers or dates; only page and layout modules call presenters. Money stays a decimal string and is calculated only in `models/domain/money.js`, with BigInt.

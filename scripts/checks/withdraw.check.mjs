@@ -1,11 +1,11 @@
 // Drives the Withdraw page: validation, Max, confirm, 2FA, cancel, KYC gate.
 import { start } from './harness.mjs';
 
-const { page, base, check, fail, finish, signIn } = await start();
+const { page, base, check, fail, finish, signIn, asPage, signOutPage } = await start();
 const text = (sel) => page.locator(sel).first().innerText();
 const wait = (ms) => page.waitForTimeout(ms);
 const errorsIn = () => page.locator('.withdraw-form .field-error').allInnerTexts();
-const freeUsdt = () => page.evaluate(async () => (await import('/src/models/stores/balance.store.js')).freeByAsset().USDT);
+const freeUsdt = async () => (await asPage('GET', '/wallet/balances')).data?.balances.find((b) => b.asset === 'USDT')?.available;
 
 try {
   await signIn('demo');
@@ -66,12 +66,9 @@ try {
   check('BTC picked', (await page.inputValue('#withdraw-asset')) === 'BTC' && /0\.03743750 BTC/.test(await text('.withdraw-free')), await text('.withdraw-free'));
 
   // A new account without KYC
-  await page.evaluate(async () => (await import('/src/presenters/shared/session.presenter.js')).endUser());
-  await page.evaluate(async () => {
-    const auth = await import('/src/models/api/auth.api.js');
-    const sp = await import('/src/presenters/shared/session.presenter.js');
-    sp.startUser(await auth.register({ email: `nokyc${Date.now() % 100000}@example.com`, password: 'OrichalDemoPass-26', displayName: 'No KYC' }));
-  });
+  await signOutPage();
+  const joined = await asPage('POST', '/auth/register', { email: `nokyc${Date.now() % 100000}@example.com`, password: 'OrichalDemoPass-26', displayName: 'No KYC' });
+  if (joined.status !== 201) throw new Error(`registering answered ${joined.status} ${joined.error?.code ?? ''}`);
   await page.goto(`${base}/wallet/withdraw`);
   await page.waitForSelector('.kyc-notice');
   check('KYC gate', /Verify your identity to withdraw/.test(await text('.kyc-notice')) && (await page.locator('.withdraw-form').count()) === 0);
